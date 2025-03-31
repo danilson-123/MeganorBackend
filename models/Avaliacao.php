@@ -1,0 +1,82 @@
+<?php
+
+namespace app\models;
+
+use Yii;
+
+/**
+ * This is the model class for table "avaliacao".
+ *
+ * @property int $id_avaliacao
+ * @property int|null $id_cliente
+ * @property int|null $id_variacao
+ * @property string|null $comentario
+ * @property int|null $nota
+ * @property string|null $data_avaliacao
+ *
+ * @property Cliente $cliente
+ * @property Variacaoproduto $variacao
+ */
+class Avaliacao extends \yii\db\ActiveRecord
+{
+
+
+    /**
+     * {@inheritdoc}
+     */
+    public static function tableName()
+    {
+        return 'avaliacao';
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function rules()
+    {
+        return [
+            [['id_cliente', 'id_variacao', 'comentario', 'nota', 'data_avaliacao'], 'default', 'value' => null],
+            [['id_cliente', 'id_variacao', 'nota'], 'integer'],
+            [['comentario'], 'string'],
+            [['data_avaliacao'], 'safe'],
+            [['id_cliente'], 'exist', 'skipOnError' => true, 'targetClass' => Cliente::class, 'targetAttribute' => ['id_cliente' => 'id_cliente']],
+            [['id_variacao'], 'exist', 'skipOnError' => true, 'targetClass' => Variacaoproduto::class, 'targetAttribute' => ['id_variacao' => 'id_variacao']],
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id_avaliacao' => 'Id Avaliacao',
+            'id_cliente' => 'Id Cliente',
+            'id_variacao' => 'Id Variacao',
+            'comentario' => 'Comentario',
+            'nota' => 'Nota',
+            'data_avaliacao' => 'Data Avaliacao',
+        ];
+    }
+
+    /**
+     * Gets query for [[Cliente]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCliente()
+    {
+        return $this->hasOne(Cliente::class, ['id_cliente' => 'id_cliente']);
+    }
+
+    /**
+     * Gets query for [[Variacao]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getVariacao()
+    {
+        return $this->hasOne(Variacaoproduto::class, ['id_variacao' => 'id_variacao']);
+    }
+
+}

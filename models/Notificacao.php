@@ -1,0 +1,89 @@
+<?php
+
+namespace app\models;
+
+use Yii;
+
+/**
+ * This is the model class for table "notificacao".
+ *
+ * @property int $id_notificacao
+ * @property string|null $titulo
+ * @property string|null $mensagem
+ * @property string|null $tipo
+ * @property string|null $data_envio
+ * @property int|null $lida
+ * @property int|null $id_cliente
+ * @property int|null $id_funcionario
+ *
+ * @property Cliente $cliente
+ * @property Funcionario $funcionario
+ */
+class Notificacao extends \yii\db\ActiveRecord
+{
+
+
+    /**
+     * {@inheritdoc}
+     */
+    public static function tableName()
+    {
+        return 'notificacao';
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function rules()
+    {
+        return [
+            [['titulo', 'mensagem', 'tipo', 'data_envio', 'id_cliente', 'id_funcionario'], 'default', 'value' => null],
+            [['lida'], 'default', 'value' => 0],
+            [['mensagem'], 'string'],
+            [['data_envio'], 'safe'],
+            [['lida', 'id_cliente', 'id_funcionario'], 'integer'],
+            [['titulo'], 'string', 'max' => 100],
+            [['tipo'], 'string', 'max' => 50],
+            [['id_cliente'], 'exist', 'skipOnError' => true, 'targetClass' => Cliente::class, 'targetAttribute' => ['id_cliente' => 'id_cliente']],
+            [['id_funcionario'], 'exist', 'skipOnError' => true, 'targetClass' => Funcionario::class, 'targetAttribute' => ['id_funcionario' => 'id_funcionario']],
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id_notificacao' => 'Id Notificacao',
+            'titulo' => 'Titulo',
+            'mensagem' => 'Mensagem',
+            'tipo' => 'Tipo',
+            'data_envio' => 'Data Envio',
+            'lida' => 'Lida',
+            'id_cliente' => 'Id Cliente',
+            'id_funcionario' => 'Id Funcionario',
+        ];
+    }
+
+    /**
+     * Gets query for [[Cliente]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCliente()
+    {
+        return $this->hasOne(Cliente::class, ['id_cliente' => 'id_cliente']);
+    }
+
+    /**
+     * Gets query for [[Funcionario]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getFuncionario()
+    {
+        return $this->hasOne(Funcionario::class, ['id_funcionario' => 'id_funcionario']);
+    }
+
+}
