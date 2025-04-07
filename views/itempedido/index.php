@@ -37,7 +37,11 @@ $this->params['breadcrumbs'][] = $this->title;
             [
                 'class' => ActionColumn::className(),
                 'urlCreator' => function ($action, Itempedido $model, $key, $index, $column) {
+<<<<<<< HEAD
+                    return Url::toRoute([$action, 'id' => $model->id_item]);
+=======
                     return Url::toRoute([$action, 'id_item' => $model->id_item]);
+>>>>>>> b23a16c45430598168c9a108eced17817be3b43b
                  }
             ],
         ],

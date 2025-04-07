@@ -53,10 +53,11 @@ class ProdutoController extends Controller
      * @return string
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionView($id_produto)
+    public function actionView($id)
     {
         return $this->render('view', [
-            'model' => $this->findModel($id_produto),
+            'model' => $this->findModel($id),
+
         ]);
     }
 
@@ -71,7 +72,9 @@ class ProdutoController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id_produto' => $model->id_produto]);
+
+                return $this->redirect(['view', 'id' => $model->id_produto]);
+
             }
         } else {
             $model->loadDefaultValues();
@@ -89,12 +92,13 @@ class ProdutoController extends Controller
      * @return string|\yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionUpdate($id_produto)
+    public function actionUpdate($id)
     {
-        $model = $this->findModel($id_produto);
+        $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id_produto' => $model->id_produto]);
+            return $this->redirect(['view', 'id' => $model->id_produto]);
+
         }
 
         return $this->render('update', [
@@ -109,9 +113,10 @@ class ProdutoController extends Controller
      * @return \yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionDelete($id_produto)
+    public function actionDelete($id)
     {
-        $this->findModel($id_produto)->delete();
+        $this->findModel($id)->delete();
+
 
         return $this->redirect(['index']);
     }
@@ -123,9 +128,11 @@ class ProdutoController extends Controller
      * @return Produto the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
-    protected function findModel($id_produto)
+
+    protected function findModel($id)
     {
-        if (($model = Produto::findOne(['id_produto' => $id_produto])) !== null) {
+        if (($model = Produto::findOne(['id_produto' => $id])) !== null) {
+
             return $model;
         }
 

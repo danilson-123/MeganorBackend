@@ -36,7 +36,9 @@ $this->params['breadcrumbs'][] = $this->title;
             [
                 'class' => ActionColumn::className(),
                 'urlCreator' => function ($action, Itemcarrinho $model, $key, $index, $column) {
-                    return Url::toRoute([$action, 'id_item' => $model->id_item]);
+
+                    return Url::toRoute([$action, 'id' => $model->id_item]);
+
                  }
             ],
         ],

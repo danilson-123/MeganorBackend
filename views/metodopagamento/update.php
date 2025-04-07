@@ -7,7 +7,9 @@ use yii\helpers\Html;
 
 $this->title = 'Update Metodopagamento: ' . $model->id_metodo;
 $this->params['breadcrumbs'][] = ['label' => 'Metodopagamentos', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->id_metodo, 'url' => ['view', 'id_metodo' => $model->id_metodo]];
+
+$this->params['breadcrumbs'][] = ['label' => $model->id_metodo, 'url' => ['view', 'id' => $model->id_metodo]];
+
 $this->params['breadcrumbs'][] = 'Update';
 ?>
 <div class="metodopagamento-update">

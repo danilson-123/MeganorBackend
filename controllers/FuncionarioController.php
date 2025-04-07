@@ -53,10 +53,10 @@ class FuncionarioController extends Controller
      * @return string
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionView($id_funcionario)
+    public function actionView($id)
     {
         return $this->render('view', [
-            'model' => $this->findModel($id_funcionario),
+            'model' => $this->findModel($id),
         ]);
     }
 
@@ -71,7 +71,8 @@ class FuncionarioController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id_funcionario' => $model->id_funcionario]);
+
+                return $this->redirect(['view', 'id' => $model->id_funcionario]);
             }
         } else {
             $model->loadDefaultValues();
@@ -89,12 +90,12 @@ class FuncionarioController extends Controller
      * @return string|\yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionUpdate($id_funcionario)
+    public function actionUpdate($id)
     {
-        $model = $this->findModel($id_funcionario);
+        $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id_funcionario' => $model->id_funcionario]);
+            return $this->redirect(['view', 'id' => $model->id_funcionario]);
         }
 
         return $this->render('update', [
@@ -109,9 +110,9 @@ class FuncionarioController extends Controller
      * @return \yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionDelete($id_funcionario)
+    public function actionDelete($id)
     {
-        $this->findModel($id_funcionario)->delete();
+        $this->findModel($id)->delete();
 
         return $this->redirect(['index']);
     }
@@ -123,9 +124,9 @@ class FuncionarioController extends Controller
      * @return Funcionario the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
-    protected function findModel($id_funcionario)
+    protected function findModel($id)
     {
-        if (($model = Funcionario::findOne(['id_funcionario' => $id_funcionario])) !== null) {
+        if (($model = Funcionario::findOne(['id_funcionario' => $id])) !== null) {
             return $model;
         }
 

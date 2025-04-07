@@ -53,10 +53,10 @@ class InstalacaoController extends Controller
      * @return string
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionView($id_instalacao)
+    public function actionView($id)
     {
         return $this->render('view', [
-            'model' => $this->findModel($id_instalacao),
+            'model' => $this->findModel($id),
         ]);
     }
 
@@ -71,7 +71,8 @@ class InstalacaoController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id_instalacao' => $model->id_instalacao]);
+
+                return $this->redirect(['view', 'id' => $model->id_instalacao]);
             }
         } else {
             $model->loadDefaultValues();
@@ -89,12 +90,13 @@ class InstalacaoController extends Controller
      * @return string|\yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionUpdate($id_instalacao)
+    public function actionUpdate($id)
     {
-        $model = $this->findModel($id_instalacao);
+        $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id_instalacao' => $model->id_instalacao]);
+            return $this->redirect(['view', 'id' => $model->id_instalacao]);
+
         }
 
         return $this->render('update', [
@@ -109,9 +111,10 @@ class InstalacaoController extends Controller
      * @return \yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionDelete($id_instalacao)
+    public function actionDelete($id)
     {
-        $this->findModel($id_instalacao)->delete();
+        $this->findModel($id)->delete();
+
 
         return $this->redirect(['index']);
     }
@@ -123,9 +126,10 @@ class InstalacaoController extends Controller
      * @return Instalacao the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
-    protected function findModel($id_instalacao)
+    protected function findModel($id)
     {
-        if (($model = Instalacao::findOne(['id_instalacao' => $id_instalacao])) !== null) {
+        if (($model = Instalacao::findOne(['id_instalacao' => $id])) !== null) {
+
             return $model;
         }
 

@@ -53,10 +53,12 @@ class MetodoenvioController extends Controller
      * @return string
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionView($id_envio)
+
+    public function actionView($id)
     {
         return $this->render('view', [
-            'model' => $this->findModel($id_envio),
+            'model' => $this->findModel($id),
+
         ]);
     }
 
@@ -71,7 +73,9 @@ class MetodoenvioController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id_envio' => $model->id_envio]);
+
+                return $this->redirect(['view', 'id' => $model->id_envio]);
+
             }
         } else {
             $model->loadDefaultValues();
@@ -89,12 +93,14 @@ class MetodoenvioController extends Controller
      * @return string|\yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionUpdate($id_envio)
+
+    public function actionUpdate($id)
     {
-        $model = $this->findModel($id_envio);
+        $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id_envio' => $model->id_envio]);
+            return $this->redirect(['view', 'id' => $model->id_envio]);
+
         }
 
         return $this->render('update', [
@@ -123,9 +129,11 @@ class MetodoenvioController extends Controller
      * @return Metodoenvio the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
-    protected function findModel($id_envio)
+
+    protected function findModel($id)
     {
-        if (($model = Metodoenvio::findOne(['id_envio' => $id_envio])) !== null) {
+        if (($model = Metodoenvio::findOne(['id_envio' => $id])) !== null) {
+
             return $model;
         }
 

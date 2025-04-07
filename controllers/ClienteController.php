@@ -53,10 +53,10 @@ class ClienteController extends Controller
      * @return string
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionView($id_cliente)
+    public function actionView($id)
     {
         return $this->render('view', [
-            'model' => $this->findModel($id_cliente),
+            'model' => $this->findModel($id),
         ]);
     }
 
@@ -71,7 +71,7 @@ class ClienteController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id_cliente' => $model->id_cliente]);
+                return $this->redirect(['view', 'id' => $model->id_cliente]);
             }
         } else {
             $model->loadDefaultValues();
@@ -89,12 +89,12 @@ class ClienteController extends Controller
      * @return string|\yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionUpdate($id_cliente)
+    public function actionUpdate($id)
     {
-        $model = $this->findModel($id_cliente);
+        $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id_cliente' => $model->id_cliente]);
+            return $this->redirect(['view', 'id' => $model->id_cliente]);
         }
 
         return $this->render('update', [
@@ -109,9 +109,10 @@ class ClienteController extends Controller
      * @return \yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionDelete($id_cliente)
+
+    public function actionDelete($id)
     {
-        $this->findModel($id_cliente)->delete();
+        $this->findModel($id)->delete();
 
         return $this->redirect(['index']);
     }
@@ -123,9 +124,9 @@ class ClienteController extends Controller
      * @return Cliente the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
-    protected function findModel($id_cliente)
+    protected function findModel($id)
     {
-        if (($model = Cliente::findOne(['id_cliente' => $id_cliente])) !== null) {
+        if (($model = Cliente::findOne(['id_cliente' => $id])) !== null) {
             return $model;
         }
 
