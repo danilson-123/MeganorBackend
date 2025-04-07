@@ -57,6 +57,7 @@ class ProdutoController extends Controller
     {
         return $this->render('view', [
             'model' => $this->findModel($id),
+
         ]);
     }
 
@@ -71,7 +72,9 @@ class ProdutoController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
+
                 return $this->redirect(['view', 'id' => $model->id_produto]);
+
             }
         } else {
             $model->loadDefaultValues();
@@ -95,6 +98,7 @@ class ProdutoController extends Controller
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id_produto]);
+
         }
 
         return $this->render('update', [
@@ -113,6 +117,7 @@ class ProdutoController extends Controller
     {
         $this->findModel($id)->delete();
 
+
         return $this->redirect(['index']);
     }
 
@@ -123,9 +128,11 @@ class ProdutoController extends Controller
      * @return Produto the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
+
     protected function findModel($id)
     {
         if (($model = Produto::findOne(['id_produto' => $id])) !== null) {
+
             return $model;
         }
 

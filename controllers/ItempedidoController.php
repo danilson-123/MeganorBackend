@@ -57,6 +57,7 @@ class ItempedidoController extends Controller
     {
         return $this->render('view', [
             'model' => $this->findModel($id),
+
         ]);
     }
 
@@ -71,7 +72,9 @@ class ItempedidoController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
+
                 return $this->redirect(['view', 'id' => $model->id_item]);
+
             }
         } else {
             $model->loadDefaultValues();
@@ -95,6 +98,7 @@ class ItempedidoController extends Controller
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id_item]);
+
         }
 
         return $this->render('update', [
@@ -109,9 +113,11 @@ class ItempedidoController extends Controller
      * @return \yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
+
     public function actionDelete($id)
     {
         $this->findModel($id)->delete();
+
 
         return $this->redirect(['index']);
     }
@@ -126,6 +132,7 @@ class ItempedidoController extends Controller
     protected function findModel($id)
     {
         if (($model = Itempedido::findOne(['id_item' => $id])) !== null) {
+
             return $model;
         }
 

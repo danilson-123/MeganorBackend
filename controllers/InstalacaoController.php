@@ -71,6 +71,7 @@ class InstalacaoController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
+
                 return $this->redirect(['view', 'id' => $model->id_instalacao]);
             }
         } else {
@@ -95,6 +96,7 @@ class InstalacaoController extends Controller
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id_instalacao]);
+
         }
 
         return $this->render('update', [
@@ -113,6 +115,7 @@ class InstalacaoController extends Controller
     {
         $this->findModel($id)->delete();
 
+
         return $this->redirect(['index']);
     }
 
@@ -126,6 +129,7 @@ class InstalacaoController extends Controller
     protected function findModel($id)
     {
         if (($model = Instalacao::findOne(['id_instalacao' => $id])) !== null) {
+
             return $model;
         }
 

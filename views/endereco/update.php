@@ -8,6 +8,7 @@ use yii\helpers\Html;
 $this->title = 'Update Endereco: ' . $model->id_endereco;
 $this->params['breadcrumbs'][] = ['label' => 'Enderecos', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->id_endereco, 'url' => ['view', 'id' => $model->id_endereco]];
+
 $this->params['breadcrumbs'][] = 'Update';
 ?>
 <div class="endereco-update">

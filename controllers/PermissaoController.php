@@ -57,6 +57,7 @@ class PermissaoController extends Controller
     {
         return $this->render('view', [
             'model' => $this->findModel($id),
+
         ]);
     }
 
@@ -71,7 +72,9 @@ class PermissaoController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
+
                 return $this->redirect(['view', 'id' => $model->id_permissao]);
+
             }
         } else {
             $model->loadDefaultValues();
@@ -95,6 +98,7 @@ class PermissaoController extends Controller
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id_permissao]);
+
         }
 
         return $this->render('update', [
@@ -113,6 +117,7 @@ class PermissaoController extends Controller
     {
         $this->findModel($id)->delete();
 
+
         return $this->redirect(['index']);
     }
 
@@ -126,6 +131,7 @@ class PermissaoController extends Controller
     protected function findModel($id)
     {
         if (($model = Permissao::findOne(['id_permissao' => $id])) !== null) {
+
             return $model;
         }
 

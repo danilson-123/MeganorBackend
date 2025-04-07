@@ -57,6 +57,7 @@ class AvaliacaoController extends Controller
     {
         return $this->render('view', [
             'model' => $this->findModel($id),
+
         ]);
     }
 
@@ -72,6 +73,7 @@ class AvaliacaoController extends Controller
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
                 return $this->redirect(['view', 'id' => $model->id_avaliacao]);
+
             }
         } else {
             $model->loadDefaultValues();
@@ -109,10 +111,10 @@ class AvaliacaoController extends Controller
      * @return \yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
+
     public function actionDelete($id)
     {
         $this->findModel($id)->delete();
-
         return $this->redirect(['index']);
     }
 
@@ -123,6 +125,7 @@ class AvaliacaoController extends Controller
      * @return Avaliacao the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
+
     protected function findModel($id)
     {
         if (($model = Avaliacao::findOne(['id_avaliacao' => $id])) !== null) {

@@ -71,7 +71,9 @@ class NotificacaoController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
+
                 return $this->redirect(['view', 'id' => $model->id_notificacao]);
+
             }
         } else {
             $model->loadDefaultValues();
@@ -95,6 +97,7 @@ class NotificacaoController extends Controller
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id_notificacao]);
+
         }
 
         return $this->render('update', [
@@ -109,9 +112,11 @@ class NotificacaoController extends Controller
      * @return \yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
+
     public function actionDelete($id)
     {
         $this->findModel($id)->delete();
+
 
         return $this->redirect(['index']);
     }
@@ -123,9 +128,11 @@ class NotificacaoController extends Controller
      * @return Notificacao the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
+
     protected function findModel($id)
     {
         if (($model = Notificacao::findOne(['id_notificacao' => $id])) !== null) {
+
             return $model;
         }
 

@@ -57,6 +57,7 @@ class MensagemController extends Controller
     {
         return $this->render('view', [
             'model' => $this->findModel($id),
+
         ]);
     }
 
@@ -71,7 +72,9 @@ class MensagemController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
+
                 return $this->redirect(['view', 'id' => $model->id_mensagem]);
+
             }
         } else {
             $model->loadDefaultValues();
@@ -113,6 +116,7 @@ class MensagemController extends Controller
     {
         $this->findModel($id)->delete();
 
+
         return $this->redirect(['index']);
     }
 
@@ -126,6 +130,7 @@ class MensagemController extends Controller
     protected function findModel($id)
     {
         if (($model = Mensagem::findOne(['id_mensagem' => $id])) !== null) {
+
             return $model;
         }
 

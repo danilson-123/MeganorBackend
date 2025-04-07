@@ -57,6 +57,7 @@ class VariacaoprodutoController extends Controller
     {
         return $this->render('view', [
             'model' => $this->findModel($id),
+
         ]);
     }
 
@@ -71,7 +72,9 @@ class VariacaoprodutoController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
+
                 return $this->redirect(['view', 'id' => $model->id_variacao]);
+
             }
         } else {
             $model->loadDefaultValues();
@@ -94,7 +97,9 @@ class VariacaoprodutoController extends Controller
         $model = $this->findModel($id_variacao);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+
             return $this->redirect(['view', 'id' => $model->id_variacao]);
+
         }
 
         return $this->render('update', [
@@ -123,9 +128,11 @@ class VariacaoprodutoController extends Controller
      * @return Variacaoproduto the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
+
     protected function findModel($id)
     {
         if (($model = Variacaoproduto::findOne(['id_variacao' => $id])) !== null) {
+
             return $model;
         }
 

@@ -57,6 +57,7 @@ class ItemcarrinhoController extends Controller
     {
         return $this->render('view', [
             'model' => $this->findModel($id),
+
         ]);
     }
 
@@ -72,6 +73,7 @@ class ItemcarrinhoController extends Controller
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
                 return $this->redirect(['view', 'id' => $model->id_item]);
+
             }
         } else {
             $model->loadDefaultValues();
@@ -95,6 +97,7 @@ class ItemcarrinhoController extends Controller
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id_item]);
+
         }
 
         return $this->render('update', [
@@ -113,6 +116,7 @@ class ItemcarrinhoController extends Controller
     {
         $this->findModel($id)->delete();
 
+
         return $this->redirect(['index']);
     }
 
@@ -126,6 +130,7 @@ class ItemcarrinhoController extends Controller
     protected function findModel($id)
     {
         if (($model = Itemcarrinho::findOne(['id_item' => $id])) !== null) {
+
             return $model;
         }
 

@@ -57,6 +57,7 @@ class LogalteracoesController extends Controller
     {
         return $this->render('view', [
             'model' => $this->findModel($id),
+
         ]);
     }
 
@@ -71,7 +72,9 @@ class LogalteracoesController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
+
                 return $this->redirect(['view', 'id' => $model->id_log]);
+
             }
         } else {
             $model->loadDefaultValues();
@@ -89,12 +92,14 @@ class LogalteracoesController extends Controller
      * @return string|\yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
+
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id_log]);
+
         }
 
         return $this->render('update', [
@@ -113,6 +118,7 @@ class LogalteracoesController extends Controller
     {
         $this->findModel($id)->delete();
 
+
         return $this->redirect(['index']);
     }
 
@@ -123,9 +129,11 @@ class LogalteracoesController extends Controller
      * @return Logalteracoes the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
+
     protected function findModel($id)
     {
         if (($model = Logalteracoes::findOne(['id_log' => $id])) !== null) {
+
             return $model;
         }
 

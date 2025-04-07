@@ -7,7 +7,9 @@ use yii\helpers\Html;
 
 $this->title = 'Update Permissao: ' . $model->id_permissao;
 $this->params['breadcrumbs'][] = ['label' => 'Permissaos', 'url' => ['index']];
+
 $this->params['breadcrumbs'][] = ['label' => $model->id_permissao, 'url' => ['view', 'id' => $model->id_permissao]];
+
 $this->params['breadcrumbs'][] = 'Update';
 ?>
 <div class="permissao-update">

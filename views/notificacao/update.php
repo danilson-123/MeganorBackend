@@ -7,7 +7,9 @@ use yii\helpers\Html;
 
 $this->title = 'Update Notificacao: ' . $model->id_notificacao;
 $this->params['breadcrumbs'][] = ['label' => 'Notificacaos', 'url' => ['index']];
+
 $this->params['breadcrumbs'][] = ['label' => $model->id_notificacao, 'url' => ['view', 'id' => $model->id_notificacao]];
+
 $this->params['breadcrumbs'][] = 'Update';
 ?>
 <div class="notificacao-update">

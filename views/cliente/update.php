@@ -7,7 +7,9 @@ use yii\helpers\Html;
 
 $this->title = 'Update Cliente: ' . $model->id_cliente;
 $this->params['breadcrumbs'][] = ['label' => 'Clientes', 'url' => ['index']];
+
 $this->params['breadcrumbs'][] = ['label' => $model->id_cliente, 'url' => ['view', 'id' => $model->id_cliente]];
+
 $this->params['breadcrumbs'][] = 'Update';
 ?>
 <div class="cliente-update">
