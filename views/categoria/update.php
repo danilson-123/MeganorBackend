@@ -7,7 +7,9 @@ use yii\helpers\Html;
 
 $this->title = 'Update Categoria: ' . $model->id_categoria;
 $this->params['breadcrumbs'][] = ['label' => 'Categorias', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->id_categoria, 'url' => ['view', 'id_categoria' => $model->id_categoria]];
+
+$this->params['breadcrumbs'][] = ['label' => $model->id_categoria, 'url' => ['view', 'id' => $model->id_categoria]];
+
 $this->params['breadcrumbs'][] = 'Update';
 ?>
 <div class="categoria-update">

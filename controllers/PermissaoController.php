@@ -53,10 +53,11 @@ class PermissaoController extends Controller
      * @return string
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionView($id_permissao)
+    public function actionView($id)
     {
         return $this->render('view', [
-            'model' => $this->findModel($id_permissao),
+            'model' => $this->findModel($id),
+
         ]);
     }
 
@@ -71,7 +72,9 @@ class PermissaoController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id_permissao' => $model->id_permissao]);
+
+                return $this->redirect(['view', 'id' => $model->id_permissao]);
+
             }
         } else {
             $model->loadDefaultValues();
@@ -89,12 +92,13 @@ class PermissaoController extends Controller
      * @return string|\yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionUpdate($id_permissao)
+    public function actionUpdate($id)
     {
-        $model = $this->findModel($id_permissao);
+        $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id_permissao' => $model->id_permissao]);
+            return $this->redirect(['view', 'id' => $model->id_permissao]);
+
         }
 
         return $this->render('update', [
@@ -109,9 +113,10 @@ class PermissaoController extends Controller
      * @return \yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionDelete($id_permissao)
+    public function actionDelete($id)
     {
-        $this->findModel($id_permissao)->delete();
+        $this->findModel($id)->delete();
+
 
         return $this->redirect(['index']);
     }
@@ -123,9 +128,10 @@ class PermissaoController extends Controller
      * @return Permissao the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
-    protected function findModel($id_permissao)
+    protected function findModel($id)
     {
-        if (($model = Permissao::findOne(['id_permissao' => $id_permissao])) !== null) {
+        if (($model = Permissao::findOne(['id_permissao' => $id])) !== null) {
+
             return $model;
         }
 

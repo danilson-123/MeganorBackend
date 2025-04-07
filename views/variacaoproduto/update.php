@@ -7,7 +7,9 @@ use yii\helpers\Html;
 
 $this->title = 'Update Variacaoproduto: ' . $model->id_variacao;
 $this->params['breadcrumbs'][] = ['label' => 'Variacaoprodutos', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->id_variacao, 'url' => ['view', 'id_variacao' => $model->id_variacao]];
+
+$this->params['breadcrumbs'][] = ['label' => $model->id_variacao, 'url' => ['view', 'id' => $model->id_variacao]];
+
 $this->params['breadcrumbs'][] = 'Update';
 ?>
 <div class="variacaoproduto-update">

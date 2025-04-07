@@ -53,10 +53,10 @@ class NotificacaoController extends Controller
      * @return string
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionView($id_notificacao)
+    public function actionView($id)
     {
         return $this->render('view', [
-            'model' => $this->findModel($id_notificacao),
+            'model' => $this->findModel($id),
         ]);
     }
 
@@ -71,7 +71,9 @@ class NotificacaoController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id_notificacao' => $model->id_notificacao]);
+
+                return $this->redirect(['view', 'id' => $model->id_notificacao]);
+
             }
         } else {
             $model->loadDefaultValues();
@@ -89,12 +91,13 @@ class NotificacaoController extends Controller
      * @return string|\yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionUpdate($id_notificacao)
+    public function actionUpdate($id)
     {
-        $model = $this->findModel($id_notificacao);
+        $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id_notificacao' => $model->id_notificacao]);
+            return $this->redirect(['view', 'id' => $model->id_notificacao]);
+
         }
 
         return $this->render('update', [
@@ -109,9 +112,11 @@ class NotificacaoController extends Controller
      * @return \yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionDelete($id_notificacao)
+
+    public function actionDelete($id)
     {
-        $this->findModel($id_notificacao)->delete();
+        $this->findModel($id)->delete();
+
 
         return $this->redirect(['index']);
     }
@@ -123,9 +128,11 @@ class NotificacaoController extends Controller
      * @return Notificacao the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
-    protected function findModel($id_notificacao)
+
+    protected function findModel($id)
     {
-        if (($model = Notificacao::findOne(['id_notificacao' => $id_notificacao])) !== null) {
+        if (($model = Notificacao::findOne(['id_notificacao' => $id])) !== null) {
+
             return $model;
         }
 

@@ -7,7 +7,9 @@ use yii\helpers\Html;
 
 $this->title = 'Update Carrinho: ' . $model->id_carrinho;
 $this->params['breadcrumbs'][] = ['label' => 'Carrinhos', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->id_carrinho, 'url' => ['view', 'id_carrinho' => $model->id_carrinho]];
+
+$this->params['breadcrumbs'][] = ['label' => $model->id_carrinho, 'url' => ['view', 'id' => $model->id_carrinho]];
+
 $this->params['breadcrumbs'][] = 'Update';
 ?>
 <div class="carrinho-update">

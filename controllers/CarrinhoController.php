@@ -53,10 +53,10 @@ class CarrinhoController extends Controller
      * @return string
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionView($id_carrinho)
+    public function actionView($id)
     {
         return $this->render('view', [
-            'model' => $this->findModel($id_carrinho),
+            'model' => $this->findModel($id),
         ]);
     }
 
@@ -71,7 +71,7 @@ class CarrinhoController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id_carrinho' => $model->id_carrinho]);
+                return $this->redirect(['view', 'id' => $model->id_carrinho]);
             }
         } else {
             $model->loadDefaultValues();
@@ -89,12 +89,12 @@ class CarrinhoController extends Controller
      * @return string|\yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionUpdate($id_carrinho)
+    public function actionUpdate($id)
     {
-        $model = $this->findModel($id_carrinho);
+        $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id_carrinho' => $model->id_carrinho]);
+            return $this->redirect(['view', 'id' => $model->id_carrinho]);
         }
 
         return $this->render('update', [
@@ -109,9 +109,9 @@ class CarrinhoController extends Controller
      * @return \yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionDelete($id_carrinho)
+    public function actionDelete($id)
     {
-        $this->findModel($id_carrinho)->delete();
+        $this->findModel($id)->delete();
 
         return $this->redirect(['index']);
     }
@@ -123,9 +123,9 @@ class CarrinhoController extends Controller
      * @return Carrinho the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
-    protected function findModel($id_carrinho)
+    protected function findModel($id)
     {
-        if (($model = Carrinho::findOne(['id_carrinho' => $id_carrinho])) !== null) {
+        if (($model = Carrinho::findOne(['id_carrinho' => $id])) !== null) {
             return $model;
         }
 

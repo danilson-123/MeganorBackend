@@ -53,10 +53,11 @@ class PedidoController extends Controller
      * @return string
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionView($id_pedido)
+    public function actionView($id)
     {
         return $this->render('view', [
-            'model' => $this->findModel($id_pedido),
+            'model' => $this->findModel($id),
+
         ]);
     }
 
@@ -71,7 +72,9 @@ class PedidoController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id_pedido' => $model->id_pedido]);
+
+                return $this->redirect(['view', 'id' => $model->id_pedido]);
+
             }
         } else {
             $model->loadDefaultValues();
@@ -89,12 +92,13 @@ class PedidoController extends Controller
      * @return string|\yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionUpdate($id_pedido)
+    public function actionUpdate($id)
     {
-        $model = $this->findModel($id_pedido);
+        $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id_pedido' => $model->id_pedido]);
+            return $this->redirect(['view', 'id' => $model->id_pedido]);
+
         }
 
         return $this->render('update', [
@@ -109,9 +113,10 @@ class PedidoController extends Controller
      * @return \yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionDelete($id_pedido)
+    public function actionDelete($id)
     {
-        $this->findModel($id_pedido)->delete();
+        $this->findModel($id)->delete();
+
 
         return $this->redirect(['index']);
     }
@@ -123,9 +128,10 @@ class PedidoController extends Controller
      * @return Pedido the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
-    protected function findModel($id_pedido)
+    protected function findModel($id)
     {
-        if (($model = Pedido::findOne(['id_pedido' => $id_pedido])) !== null) {
+        if (($model = Pedido::findOne(['id_pedido' => $id])) !== null) {
+
             return $model;
         }
 

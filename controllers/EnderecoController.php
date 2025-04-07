@@ -53,10 +53,10 @@ class EnderecoController extends Controller
      * @return string
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionView($id_endereco)
+    public function actionView($id)
     {
         return $this->render('view', [
-            'model' => $this->findModel($id_endereco),
+            'model' => $this->findModel($id),
         ]);
     }
 
@@ -71,7 +71,8 @@ class EnderecoController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id_endereco' => $model->id_endereco]);
+
+                return $this->redirect(['view', 'id' => $model->id_endereco]);
             }
         } else {
             $model->loadDefaultValues();
@@ -89,12 +90,12 @@ class EnderecoController extends Controller
      * @return string|\yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionUpdate($id_endereco)
+    public function actionUpdate($id)
     {
-        $model = $this->findModel($id_endereco);
+        $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id_endereco' => $model->id_endereco]);
+            return $this->redirect(['view', 'id' => $model->id_endereco]);
         }
 
         return $this->render('update', [
@@ -109,9 +110,9 @@ class EnderecoController extends Controller
      * @return \yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionDelete($id_endereco)
+    public function actionDelete($id)
     {
-        $this->findModel($id_endereco)->delete();
+        $this->findModel($id)->delete();
 
         return $this->redirect(['index']);
     }
@@ -123,9 +124,9 @@ class EnderecoController extends Controller
      * @return Endereco the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
-    protected function findModel($id_endereco)
+    protected function findModel($id)
     {
-        if (($model = Endereco::findOne(['id_endereco' => $id_endereco])) !== null) {
+        if (($model = Endereco::findOne(['id_endereco' => $id])) !== null) {
             return $model;
         }
 
