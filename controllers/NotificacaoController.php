@@ -7,6 +7,7 @@ use app\models\search\NotificacaoSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\filters\AccessControl;
 
 /**
  * NotificacaoController implements the CRUD actions for Notificacao model.
@@ -18,17 +19,36 @@ class NotificacaoController extends Controller
      */
     public function behaviors()
     {
-        return array_merge(
-            parent::behaviors(),
-            [
-                'verbs' => [
-                    'class' => VerbFilter::className(),
-                    'actions' => [
-                        'delete' => ['POST'],
+        return [
+            'access' => [
+                'class' => AccessControl::class,
+                'only' => ['index', 'view', 'create', 'update', 'delete'],
+                'rules' => [
+                    // CLIENTE — pode apenas visualizar
+                    [
+                        'allow' => true,
+                        'actions' => ['index', 'view'],
+                        'roles' => ['cliente'],
+                    ],
+                    // SECRETÁRIO — controle total
+                    [
+                        'allow' => true,
+                        'roles' => ['secretario'],
+                    ],
+                    // GERENTE — acesso total por herança
+                    [
+                        'allow' => true,
+                        'roles' => ['gerente'],
                     ],
                 ],
-            ]
-        );
+            ],
+            'verbs' => [
+                'class' => VerbFilter::class,
+                'actions' => [
+                    'delete' => ['POST'],
+                ],
+            ],
+        ];
     }
 
     /**

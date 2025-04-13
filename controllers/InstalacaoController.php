@@ -6,7 +6,8 @@ use app\models\Instalacao;
 use app\models\search\InstalacaoSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
-use yii\filters\VerbFilter;
+use yii\filters\VerbFilter; 
+use yii\filters\AccessControl;
 
 /**
  * InstalacaoController implements the CRUD actions for Instalacao model.

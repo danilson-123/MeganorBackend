@@ -12,6 +12,13 @@ $config = [
         '@npm'   => '@vendor/npm-asset',
     ],
     'components' => [
+        'authManager' => [
+    'class' => 'yii\rbac\DbManager',
+],
+'rbacAccess' => [
+        'class' => 'app\components\RbacAccessHelper',
+    ],
+
         'request' => [
             // !!! insert a secret key in the following (if it is empty) - this is required by cookie validation
             'cookieValidationKey' => 'oZ5Cg0HQgav8nJUgYE8QCHepUpJq5geZ',

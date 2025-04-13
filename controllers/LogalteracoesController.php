@@ -7,6 +7,7 @@ use app\models\search\LogalteracoesSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\filters\AccessControl;
 
 /**
  * LogalteracoesController implements the CRUD actions for Logalteracoes model.
@@ -17,20 +18,27 @@ class LogalteracoesController extends Controller
      * @inheritDoc
      */
     public function behaviors()
-    {
-        return array_merge(
-            parent::behaviors(),
-            [
-                'verbs' => [
-                    'class' => VerbFilter::className(),
-                    'actions' => [
-                        'delete' => ['POST'],
-                    ],
+{
+    return [
+        'access' => [
+            'class' => AccessControl::class,
+            'only' => ['index', 'view', 'create', 'update', 'delete'],
+            'rules' => [
+                // GERENTE — único com acesso total
+                [
+                    'allow' => true,
+                    'roles' => ['gerente'],
                 ],
-            ]
-        );
-    }
-
+            ],
+        ],
+        'verbs' => [
+            'class' => VerbFilter::class,
+            'actions' => [
+                'delete' => ['POST'],
+            ],
+        ],
+    ];
+}
     /**
      * Lists all Logalteracoes models.
      *

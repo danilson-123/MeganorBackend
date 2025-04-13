@@ -7,6 +7,7 @@ use app\models\search\MensagemSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\filters\AccessControl;
 
 /**
  * MensagemController implements the CRUD actions for Mensagem model.
@@ -18,18 +19,37 @@ class MensagemController extends Controller
      */
     public function behaviors()
     {
-        return array_merge(
-            parent::behaviors(),
-            [
-                'verbs' => [
-                    'class' => VerbFilter::className(),
-                    'actions' => [
-                        'delete' => ['POST'],
+        return [
+            'access' => [
+                'class' => AccessControl::class,
+                'only' => ['index', 'view', 'create', 'update', 'delete'],
+                'rules' => [
+                    // CLIENTE — acesso básico
+                    [
+                        'allow' => true,
+                        'actions' => ['index', 'view', 'create'],
+                        'roles' => ['cliente'],
+                    ],
+                    // SECRETÁRIO — acesso completo
+                    [
+                        'allow' => true,
+                        'roles' => ['secretario'],
+                    ],
+                    // GERENTE — acesso total por herança
+                    [
+                        'allow' => true,
+                        'roles' => ['gerente'],
                     ],
                 ],
-            ]
-        );
-    }
+            ],
+            'verbs' => [
+                'class' => VerbFilter::class,
+                'actions' => [
+                    'delete' => ['POST'],
+                ],
+            ],
+        ];
+    }    
 
     /**
      * Lists all Mensagem models.

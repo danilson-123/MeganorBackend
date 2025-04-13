@@ -2,103 +2,111 @@
 
 namespace app\models;
 
-class User extends \yii\base\BaseObject implements \yii\web\IdentityInterface
+use Yii;
+use yii\base\BaseObject;
+use yii\web\IdentityInterface;
+
+class User extends BaseObject implements IdentityInterface
 {
     public $id;
     public $username;
-    public $password;
-    public $authKey;
-    public $accessToken;
+    public $senha;
+    public $perfil;
 
-    private static $users = [
-        '100' => [
-            'id' => '100',
-            'username' => 'admin',
-            'password' => 'admin',
-            'authKey' => 'test100key',
-            'accessToken' => '100-token',
-        ],
-        '101' => [
-            'id' => '101',
-            'username' => 'demo',
-            'password' => 'demo',
-            'authKey' => 'test101key',
-            'accessToken' => '101-token',
-        ],
-    ];
-
-
-    /**
-     * {@inheritdoc}
-     */
     public static function findIdentity($id)
-    {
-        return isset(self::$users[$id]) ? new static(self::$users[$id]) : null;
+{
+    // Garante que existe separador "_"
+    if (!str_contains($id, '_')) {
+        return null;
     }
 
-    /**
-     * {@inheritdoc}
-     */
+    [$tipo, $realId] = explode('_', $id, 2); // Evita o erro de índice inexistente
+
+    if ($tipo === 'cliente') {
+        $cliente = Cliente::findOne(['id_cliente' => $realId, 'ativo' => 1]);
+        if ($cliente) {
+            return new static([
+                'id' => $cliente->id_cliente,
+                'username' => $cliente->email,
+                'senha' => $cliente->senha,
+                'perfil' => 'cliente',
+            ]);
+        }
+    }
+
+    if (in_array($tipo, ['secretario', 'gerente'])) {
+        $func = Funcionario::findOne(['id_funcionario' => $realId, 'ativo' => 1]);
+        if ($func) {
+            return new static([
+                'id' => $func->id_funcionario,
+                'username' => $func->email,
+                'senha' => $func->senha,
+                'perfil' => $func->perfil,
+            ]);
+        }
+    }
+
+    return null;
+}
+
+    
+
     public static function findIdentityByAccessToken($token, $type = null)
     {
-        foreach (self::$users as $user) {
-            if ($user['accessToken'] === $token) {
-                return new static($user);
-            }
-        }
-
-        return null;
+        return null; // Se não usar token, ignore
     }
 
-    /**
-     * Finds user by username
-     *
-     * @param string $username
-     * @return static|null
-     */
     public static function findByUsername($username)
-    {
-        foreach (self::$users as $user) {
-            if (strcasecmp($user['username'], $username) === 0) {
-                return new static($user);
-            }
-        }
-
-        return null;
+{
+    // Primeiro tenta logar como funcionário
+    $func = Funcionario::findOne(['email' => $username, 'ativo' => 1]);
+    if ($func) {
+        return new static([
+            'id' => $func->id_funcionario,
+            'username' => $func->email,
+            'senha' => $func->senha,
+            'perfil' => $func->perfil, // 'secretario' ou 'gerente'
+        ]);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function getId()
-    {
-        return $this->id;
+    // Depois tenta logar como cliente
+    $cliente = Cliente::findOne(['email' => $username, 'ativo' => 1]);
+    if ($cliente) {
+        return new static([
+            'id' => $cliente->id_cliente,
+            'username' => $cliente->email,
+            'senha' => $cliente->senha,
+            'perfil' => 'cliente',
+        ]);
     }
 
-    /**
-     * {@inheritdoc}
-     */
+    return null;
+}
+
+
+public function getId()
+{
+    return $this->perfil . '_' . $this->id; // Ex: cliente_1, secretario_1, gerente_2
+}
+
+
     public function getAuthKey()
     {
-        return $this->authKey;
+        return null; // Se não usar
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function validateAuthKey($authKey)
     {
-        return $this->authKey === $authKey;
+        return true; // Se não usar
     }
 
-    /**
-     * Validates password
-     *
-     * @param string $password password to validate
-     * @return bool if password provided is valid for current user
-     */
     public function validatePassword($password)
     {
-        return $this->password === $password;
+        return $this->senha === $password; // Trocar por hash depois
     }
-}
+
+    public function getTipo()
+    {
+        return $this->perfil;
+    }
+}  

@@ -7,6 +7,7 @@ use app\models\search\ItempedidoSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\filters\AccessControl;
 
 /**
  * ItempedidoController implements the CRUD actions for Itempedido model.
@@ -17,19 +18,33 @@ class ItempedidoController extends Controller
      * @inheritDoc
      */
     public function behaviors()
-    {
-        return array_merge(
-            parent::behaviors(),
-            [
-                'verbs' => [
-                    'class' => VerbFilter::className(),
-                    'actions' => [
-                        'delete' => ['POST'],
-                    ],
+{
+    return [
+        'access' => [
+            'class' => AccessControl::class,
+            'only' => ['index', 'view', 'create', 'update', 'delete'],
+            'rules' => [
+                // CLIENTE — acesso apenas de leitura
+                [
+                    'allow' => true,
+                    'actions' => ['index', 'view'],
+                    'roles' => ['cliente'],
                 ],
-            ]
-        );
-    }
+                // GERENTE — acesso total por herança
+                [
+                    'allow' => true,
+                    'roles' => ['gerente'],
+                ],
+            ],
+        ],
+        'verbs' => [
+            'class' => VerbFilter::class,
+            'actions' => [
+                'delete' => ['POST'],
+            ],
+        ],
+    ];
+}
 
     /**
      * Lists all Itempedido models.

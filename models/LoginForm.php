@@ -60,10 +60,24 @@ class LoginForm extends Model
     public function login()
     {
         if ($this->validate()) {
-            return Yii::$app->user->login($this->getUser(), $this->rememberMe ? 3600*24*30 : 0);
+            $user = $this->getUser();
+            $auth = Yii::$app->authManager;
+    
+            // Verifica se o usuário já tem um papel
+            if (empty($auth->getRolesByUser($user->getId()))) {
+                // Atribui papel conforme o tipo (perfil)
+                $role = $auth->getRole($user->getTipo());
+                if ($role) {
+                    $auth->assign($role, $user->getId());
+                }
+            }
+    
+            return Yii::$app->user->login($user, $this->rememberMe ? 3600 * 24 * 30 : 0);
         }
+    
         return false;
     }
+    
 
     /**
      * Finds user by [[username]]

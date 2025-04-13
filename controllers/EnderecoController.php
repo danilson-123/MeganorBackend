@@ -6,7 +6,8 @@ use app\models\Endereco;
 use app\models\search\EnderecoSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
-use yii\filters\VerbFilter;
+use yii\filters\VerbFilter; 
+use yii\filters\AccessControl;
 
 /**
  * EnderecoController implements the CRUD actions for Endereco model.
@@ -16,20 +17,30 @@ class EnderecoController extends Controller
     /**
      * @inheritDoc
      */
-    public function behaviors()
-    {
-        return array_merge(
-            parent::behaviors(),
-            [
-                'verbs' => [
-                    'class' => VerbFilter::className(),
-                    'actions' => [
-                        'delete' => ['POST'],
-                    ],
+    
+public function behaviors()
+{
+    return [
+        'access' => [
+            'class' => AccessControl::class,
+            'only' => ['index', 'view', 'create', 'update', 'delete'],
+            'rules' => [
+                // CLIENTE — único com acesso a endereço
+                [
+                    'allow' => true,
+                    'actions' => ['index', 'view', 'create', 'update', 'delete'],
+                    'roles' => ['cliente'],
                 ],
-            ]
-        );
-    }
+            ],
+        ],
+        'verbs' => [
+            'class' => VerbFilter::class,
+            'actions' => [
+                'delete' => ['POST'],
+            ],
+        ],
+    ];
+}
 
     /**
      * Lists all Endereco models.

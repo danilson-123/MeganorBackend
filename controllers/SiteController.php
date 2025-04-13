@@ -70,21 +70,37 @@ class SiteController extends Controller
      * @return Response|string
      */
     public function actionLogin()
-    {
-        if (!Yii::$app->user->isGuest) {
-            return $this->goHome();
-        }
-
-        $model = new LoginForm();
-        if ($model->load(Yii::$app->request->post()) && $model->login()) {
-            return $this->goBack();
-        }
-
-        $model->password = '';
-        return $this->render('login', [
-            'model' => $model,
-        ]);
+{
+    if (!Yii::$app->user->isGuest) {
+        return $this->goHome();
     }
+
+    $model = new LoginForm();
+    if ($model->load(Yii::$app->request->post()) && $model->login()) {
+        // Atribui papel com base no tipo
+        $auth = Yii::$app->authManager;
+        $userId = Yii::$app->user->id;
+        $user = Yii::$app->user->identity;
+
+        $auth->revokeAll($userId); // Remove roles anteriores
+
+        $roleName = $user->getTipo(); // cliente, secretario, gerente
+        if ($roleName) {
+            $role = $auth->getRole($roleName);
+            if ($role) {
+                $auth->assign($role, $userId);
+            }
+        }
+
+        return $this->goBack();
+    }
+
+    $model->password = '';
+    return $this->render('login', [
+        'model' => $model,
+    ]);
+}
+
 
     /**
      * Logout action.

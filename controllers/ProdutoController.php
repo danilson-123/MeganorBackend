@@ -7,6 +7,7 @@ use app\models\search\ProdutoSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\filters\AccessControl;
 
 /**
  * ProdutoController implements the CRUD actions for Produto model.
@@ -17,19 +18,38 @@ class ProdutoController extends Controller
      * @inheritDoc
      */
     public function behaviors()
-    {
-        return array_merge(
-            parent::behaviors(),
-            [
-                'verbs' => [
-                    'class' => VerbFilter::className(),
-                    'actions' => [
-                        'delete' => ['POST'],
-                    ],
+{
+    return [
+        'access' => [
+            'class' => AccessControl::class,
+            'only' => ['index', 'view', 'create', 'update', 'delete'],
+            'rules' => [
+                // CLIENTE — acesso somente leitura
+                [
+                    'allow' => true,
+                    'actions' => ['index', 'view'],
+                    'roles' => ['cliente'],
                 ],
-            ]
-        );
-    }
+                // SECRETÁRIO — controle total
+                [
+                    'allow' => true,
+                    'roles' => ['secretario'],
+                ],
+                // GERENTE — herda controle total
+                [
+                    'allow' => true,
+                    'roles' => ['gerente'],
+                ],
+            ],
+        ],
+        'verbs' => [
+            'class' => VerbFilter::class,
+            'actions' => [
+                'delete' => ['POST'],
+            ],
+        ],
+    ];
+}
 
     /**
      * Lists all Produto models.
