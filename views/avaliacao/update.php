@@ -5,13 +5,15 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var app\models\Avaliacao $model */
 
-$this->title = 'Update Avaliacao: ' . $model->id_avaliacao;
-$this->params['breadcrumbs'][] = ['label' => 'Avaliacaos', 'url' => ['index']];
+$perfil = Yii::$app->user->identity->perfil ?? null;
+$usuarioId = Yii::$app->user->identity->id ?? null;
 
+$this->title = 'Atualizar Avaliação: ' . $model->id_avaliacao;
+$this->params['breadcrumbs'][] = ['label' => 'Avaliações', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->id_avaliacao, 'url' => ['view', 'id' => $model->id_avaliacao]];
-
-$this->params['breadcrumbs'][] = 'Update';
+$this->params['breadcrumbs'][] = 'Atualizar';
 ?>
+
 <div class="avaliacao-update">
 
     <h1><?= Html::encode($this->title) ?></h1>

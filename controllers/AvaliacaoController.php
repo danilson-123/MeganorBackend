@@ -1,13 +1,15 @@
 <?php
 
 namespace app\controllers;
-
+use Yii;
 use app\models\Avaliacao;
 use app\models\search\AvaliacaoSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
-use yii\filters\AccessControl;
+use yii\filters\AccessControl; 
+use yii\web\ForbiddenHttpException;
+
 
 /**
  * AvaliacaoController implements the CRUD actions for Avaliacao model.
@@ -33,20 +35,22 @@ class AvaliacaoController extends Controller
                     // Acesso para SECRETÁRIO
                     [
                         'allow' => true,
-                        'actions' => ['index', 'view', 'update'],
+                        'actions' => ['index', 'view', 'update', 'delete'],
                         'roles' => ['secretario'],
                     ],
-                    // Acesso para GERENTE (herda todas as permissões)
-                    [
+                    // Gerente: pode ver, indexar, atualizar e deletar — mas não criar
+                     [
                         'allow' => true,
+                        'actions' => ['index', 'view', 'update', 'delete'],
                         'roles' => ['gerente'],
                     ],
+
                 ],
             ],
             'verbs' => [
                 'class' => VerbFilter::class,
                 'actions' => [
-                    'delete' => ['POST'],
+                'delete' => ['POST'],
                 ],
             ],
         ];
@@ -60,13 +64,20 @@ class AvaliacaoController extends Controller
     public function actionIndex()
     {
         $searchModel = new AvaliacaoSearch();
+    
+        // Se for cliente, vê apenas as próprias avaliações
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $searchModel->id_cliente = Yii::$app->user->identity->id;
+        }
+    
         $dataProvider = $searchModel->search($this->request->queryParams);
-
+    
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
         ]);
     }
+    
 
     /**
      * Displays a single Avaliacao model.
@@ -76,12 +87,21 @@ class AvaliacaoController extends Controller
      */
     public function actionView($id)
     {
+        $model = $this->findModel($id);
+    
+        // Cliente só pode ver a própria avaliação
+        if (Yii::$app->user->identity->perfil === 'cliente' &&
+            $model->id_cliente !== Yii::$app->user->identity->id) {
+            throw new ForbiddenHttpException('Você não tem permissão para visualizar esta avaliação.');
+        }
+    
         return $this->render('view', [
-            'model' => $this->findModel($id),
-
+            'model' => $model,
         ]);
     }
-
+    
+    
+    
     /**
      * Creates a new Avaliacao model.
      * If creation is successful, the browser will be redirected to the 'view' page.
@@ -90,20 +110,29 @@ class AvaliacaoController extends Controller
     public function actionCreate()
     {
         $model = new Avaliacao();
-
+    
+        // Apenas cliente pode criar
+        if (Yii::$app->user->identity->perfil !== 'cliente') {
+            throw new ForbiddenHttpException('Apenas clientes podem criar avaliações.');
+        }
+    
+        // Atribui cliente e data automaticamente
+        $model->id_cliente = Yii::$app->user->identity->id;
+        $model->data_avaliacao = date('Y-m-d');
+    
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
                 return $this->redirect(['view', 'id' => $model->id_avaliacao]);
-
             }
         } else {
             $model->loadDefaultValues();
         }
-
+    
         return $this->render('create', [
             'model' => $model,
         ]);
     }
+    
 
     /**
      * Updates an existing Avaliacao model.
@@ -113,17 +142,27 @@ class AvaliacaoController extends Controller
      * @throws NotFoundHttpException if the model cannot be found
      */
     public function actionUpdate($id)
-    {
-        $model = $this->findModel($id);
+{
+    $model = $this->findModel($id); // Primeiro carrega o model
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id_avaliacao]);
-        }
-
-        return $this->render('update', [
-            'model' => $model,
-        ]);
+    // Cliente não pode atualizar, apenas gerente e secretário
+    if (
+        Yii::$app->user->identity->perfil === 'cliente' &&
+        $model->id_cliente !== Yii::$app->user->identity->id
+    ) {
+        throw new ForbiddenHttpException('Você não tem permissão para atualizar esta avaliação.');
     }
+
+    if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+        return $this->redirect(['view', 'id' => $model->id_avaliacao]);
+    }
+
+    return $this->render('update', [
+        'model' => $model,
+    ]);
+}
+
+    
 
     /**
      * Deletes an existing Avaliacao model.
@@ -133,11 +172,20 @@ class AvaliacaoController extends Controller
      * @throws NotFoundHttpException if the model cannot be found
      */
 
-    public function actionDelete($id)
-    {
-        $this->findModel($id)->delete();
-        return $this->redirect(['index']);
-    }
+     public function actionDelete($id)
+     {
+         $model = $this->findModel($id);
+     
+         // Somente secretário e gerente podem apagar
+         if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
+             throw new ForbiddenHttpException('Você não tem permissão para apagar esta avaliação.');
+         }
+     
+         $model->delete();
+     
+         return $this->redirect(['index']);
+     }
+     
 
     /**
      * Finds the Avaliacao model based on its primary key value.

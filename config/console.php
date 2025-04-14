@@ -25,6 +25,9 @@ $config = [
                 ],
             ],
         ],
+        'authManager' => [
+            'class' => 'yii\rbac\DbManager', // DB Manager (recomendado!)
+        ],
         'db' => $db,
     ],
     'params' => $params,

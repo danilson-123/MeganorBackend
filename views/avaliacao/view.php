@@ -6,25 +6,39 @@ use yii\widgets\DetailView;
 /** @var yii\web\View $this */
 /** @var app\models\Avaliacao $model */
 
-$this->title = $model->id_avaliacao;
-$this->params['breadcrumbs'][] = ['label' => 'Avaliacaos', 'url' => ['index']];
+// PERFIL E USUÁRIO
+$perfil = Yii::$app->user->identity->perfil ?? null;
+$usuarioId = Yii::$app->user->identity->id ?? null;
+
+//BLOQUEIO: Cliente só vê sua própria avaliação
+if ($perfil === 'cliente' && $model->id_cliente !== $usuarioId) {
+    throw new \yii\web\ForbiddenHttpException('Você não tem permissão para visualizar esta avaliação.');
+}
+
+$this->title = 'Avaliação #' . $model->id_avaliacao;
+$this->params['breadcrumbs'][] = ['label' => 'Avaliações', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
 ?>
+
 <div class="avaliacao-view">
 
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-        <?= Html::a('Update', ['update', 'id' => $model->id_avaliacao], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Delete', ['delete', 'id' => $model->id_avaliacao], [
-
-            'class' => 'btn btn-danger',
-            'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
-                'method' => 'post',
-            ],
-        ]) ?>
+        <?php
+        // BOTÕES CONDICIONAIS
+        if (in_array($perfil, ['secretario', 'gerente'])):
+        ?>
+            <?= Html::a('Atualizar', ['update', 'id' => $model->id_avaliacao], ['class' => 'btn btn-primary']) ?>
+            <?= Html::a('Excluir', ['delete', 'id' => $model->id_avaliacao], [
+                'class' => 'btn btn-danger',
+                'data' => [
+                    'confirm' => 'Tem certeza que deseja excluir esta avaliação?',
+                    'method' => 'post',
+                ],
+            ]) ?>
+        <?php endif; ?>
     </p>
 
     <?= DetailView::widget([

@@ -9,28 +9,29 @@ class RbacController extends Controller
     public function actionInit()
     {
         $auth = Yii::$app->authManager;
-        $auth->removeAll(); 
-
-        // Criar papéis (roles)
+        $auth->removeAll();
+    
+        // Criar papéis
         $cliente = $auth->createRole('cliente');
         $secretario = $auth->createRole('secretario');
         $gerente = $auth->createRole('gerente');
-
+    
         $auth->add($cliente);
         $auth->add($secretario);
         $auth->add($gerente);
-
-        // Permissões por papel
+    
+        // Criar permissões ANTES da herança
         $this->criarPermissoesCliente($auth, $cliente);
         $this->criarPermissoesSecretario($auth, $secretario);
         $this->criarPermissoesGerente($auth, $gerente);
-
-        // Herança: gerente > secretario > cliente
-        $auth->addChild($gerente, $secretario);
+    
+        // Herança DEPOIS das permissões
         $auth->addChild($secretario, $cliente);
-
+        $auth->addChild($gerente, $secretario);
+    
         echo "RBAC configurado com sucesso.\n";
     }
+    
 
     private function criarPermissoesCliente($auth, $role)
     {

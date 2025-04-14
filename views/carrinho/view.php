@@ -6,27 +6,15 @@ use yii\widgets\DetailView;
 /** @var yii\web\View $this */
 /** @var app\models\Carrinho $model */
 
-$this->title = $model->id_carrinho;
+$this->title = 'Carrinho #' . $model->id_carrinho;
 $this->params['breadcrumbs'][] = ['label' => 'Carrinhos', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
-\yii\web\YiiAsset::register($this);
 ?>
 <div class="carrinho-view">
 
     <h1><?= Html::encode($this->title) ?></h1>
 
-    <p>
-
-        <?= Html::a('Update', ['update', 'id' => $model->id_carrinho], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Delete', ['delete', 'id' => $model->id_carrinho], [
-
-            'class' => 'btn btn-danger',
-            'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
-                'method' => 'post',
-            ],
-        ]) ?>
-    </p>
+    <!-- Nenhuma ação (update/delete) disponível -->
 
     <?= DetailView::widget([
         'model' => $model,

@@ -5,10 +5,20 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var app\models\Avaliacao $model */
 
-$this->title = 'Create Avaliacao';
-$this->params['breadcrumbs'][] = ['label' => 'Avaliacaos', 'url' => ['index']];
+// Obter o perfil do usuário autenticado
+$perfil = Yii::$app->user->identity->perfil ?? null;
+
+// Somente CLIENTES podem acessar a view de criação
+if ($perfil !== 'cliente') {
+    echo "<div class='alert alert-danger'>Acesso negado. Somente clientes podem criar avaliações.</div>";
+    return;
+}
+
+$this->title = 'Criar Avaliação';
+$this->params['breadcrumbs'][] = ['label' => 'Avaliações', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+
 <div class="avaliacao-create">
 
     <h1><?= Html::encode($this->title) ?></h1>

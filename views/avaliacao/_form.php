@@ -6,24 +6,39 @@ use yii\widgets\ActiveForm;
 /** @var yii\web\View $this */
 /** @var app\models\Avaliacao $model */
 /** @var yii\widgets\ActiveForm $form */
+
+$perfil = Yii::$app->user->identity->perfil ?? null;
+
+// Acesso somente para cliente e secretário
+if (!in_array($perfil, ['cliente', 'secretario', 'gerente'])) {
+    echo "<div class='alert alert-danger'>Acesso negado. Você não tem permissão para acessar este formulário.</div>";
+    return;
+}
 ?>
 
 <div class="avaliacao-form">
 
     <?php $form = ActiveForm::begin(); ?>
 
-    <?= $form->field($model, 'id_cliente')->textInput() ?>
+    <?php
+    // CLIENTE: só pode comentar e dar nota (os outros campos são preenchidos no controller)
+    if ($perfil === 'cliente') {
+        echo $form->field($model, 'comentario')->textarea(['rows' => 6]);
+        echo $form->field($model, 'nota')->textInput();
+    }
 
-    <?= $form->field($model, 'id_variacao')->textInput() ?>
-
-    <?= $form->field($model, 'comentario')->textarea(['rows' => 6]) ?>
-
-    <?= $form->field($model, 'nota')->textInput() ?>
-
-    <?= $form->field($model, 'data_avaliacao')->textInput() ?>
+    // SECRETÁRIO: pode preencher tudo (inclusive criar para outros clientes)
+    if (in_array($perfil, ['secretario', 'gerente'])) {
+        echo $form->field($model, 'id_cliente')->textInput();
+        echo $form->field($model, 'id_variacao')->textInput();
+        echo $form->field($model, 'comentario')->textarea(['rows' => 6]);
+        echo $form->field($model, 'nota')->textInput();
+        echo $form->field($model, 'data_avaliacao')->textInput(['type' => 'date']);
+    }
+    ?>
 
     <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+        <?= Html::submitButton('Salvar', ['class' => 'btn btn-success']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>
