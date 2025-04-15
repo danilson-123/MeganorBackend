@@ -1,48 +1,42 @@
 <?php
 
-use app\models\Metodoenvio;
 use yii\helpers\Html;
+use yii\grid\GridView;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
-use yii\grid\GridView;
+use app\models\Metodoenvio;
 
-/** @var yii\web\View $this */
-/** @var app\models\search\MetodoenvioSearch $searchModel */
-/** @var yii\data\ActiveDataProvider $dataProvider */
-
-$this->title = 'Metodoenvios';
+$this->title = 'Métodos de Envio';
 $this->params['breadcrumbs'][] = $this->title;
+
+$perfil = Yii::$app->user->identity->perfil ?? null;
 ?>
 <div class="metodoenvio-index">
 
     <h1><?= Html::encode($this->title) ?></h1>
 
-    <p>
-        <?= Html::a('Create Metodoenvio', ['create'], ['class' => 'btn btn-success']) ?>
-    </p>
-
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
+    <?php if ($perfil === 'gerente'): ?>
+        <p>
+            <?= Html::a('Criar Método de Envio', ['create'], ['class' => 'btn btn-success']) ?>
+        </p>
+    <?php endif; ?>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
-
-            'id_envio',
             'nome',
             'prazo_estimado',
             'ativo',
             [
-                'class' => ActionColumn::className(),
-                'urlCreator' => function ($action, Metodoenvio $model, $key, $index, $column) {
-
-                    return Url::toRoute([$action, 'id' => $model->id_envio]);
-
-                 }
+                'class' => ActionColumn::class,
+                'template' => '{view} {update} {delete}',
+                'visibleButtons' => [
+                    'update' => fn($model) => Yii::$app->user->identity->perfil === 'gerente',
+                    'delete' => fn($model) => Yii::$app->user->identity->perfil === 'gerente',
+                ],
+                'urlCreator' => fn($action, $model, $key, $index) => Url::to([$action, 'id' => $model->id_envio]),
             ],
         ],
-    ]); ?>
-
-
+    ]) ?>
 </div>

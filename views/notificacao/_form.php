@@ -1,35 +1,29 @@
 <?php
-
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 
-/** @var yii\web\View $this */
-/** @var app\models\Notificacao $model */
-/** @var yii\widgets\ActiveForm $form */
+$perfil = Yii::$app->user->identity->perfil ?? null;
+
+if (!in_array($perfil, ['secretario', 'gerente'])) {
+    echo "<div class='alert alert-danger'>Acesso negado.</div>";
+    return;
+}
 ?>
 
 <div class="notificacao-form">
-
     <?php $form = ActiveForm::begin(); ?>
 
     <?= $form->field($model, 'titulo')->textInput(['maxlength' => true]) ?>
-
     <?= $form->field($model, 'mensagem')->textarea(['rows' => 6]) ?>
-
     <?= $form->field($model, 'tipo')->textInput(['maxlength' => true]) ?>
-
-    <?= $form->field($model, 'data_envio')->textInput() ?>
-
-    <?= $form->field($model, 'lida')->textInput() ?>
-
+    <?= $form->field($model, 'data_envio')->textInput(['type' => 'date']) ?>
+    <?= $form->field($model, 'lida')->dropDownList([0 => 'Não', 1 => 'Sim']) ?>
     <?= $form->field($model, 'id_cliente')->textInput() ?>
-
     <?= $form->field($model, 'id_funcionario')->textInput() ?>
 
     <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+        <?= Html::submitButton('Salvar', ['class' => 'btn btn-success']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>
-
 </div>

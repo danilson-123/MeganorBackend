@@ -5,16 +5,17 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var app\models\Metodoenvio $model */
 
-$this->title = 'Create Metodoenvio';
-$this->params['breadcrumbs'][] = ['label' => 'Metodoenvios', 'url' => ['index']];
+$this->title = $this->context->action->id === 'create'
+    ? 'Criar Método de Envio'
+    : 'Atualizar Método de Envio: ' . $model->nome;
+
+$this->params['breadcrumbs'][] = ['label' => 'Métodos de Envio', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
-<div class="metodoenvio-create">
+<div class="metodoenvio-<?= $this->context->action->id ?>">
 
     <h1><?= Html::encode($this->title) ?></h1>
 
-    <?= $this->render('_form', [
-        'model' => $model,
-    ]) ?>
+    <?= $this->render('_form', ['model' => $model]) ?>
 
 </div>

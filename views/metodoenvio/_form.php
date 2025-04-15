@@ -6,6 +6,13 @@ use yii\widgets\ActiveForm;
 /** @var yii\web\View $this */
 /** @var app\models\Metodoenvio $model */
 /** @var yii\widgets\ActiveForm $form */
+
+$perfil = Yii::$app->user->identity->perfil ?? null;
+
+if ($perfil !== 'gerente') {
+    echo "<div class='alert alert-danger'>Acesso negado. Apenas gerentes podem editar métodos de envio.</div>";
+    return;
+}
 ?>
 
 <div class="metodoenvio-form">
@@ -13,13 +20,11 @@ use yii\widgets\ActiveForm;
     <?php $form = ActiveForm::begin(); ?>
 
     <?= $form->field($model, 'nome')->textInput(['maxlength' => true]) ?>
-
     <?= $form->field($model, 'prazo_estimado')->textInput(['maxlength' => true]) ?>
-
-    <?= $form->field($model, 'ativo')->textInput() ?>
+    <?= $form->field($model, 'ativo')->dropDownList([1 => 'Ativo', 0 => 'Inativo']) ?>
 
     <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+        <?= Html::submitButton('Salvar', ['class' => 'btn btn-success']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>

@@ -5,8 +5,16 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var app\models\Mensagem $model */
 
-$this->title = 'Create Mensagem';
-$this->params['breadcrumbs'][] = ['label' => 'Mensagems', 'url' => ['index']];
+$perfil = Yii::$app->user->identity->perfil ?? null;
+
+// Apenas CLIENTE pode aceder ao formulário de criação
+if ($perfil !== 'cliente') {
+    echo "<div class='alert alert-danger'>Acesso negado. Apenas clientes podem enviar mensagens.</div>";
+    return;
+}
+
+$this->title = 'Nova Mensagem';
+$this->params['breadcrumbs'][] = ['label' => 'Mensagens', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="mensagem-create">

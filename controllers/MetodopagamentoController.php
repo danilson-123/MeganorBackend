@@ -2,21 +2,17 @@
 
 namespace app\controllers;
 
+use Yii;
 use app\models\Metodopagamento;
 use app\models\search\MetodopagamentoSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
+use yii\web\ForbiddenHttpException;
 
-/**
- * MetodopagamentoController implements the CRUD actions for Metodopagamento model.
- */
 class MetodopagamentoController extends Controller
 {
-    /**
-     * @inheritDoc
-     */
     public function behaviors()
     {
         return [
@@ -24,10 +20,17 @@ class MetodopagamentoController extends Controller
                 'class' => AccessControl::class,
                 'only' => ['index', 'view', 'create', 'update', 'delete'],
                 'rules' => [
-                    // GERENTE — acesso total à gestão de métodos de pagamento
+                    // Gerente e Secretário: total acesso
                     [
                         'allow' => true,
-                        'roles' => ['gerente'],
+                        'actions' => ['index', 'view', 'create', 'update', 'delete'],
+                        'roles' => ['gerente', 'secretario'],
+                    ],
+                    // Cliente: apenas visualiza
+                    [
+                        'allow' => true,
+                        'actions' => ['index', 'view'],
+                        'roles' => ['cliente'],
                     ],
                 ],
             ],
@@ -40,11 +43,6 @@ class MetodopagamentoController extends Controller
         ];
     }
 
-    /**
-     * Lists all Metodopagamento models.
-     *
-     * @return string
-     */
     public function actionIndex()
     {
         $searchModel = new MetodopagamentoSearch();
@@ -56,37 +54,23 @@ class MetodopagamentoController extends Controller
         ]);
     }
 
-    /**
-     * Displays a single Metodopagamento model.
-     * @param int $id_metodo Id Metodo
-     * @return string
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionView($id)
     {
         return $this->render('view', [
             'model' => $this->findModel($id),
-
         ]);
     }
 
-    /**
-     * Creates a new Metodopagamento model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     * @return string|\yii\web\Response
-     */
     public function actionCreate()
     {
+        if (!in_array(Yii::$app->user->identity->perfil, ['gerente', 'secretario'])) {
+            throw new ForbiddenHttpException('Apenas gerente ou secretário podem criar métodos de pagamento.');
+        }
+
         $model = new Metodopagamento();
 
-        if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-
-                return $this->redirect(['view', 'id' => $model->id_metodo]);
-
-            }
-        } else {
-            $model->loadDefaultValues();
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id_metodo]);
         }
 
         return $this->render('create', [
@@ -94,21 +78,16 @@ class MetodopagamentoController extends Controller
         ]);
     }
 
-    /**
-     * Updates an existing Metodopagamento model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param int $id_metodo Id Metodo
-     * @return string|\yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
-    public function actionUpdate($id_metodo)
+    public function actionUpdate($id)
     {
-        $model = $this->findModel($id_metodo);
+        $model = $this->findModel($id);
+
+        if (!in_array(Yii::$app->user->identity->perfil, ['gerente', 'secretario'])) {
+            throw new ForbiddenHttpException('Apenas gerente ou secretário podem atualizar.');
+        }
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-
             return $this->redirect(['view', 'id' => $model->id_metodo]);
-
         }
 
         return $this->render('update', [
@@ -116,36 +95,23 @@ class MetodopagamentoController extends Controller
         ]);
     }
 
-    /**
-     * Deletes an existing Metodopagamento model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param int $id_metodo Id Metodo
-     * @return \yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+        if (!in_array(Yii::$app->user->identity->perfil, ['gerente', 'secretario'])) {
+            throw new ForbiddenHttpException('Apenas gerente ou secretário podem excluir.');
+        }
 
+        $this->findModel($id)->delete();
 
         return $this->redirect(['index']);
     }
 
-    /**
-     * Finds the Metodopagamento model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     * @param int $id_metodo Id Metodo
-     * @return Metodopagamento the loaded model
-     * @throws NotFoundHttpException if the model cannot be found
-     */
-
     protected function findModel($id)
     {
         if (($model = Metodopagamento::findOne(['id_metodo' => $id])) !== null) {
-
             return $model;
         }
 
-        throw new NotFoundHttpException('The requested page does not exist.');
+        throw new NotFoundHttpException('Método de pagamento não encontrado.');
     }
 }

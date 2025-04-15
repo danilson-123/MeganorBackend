@@ -5,12 +5,18 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var app\models\Mensagem $model */
 
-$this->title = 'Update Mensagem: ' . $model->id_mensagem;
-$this->params['breadcrumbs'][] = ['label' => 'Mensagems', 'url' => ['index']];
+$perfil = Yii::$app->user->identity->perfil ?? null;
 
+// Apenas secretário ou gerente podem atualizar
+if (!in_array($perfil, ['secretario', 'gerente'])) {
+    echo "<div class='alert alert-danger'>Acesso negado. Apenas funcionários podem editar mensagens.</div>";
+    return;
+}
+
+$this->title = 'Atualizar Mensagem: ' . $model->id_mensagem;
+$this->params['breadcrumbs'][] = ['label' => 'Mensagens', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->id_mensagem, 'url' => ['view', 'id' => $model->id_mensagem]];
-
-$this->params['breadcrumbs'][] = 'Update';
+$this->params['breadcrumbs'][] = 'Atualizar';
 ?>
 <div class="mensagem-update">
 

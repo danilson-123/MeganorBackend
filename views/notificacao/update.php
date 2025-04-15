@@ -1,23 +1,13 @@
 <?php
-
 use yii\helpers\Html;
 
-/** @var yii\web\View $this */
-/** @var app\models\Notificacao $model */
-
-$this->title = 'Update Notificacao: ' . $model->id_notificacao;
-$this->params['breadcrumbs'][] = ['label' => 'Notificacaos', 'url' => ['index']];
-
-$this->params['breadcrumbs'][] = ['label' => $model->id_notificacao, 'url' => ['view', 'id' => $model->id_notificacao]];
-
-$this->params['breadcrumbs'][] = 'Update';
+$this->title = 'Atualizar Notificação: ' . $model->id_notificacao;
+$this->params['breadcrumbs'][] = ['label' => 'Notificações', 'url' => ['index']];
+$this->params['breadcrumbs'][] = $model->id_notificacao;
+$this->params['breadcrumbs'][] = 'Atualizar';
 ?>
+
 <div class="notificacao-update">
-
     <h1><?= Html::encode($this->title) ?></h1>
-
-    <?= $this->render('_form', [
-        'model' => $model,
-    ]) ?>
-
+    <?= $this->render('_form', ['model' => $model]) ?>
 </div>

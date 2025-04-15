@@ -2,21 +2,17 @@
 
 namespace app\controllers;
 
+use Yii;
 use app\models\Notificacao;
 use app\models\search\NotificacaoSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
+use yii\web\ForbiddenHttpException;
 
-/**
- * NotificacaoController implements the CRUD actions for Notificacao model.
- */
 class NotificacaoController extends Controller
 {
-    /**
-     * @inheritDoc
-     */
     public function behaviors()
     {
         return [
@@ -24,20 +20,22 @@ class NotificacaoController extends Controller
                 'class' => AccessControl::class,
                 'only' => ['index', 'view', 'create', 'update', 'delete'],
                 'rules' => [
-                    // CLIENTE — pode apenas visualizar
+                    // CLIENTE: pode ver apenas suas próprias
                     [
                         'allow' => true,
                         'actions' => ['index', 'view'],
                         'roles' => ['cliente'],
                     ],
-                    // SECRETÁRIO — controle total
+                    // SECRETÁRIO: acesso total
                     [
                         'allow' => true,
+                        'actions' => ['index', 'view', 'create', 'update', 'delete'],
                         'roles' => ['secretario'],
                     ],
-                    // GERENTE — acesso total por herança
+                    // GERENTE: acesso total (por herança)
                     [
                         'allow' => true,
+                        'actions' => ['index', 'view', 'create', 'update', 'delete'],
                         'roles' => ['gerente'],
                     ],
                 ],
@@ -51,14 +49,15 @@ class NotificacaoController extends Controller
         ];
     }
 
-    /**
-     * Lists all Notificacao models.
-     *
-     * @return string
-     */
     public function actionIndex()
     {
         $searchModel = new NotificacaoSearch();
+
+        // Cliente vê apenas suas notificações
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $searchModel->id_cliente = Yii::$app->user->identity->id;
+        }
+
         $dataProvider = $searchModel->search($this->request->queryParams);
 
         return $this->render('index', [
@@ -67,95 +66,64 @@ class NotificacaoController extends Controller
         ]);
     }
 
-    /**
-     * Displays a single Notificacao model.
-     * @param int $id_notificacao Id Notificacao
-     * @return string
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionView($id)
     {
-        return $this->render('view', [
-            'model' => $this->findModel($id),
-        ]);
+        $model = $this->findModel($id);
+
+        // Cliente só pode ver sua notificação
+        if (Yii::$app->user->identity->perfil === 'cliente' &&
+            $model->id_cliente !== Yii::$app->user->identity->id) {
+            throw new ForbiddenHttpException('Você não tem permissão para ver esta notificação.');
+        }
+
+        return $this->render('view', ['model' => $model]);
     }
 
-    /**
-     * Creates a new Notificacao model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     * @return string|\yii\web\Response
-     */
     public function actionCreate()
     {
         $model = new Notificacao();
 
-        if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-
-                return $this->redirect(['view', 'id' => $model->id_notificacao]);
-
-            }
-        } else {
-            $model->loadDefaultValues();
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            throw new ForbiddenHttpException('Clientes não podem criar notificações.');
         }
 
-        return $this->render('create', [
-            'model' => $model,
-        ]);
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id_notificacao]);
+        }
+
+        return $this->render('create', ['model' => $model]);
     }
 
-    /**
-     * Updates an existing Notificacao model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param int $id_notificacao Id Notificacao
-     * @return string|\yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id_notificacao]);
-
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            throw new ForbiddenHttpException('Clientes não podem atualizar notificações.');
         }
 
-        return $this->render('update', [
-            'model' => $model,
-        ]);
-    }
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id_notificacao]);
+        }
 
-    /**
-     * Deletes an existing Notificacao model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param int $id_notificacao Id Notificacao
-     * @return \yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
+        return $this->render('update', ['model' => $model]);
+    }
 
     public function actionDelete($id)
     {
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            throw new ForbiddenHttpException('Clientes não podem apagar notificações.');
+        }
+
         $this->findModel($id)->delete();
-
-
         return $this->redirect(['index']);
     }
-
-    /**
-     * Finds the Notificacao model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     * @param int $id_notificacao Id Notificacao
-     * @return Notificacao the loaded model
-     * @throws NotFoundHttpException if the model cannot be found
-     */
 
     protected function findModel($id)
     {
         if (($model = Notificacao::findOne(['id_notificacao' => $id])) !== null) {
-
             return $model;
         }
-
-        throw new NotFoundHttpException('The requested page does not exist.');
+        throw new NotFoundHttpException('A notificação não foi encontrada.');
     }
 }

@@ -3,29 +3,35 @@
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 
-/** @var yii\web\View $this */
-/** @var app\models\Mensagem $model */
-/** @var yii\widgets\ActiveForm $form */
+$perfil = Yii::$app->user->identity->perfil ?? null;
+
+if (!in_array($perfil, ['cliente', 'secretario', 'gerente'])) {
+    echo "<div class='alert alert-danger'>Acesso negado ao formulário.</div>";
+    return;
+}
 ?>
 
 <div class="mensagem-form">
-
     <?php $form = ActiveForm::begin(); ?>
 
-    <?= $form->field($model, 'id_cliente')->textInput() ?>
+    <?php
+    if ($perfil === 'cliente') {
+        echo $form->field($model, 'assunto')->textInput(['maxlength' => true]);
+        echo $form->field($model, 'conteudo')->textarea(['rows' => 6]);
+    }
 
-    <?= $form->field($model, 'assunto')->textInput(['maxlength' => true]) ?>
-
-    <?= $form->field($model, 'conteudo')->textarea(['rows' => 6]) ?>
-
-    <?= $form->field($model, 'data_envio')->textInput() ?>
-
-    <?= $form->field($model, 'respondido')->textInput() ?>
+    if (in_array($perfil, ['secretario', 'gerente'])) {
+        echo $form->field($model, 'id_cliente')->textInput();
+        echo $form->field($model, 'assunto')->textInput(['maxlength' => true]);
+        echo $form->field($model, 'conteudo')->textarea(['rows' => 6]);
+        echo $form->field($model, 'data_envio')->textInput(['type' => 'date']);
+        echo $form->field($model, 'respondido')->dropDownList([0 => 'Não', 1 => 'Sim']);
+    }
+    ?>
 
     <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+        <?= Html::submitButton('Salvar', ['class' => 'btn btn-success']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>
-
 </div>

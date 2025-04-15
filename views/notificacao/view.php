@@ -1,32 +1,30 @@
 <?php
-
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 
-/** @var yii\web\View $this */
-/** @var app\models\Notificacao $model */
+$perfil = Yii::$app->user->identity->perfil ?? null;
+$userId = Yii::$app->user->identity->id ?? null;
 
-$this->title = $model->id_notificacao;
-$this->params['breadcrumbs'][] = ['label' => 'Notificacaos', 'url' => ['index']];
+$this->title = 'Notificação #' . $model->id_notificacao;
+$this->params['breadcrumbs'][] = ['label' => 'Notificações', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
-\yii\web\YiiAsset::register($this);
 ?>
-<div class="notificacao-view">
 
+<div class="notificacao-view">
     <h1><?= Html::encode($this->title) ?></h1>
 
-    <p>
-
-        <?= Html::a('Update', ['update', 'id' => $model->id_notificacao], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Delete', ['delete', 'id' => $model->id_notificacao], [
-
-            'class' => 'btn btn-danger',
-            'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
-                'method' => 'post',
-            ],
-        ]) ?>
-    </p>
+    <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
+        <p>
+            <?= Html::a('Atualizar', ['update', 'id' => $model->id_notificacao], ['class' => 'btn btn-primary']) ?>
+            <?= Html::a('Excluir', ['delete', 'id' => $model->id_notificacao], [
+                'class' => 'btn btn-danger',
+                'data' => [
+                    'confirm' => 'Tem certeza que deseja excluir esta notificação?',
+                    'method' => 'post',
+                ],
+            ]) ?>
+        </p>
+    <?php endif; ?>
 
     <?= DetailView::widget([
         'model' => $model,
@@ -36,10 +34,9 @@ $this->params['breadcrumbs'][] = $this->title;
             'mensagem:ntext',
             'tipo',
             'data_envio',
-            'lida',
+            'lida:boolean',
             'id_cliente',
             'id_funcionario',
         ],
     ]) ?>
-
 </div>

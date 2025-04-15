@@ -1,47 +1,41 @@
 <?php
-
-use app\models\Metodopagamento;
 use yii\helpers\Html;
-use yii\helpers\Url;
-use yii\grid\ActionColumn;
 use yii\grid\GridView;
+use yii\grid\ActionColumn;
+use app\models\Metodopagamento;
 
-/** @var yii\web\View $this */
-/** @var app\models\search\MetodopagamentoSearch $searchModel */
-/** @var yii\data\ActiveDataProvider $dataProvider */
+$perfil = Yii::$app->user->identity->perfil ?? null;
 
-$this->title = 'Metodopagamentos';
+$this->title = 'Métodos de Pagamento';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="metodopagamento-index">
 
     <h1><?= Html::encode($this->title) ?></h1>
 
-    <p>
-        <?= Html::a('Create Metodopagamento', ['create'], ['class' => 'btn btn-success']) ?>
-    </p>
-
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
+    <?php if (in_array($perfil, ['gerente', 'secretario'])): ?>
+        <p><?= Html::a('Criar Método de Pagamento', ['create'], ['class' => 'btn btn-success']) ?></p>
+    <?php endif; ?>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
+        'filterModel' => null, // sem barra de pesquisa
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
-
-            'id_metodo',
             'nome',
-            'ativo',
             [
-                'class' => ActionColumn::className(),
-                'urlCreator' => function ($action, Metodopagamento $model, $key, $index, $column) {
-
-                    return Url::toRoute([$action, 'id' => $model->id_metodo]);
-
-                 }
+                'attribute' => 'ativo',
+                'value' => fn($model) => $model->ativo ? 'Sim' : 'Não',
+            ],
+            [
+                'class' => ActionColumn::class,
+                'template' => '{view} {update} {delete}',
+                'visibleButtons' => [
+                    'update' => fn() => in_array($perfil, ['gerente', 'secretario']),
+                    'delete' => fn() => in_array($perfil, ['gerente', 'secretario']),
+                ],
+                'urlCreator' => fn($action, $model) => ['metodopagamento/' . $action, 'id' => $model->id_metodo],
             ],
         ],
-    ]); ?>
-
-
+    ]) ?>
 </div>

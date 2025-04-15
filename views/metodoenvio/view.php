@@ -6,26 +6,27 @@ use yii\widgets\DetailView;
 /** @var yii\web\View $this */
 /** @var app\models\Metodoenvio $model */
 
-$this->title = $model->id_envio;
-$this->params['breadcrumbs'][] = ['label' => 'Metodoenvios', 'url' => ['index']];
+$this->title = 'Detalhes: ' . $model->nome;
+$this->params['breadcrumbs'][] = ['label' => 'Métodos de Envio', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
-\yii\web\YiiAsset::register($this);
+
+$perfil = Yii::$app->user->identity->perfil ?? null;
 ?>
 <div class="metodoenvio-view">
 
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-
-        <?= Html::a('Update', ['update', 'id' => $model->id_envio], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Delete', ['delete', 'id' => $model->id_envio], [
-
-            'class' => 'btn btn-danger',
-            'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
-                'method' => 'post',
-            ],
-        ]) ?>
+        <?php if ($perfil === 'gerente'): ?>
+            <?= Html::a('Atualizar', ['update', 'id' => $model->id_envio], ['class' => 'btn btn-primary']) ?>
+            <?= Html::a('Excluir', ['delete', 'id' => $model->id_envio], [
+                'class' => 'btn btn-danger',
+                'data' => [
+                    'confirm' => 'Tem certeza que deseja excluir este método de envio?',
+                    'method' => 'post',
+                ],
+            ]) ?>
+        <?php endif; ?>
     </p>
 
     <?= DetailView::widget([
@@ -34,7 +35,10 @@ $this->params['breadcrumbs'][] = $this->title;
             'id_envio',
             'nome',
             'prazo_estimado',
-            'ativo',
+            [
+                'attribute' => 'ativo',
+                'value' => $model->ativo ? 'Sim' : 'Não',
+            ],
         ],
     ]) ?>
 

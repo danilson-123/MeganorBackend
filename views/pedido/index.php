@@ -1,55 +1,50 @@
 <?php
 
-use app\models\Pedido;
 use yii\helpers\Html;
+use yii\grid\GridView;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
-use yii\grid\GridView;
-
-/** @var yii\web\View $this */
-/** @var app\models\search\PedidoSearch $searchModel */
-/** @var yii\data\ActiveDataProvider $dataProvider */
 
 $this->title = 'Pedidos';
 $this->params['breadcrumbs'][] = $this->title;
+$perfil = Yii::$app->user->identity->perfil ?? null;
 ?>
+
 <div class="pedido-index">
 
     <h1><?= Html::encode($this->title) ?></h1>
 
-    <p>
-        <?= Html::a('Create Pedido', ['create'], ['class' => 'btn btn-success']) ?>
-    </p>
-
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
+    <?php if ($perfil === 'cliente'): ?>
+        <p>
+            <?= Html::a('Criar Pedido', ['create'], ['class' => 'btn btn-success']) ?>
+        </p>
+    <?php endif; ?>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
-
             'id_pedido',
-            'id_cliente',
             'data_pedido',
             'status',
             'total',
-            //'id_endereco',
-            //'id_metodo',
-            //'id_envio',
-            //'pagamento_confirmado',
-            //'data_confirmacao_pagamento',
-            //'created_at',
-            //'updated_at',
-            [
-                'class' => ActionColumn::className(),
-                'urlCreator' => function ($action, Pedido $model, $key, $index, $column) {
-                    return Url::toRoute([$action, 'id' => $model->id_pedido]);
 
-                 }
+            [
+                'class' => ActionColumn::class,
+                'template' => '{view} {update} {delete}',
+                'visibleButtons' => [
+                    'view' => function ($model) use ($perfil) {
+                        return $perfil === 'gerente' || $perfil === 'secretario' ||
+                               ($perfil === 'cliente' && $model->id_cliente === Yii::$app->user->identity->id);
+                    },
+                    'update' => fn() => in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente']),
+                    'delete' => fn() => in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente']),
+                ],
+                'urlCreator' => function ($action, $model, $key, $index) {
+                    return Url::to([$action, 'id' => $model->id_pedido]);
+                },
             ],
         ],
     ]); ?>
-
-
 </div>

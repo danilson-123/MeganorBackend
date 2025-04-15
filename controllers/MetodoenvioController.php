@@ -2,50 +2,49 @@
 
 namespace app\controllers;
 
+use Yii;
 use app\models\Metodoenvio;
 use app\models\search\MetodoenvioSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
-use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
+use yii\filters\VerbFilter;
+use yii\web\ForbiddenHttpException;
 
-/**
- * MetodoenvioController implements the CRUD actions for Metodoenvio model.
- */
 class MetodoenvioController extends Controller
 {
-    /**
-     * @inheritDoc
-     */
     public function behaviors()
-{
-    return [
-        'access' => [
-            'class' => AccessControl::class,
-            'only' => ['index', 'view', 'create', 'update', 'delete'],
-            'rules' => [
-                // GERENTE — único com acesso total
-                [
-                    'allow' => true,
-                    'roles' => ['gerente'],
+    {
+        return [
+            'access' => [
+                'class' => AccessControl::class,
+                'only' => ['index', 'view', 'create', 'update', 'delete'],
+                'rules' => [
+                    [
+                        'allow' => true,
+                        'roles' => ['gerente'],
+                    ],
+                    [
+                        'allow' => true,
+                        'actions' => ['index', 'view'],
+                        'roles' => ['secretario'],
+                    ],
+                    [
+                        'allow' => true,
+                        'actions' => ['index', 'view'],
+                        'roles' => ['cliente'],
+                    ],
                 ],
             ],
-        ],
-        'verbs' => [
-            'class' => VerbFilter::class,
-            'actions' => [
-                'delete' => ['POST'],
+            'verbs' => [
+                'class' => VerbFilter::class,
+                'actions' => [
+                    'delete' => ['POST'],
+                ],
             ],
-        ],
-    ];
-}
+        ];
+    }
 
-
-    /**
-     * Lists all Metodoenvio models.
-     *
-     * @return string
-     */
     public function actionIndex()
     {
         $searchModel = new MetodoenvioSearch();
@@ -57,38 +56,23 @@ class MetodoenvioController extends Controller
         ]);
     }
 
-    /**
-     * Displays a single Metodoenvio model.
-     * @param int $id_envio Id Envio
-     * @return string
-     * @throws NotFoundHttpException if the model cannot be found
-     */
-
     public function actionView($id)
     {
         return $this->render('view', [
             'model' => $this->findModel($id),
-
         ]);
     }
 
-    /**
-     * Creates a new Metodoenvio model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     * @return string|\yii\web\Response
-     */
     public function actionCreate()
     {
+        if (Yii::$app->user->identity->perfil !== 'gerente') {
+            throw new ForbiddenHttpException('Apenas gerentes podem criar métodos de envio.');
+        }
+
         $model = new Metodoenvio();
 
-        if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-
-                return $this->redirect(['view', 'id' => $model->id_envio]);
-
-            }
-        } else {
-            $model->loadDefaultValues();
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id_envio]);
         }
 
         return $this->render('create', [
@@ -96,21 +80,16 @@ class MetodoenvioController extends Controller
         ]);
     }
 
-    /**
-     * Updates an existing Metodoenvio model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param int $id_envio Id Envio
-     * @return string|\yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
-
     public function actionUpdate($id)
     {
+        if (Yii::$app->user->identity->perfil !== 'gerente') {
+            throw new ForbiddenHttpException('Apenas gerentes podem atualizar métodos de envio.');
+        }
+
         $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id_envio]);
-
         }
 
         return $this->render('update', [
@@ -118,35 +97,22 @@ class MetodoenvioController extends Controller
         ]);
     }
 
-    /**
-     * Deletes an existing Metodoenvio model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param int $id_envio Id Envio
-     * @return \yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
-    public function actionDelete($id_envio)
+    public function actionDelete($id)
     {
-        $this->findModel($id_envio)->delete();
+        if (Yii::$app->user->identity->perfil !== 'gerente') {
+            throw new ForbiddenHttpException('Apenas gerentes podem apagar métodos de envio.');
+        }
 
+        $this->findModel($id)->delete();
         return $this->redirect(['index']);
     }
 
-    /**
-     * Finds the Metodoenvio model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     * @param int $id_envio Id Envio
-     * @return Metodoenvio the loaded model
-     * @throws NotFoundHttpException if the model cannot be found
-     */
-
     protected function findModel($id)
     {
-        if (($model = Metodoenvio::findOne(['id_envio' => $id])) !== null) {
-
+        if (($model = Metodoenvio::findOne($id)) !== null) {
             return $model;
         }
 
-        throw new NotFoundHttpException('The requested page does not exist.');
+        throw new NotFoundHttpException('O método de envio solicitado não foi encontrado.');
     }
 }

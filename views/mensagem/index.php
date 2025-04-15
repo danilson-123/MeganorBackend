@@ -7,44 +7,54 @@ use yii\grid\ActionColumn;
 use yii\grid\GridView;
 
 /** @var yii\web\View $this */
-/** @var app\models\search\MensagemSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 
-$this->title = 'Mensagems';
+$this->title = 'Mensagens';
 $this->params['breadcrumbs'][] = $this->title;
+
+$perfil = Yii::$app->user->identity->perfil ?? null;
 ?>
 <div class="mensagem-index">
 
     <h1><?= Html::encode($this->title) ?></h1>
 
-    <p>
-        <?= Html::a('Create Mensagem', ['create'], ['class' => 'btn btn-success']) ?>
-    </p>
-
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
+    <?php if ($perfil === 'cliente'): ?>
+        <p>
+            <?= Html::a('Nova Mensagem', ['create'], ['class' => 'btn btn-success']) ?>
+        </p>
+    <?php endif; ?>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
-
             'id_mensagem',
-            'id_cliente',
             'assunto',
-            'conteudo:ntext',
             'data_envio',
-            //'respondido',
+            'respondido:boolean',
+
             [
-                'class' => ActionColumn::className(),
-                'urlCreator' => function ($action, Mensagem $model, $key, $index, $column) {
-
-                    return Url::toRoute([$action, 'id' => $model->id_mensagem]);
-
-                 }
+                'class' => ActionColumn::class,
+                'template' => '{view} {update} {delete}',
+                'visibleButtons' => [
+                    'view' => function ($model) {
+                        $user = Yii::$app->user->identity;
+                        return $user->perfil === 'gerente' ||
+                               $user->perfil === 'secretario' ||
+                               ($user->perfil === 'cliente' && $model->id_cliente === $user->id);
+                    },
+                    'update' => function () {
+                        return in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente']);
+                    },
+                    'delete' => function () {
+                        return in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente']);
+                    },
+                ],
+                'urlCreator' => function ($action, Mensagem $model) {
+                    return Url::to([$action, 'id' => $model->id_mensagem]);
+                },
             ],
         ],
     ]); ?>
-
 
 </div>

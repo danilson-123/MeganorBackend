@@ -3,29 +3,27 @@
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 
-/** @var yii\web\View $this */
-/** @var app\models\Pedido $model */
-
-$this->title = $model->id_pedido;
+$this->title = 'Pedido #' . $model->id_pedido;
 $this->params['breadcrumbs'][] = ['label' => 'Pedidos', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
-\yii\web\YiiAsset::register($this);
-?>
-<div class="pedido-view">
 
+$perfil = Yii::$app->user->identity->perfil ?? null;
+?>
+
+<div class="pedido-view">
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-
-        <?= Html::a('Update', ['update', 'id' => $model->id_pedido], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Delete', ['delete', 'id' => $model->id_pedido], [
-
-            'class' => 'btn btn-danger',
-            'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
-                'method' => 'post',
-            ],
-        ]) ?>
+        <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
+            <?= Html::a('Atualizar', ['update', 'id' => $model->id_pedido], ['class' => 'btn btn-primary']) ?>
+            <?= Html::a('Excluir', ['delete', 'id' => $model->id_pedido], [
+                'class' => 'btn btn-danger',
+                'data' => [
+                    'confirm' => 'Deseja excluir este pedido?',
+                    'method' => 'post',
+                ],
+            ]) ?>
+        <?php endif; ?>
     </p>
 
     <?= DetailView::widget([
@@ -45,5 +43,4 @@ $this->params['breadcrumbs'][] = $this->title;
             'updated_at',
         ],
     ]) ?>
-
 </div>

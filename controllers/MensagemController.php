@@ -2,21 +2,17 @@
 
 namespace app\controllers;
 
+use Yii;
 use app\models\Mensagem;
 use app\models\search\MensagemSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
+use yii\web\ForbiddenHttpException;
 
-/**
- * MensagemController implements the CRUD actions for Mensagem model.
- */
 class MensagemController extends Controller
 {
-    /**
-     * @inheritDoc
-     */
     public function behaviors()
     {
         return [
@@ -24,136 +20,103 @@ class MensagemController extends Controller
                 'class' => AccessControl::class,
                 'only' => ['index', 'view', 'create', 'update', 'delete'],
                 'rules' => [
-                    // CLIENTE — acesso básico
                     [
                         'allow' => true,
                         'actions' => ['index', 'view', 'create'],
                         'roles' => ['cliente'],
                     ],
-                    // SECRETÁRIO — acesso completo
                     [
                         'allow' => true,
+                        'actions' => ['index', 'view', 'update', 'delete'],
                         'roles' => ['secretario'],
                     ],
-                    // GERENTE — acesso total por herança
                     [
                         'allow' => true,
+                        'actions' => ['index', 'view', 'update', 'delete'],
                         'roles' => ['gerente'],
                     ],
                 ],
             ],
             'verbs' => [
                 'class' => VerbFilter::class,
-                'actions' => [
-                    'delete' => ['POST'],
-                ],
+                'actions' => ['delete' => ['POST']],
             ],
         ];
-    }    
+    }
 
-    /**
-     * Lists all Mensagem models.
-     *
-     * @return string
-     */
     public function actionIndex()
     {
         $searchModel = new MensagemSearch();
-        $dataProvider = $searchModel->search($this->request->queryParams);
 
-        return $this->render('index', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
-        ]);
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $searchModel->id_cliente = Yii::$app->user->identity->id;
+        }
+
+        $dataProvider = $searchModel->search($this->request->queryParams);
+        return $this->render('index', compact('searchModel', 'dataProvider'));
     }
 
-    /**
-     * Displays a single Mensagem model.
-     * @param int $id_mensagem Id Mensagem
-     * @return string
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionView($id)
     {
-        return $this->render('view', [
-            'model' => $this->findModel($id),
+        $model = $this->findModel($id);
 
-        ]);
+        if (Yii::$app->user->identity->perfil === 'cliente' &&
+            $model->id_cliente !== Yii::$app->user->identity->id) {
+            throw new ForbiddenHttpException('Você não tem permissão para visualizar esta mensagem.');
+        }
+
+        return $this->render('view', compact('model'));
     }
 
-    /**
-     * Creates a new Mensagem model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     * @return string|\yii\web\Response
-     */
     public function actionCreate()
     {
         $model = new Mensagem();
 
-        if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-
-                return $this->redirect(['view', 'id' => $model->id_mensagem]);
-
-            }
-        } else {
-            $model->loadDefaultValues();
+        if (Yii::$app->user->identity->perfil !== 'cliente') {
+            throw new ForbiddenHttpException('Apenas clientes podem enviar mensagens.');
         }
 
-        return $this->render('create', [
-            'model' => $model,
-        ]);
+        $model->id_cliente = Yii::$app->user->identity->id;
+        $model->data_envio = date('Y-m-d');
+        $model->respondido = 0;
+
+        if ($model->load($this->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id_mensagem]);
+        }
+
+        return $this->render('create', compact('model'));
     }
 
-    /**
-     * Updates an existing Mensagem model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param int $id_mensagem Id Mensagem
-     * @return string|\yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            throw new ForbiddenHttpException('Clientes não podem atualizar mensagens.');
+        }
+
+        if ($model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id_mensagem]);
         }
 
-        return $this->render('update', [
-            'model' => $model,
-        ]);
+        return $this->render('update', compact('model'));
     }
 
-    /**
-     * Deletes an existing Mensagem model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param int $id_mensagem Id Mensagem
-     * @return \yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionDelete($id)
     {
+        if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
+            throw new ForbiddenHttpException('Você não tem permissão para excluir esta mensagem.');
+        }
+
         $this->findModel($id)->delete();
-
-
         return $this->redirect(['index']);
     }
 
-    /**
-     * Finds the Mensagem model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     * @param int $id_mensagem Id Mensagem
-     * @return Mensagem the loaded model
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     protected function findModel($id)
     {
         if (($model = Mensagem::findOne(['id_mensagem' => $id])) !== null) {
-
             return $model;
         }
-
-        throw new NotFoundHttpException('The requested page does not exist.');
+        throw new NotFoundHttpException('Página não encontrada.');
     }
 }

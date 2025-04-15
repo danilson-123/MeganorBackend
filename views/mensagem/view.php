@@ -6,8 +6,16 @@ use yii\widgets\DetailView;
 /** @var yii\web\View $this */
 /** @var app\models\Mensagem $model */
 
-$this->title = $model->id_mensagem;
-$this->params['breadcrumbs'][] = ['label' => 'Mensagems', 'url' => ['index']];
+$perfil = Yii::$app->user->identity->perfil ?? null;
+$usuarioId = Yii::$app->user->identity->id ?? null;
+
+// CLIENTE só pode ver sua própria mensagem
+if ($perfil === 'cliente' && $model->id_cliente !== $usuarioId) {
+    throw new \yii\web\ForbiddenHttpException('Você não tem permissão para visualizar esta mensagem.');
+}
+
+$this->title = 'Mensagem #' . $model->id_mensagem;
+$this->params['breadcrumbs'][] = ['label' => 'Mensagens', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
 ?>
@@ -16,16 +24,16 @@ $this->params['breadcrumbs'][] = $this->title;
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-
-        <?= Html::a('Update', ['update', 'id' => $model->id_mensagem], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Delete', ['delete', 'id' => $model->id_mensagem], [
-
-            'class' => 'btn btn-danger',
-            'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
-                'method' => 'post',
-            ],
-        ]) ?>
+        <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
+            <?= Html::a('Atualizar', ['update', 'id' => $model->id_mensagem], ['class' => 'btn btn-primary']) ?>
+            <?= Html::a('Excluir', ['delete', 'id' => $model->id_mensagem], [
+                'class' => 'btn btn-danger',
+                'data' => [
+                    'confirm' => 'Tem certeza que deseja excluir esta mensagem?',
+                    'method' => 'post',
+                ],
+            ]) ?>
+        <?php endif; ?>
     </p>
 
     <?= DetailView::widget([
@@ -36,7 +44,7 @@ $this->params['breadcrumbs'][] = $this->title;
             'assunto',
             'conteudo:ntext',
             'data_envio',
-            'respondido',
+            'respondido:boolean',
         ],
     ]) ?>
 

@@ -1,52 +1,45 @@
 <?php
-
-use app\models\Notificacao;
 use yii\helpers\Html;
+use yii\grid\GridView;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
-use yii\grid\GridView;
 
-/** @var yii\web\View $this */
-/** @var app\models\search\NotificacaoSearch $searchModel */
-/** @var yii\data\ActiveDataProvider $dataProvider */
-
-$this->title = 'Notificacaos';
+$this->title = 'Notificações';
 $this->params['breadcrumbs'][] = $this->title;
-?>
-<div class="notificacao-index">
 
+$perfil = Yii::$app->user->identity->perfil ?? null;
+?>
+
+<div class="notificacao-index">
     <h1><?= Html::encode($this->title) ?></h1>
 
-    <p>
-        <?= Html::a('Create Notificacao', ['create'], ['class' => 'btn btn-success']) ?>
-    </p>
-
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
+    <?php if ($perfil !== 'cliente'): ?>
+        <p><?= Html::a('Criar Notificação', ['create'], ['class' => 'btn btn-success']) ?></p>
+    <?php endif; ?>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
-
-            'id_notificacao',
             'titulo',
             'mensagem:ntext',
             'tipo',
             'data_envio',
-            //'lida',
-            //'id_cliente',
-            //'id_funcionario',
             [
-                'class' => ActionColumn::className(),
-                'urlCreator' => function ($action, Notificacao $model, $key, $index, $column) {
-
-                    return Url::toRoute([$action, 'id' => $model->id_notificacao]);
-
-                 }
+                'class' => ActionColumn::class,
+                'template' => '{view} {update} {delete}',
+                'visibleButtons' => [
+                    'view' => function ($model) {
+                        $user = Yii::$app->user->identity;
+                        return $user->perfil === 'gerente' ||
+                               $user->perfil === 'secretario' ||
+                               ($user->perfil === 'cliente' && $model->id_cliente === $user->id);
+                    },
+                    'update' => fn($model) => in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente']),
+                    'delete' => fn($model) => in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente']),
+                ],
+                'urlCreator' => fn($action, $model) => Url::to([$action, 'id' => $model->id_notificacao]),
             ],
         ],
     ]); ?>
-
-
 </div>
