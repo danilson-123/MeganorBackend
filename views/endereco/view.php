@@ -3,40 +3,39 @@
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 
-/** @var yii\web\View $this */
-/** @var app\models\Endereco $model */
+$perfil = Yii::$app->user->identity->perfil ?? null;
+$usuarioId = Yii::$app->user->identity->id ?? null;
 
-$this->title = $model->id_endereco;
-$this->params['breadcrumbs'][] = ['label' => 'Enderecos', 'url' => ['index']];
+if ($perfil === 'cliente' && $model->id_cliente !== $usuarioId) {
+    throw new \yii\web\ForbiddenHttpException('Você não tem permissão para visualizar este endereço.');
+}
+
+$this->title = 'Endereço #' . $model->id_endereco;
+$this->params['breadcrumbs'][] = ['label' => 'Endereços', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
-\yii\web\YiiAsset::register($this);
 ?>
-<div class="endereco-view">
 
+<div class="endereco-view">
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-        <?= Html::a('Update', ['update', 'id' => $model->id_endereco], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Delete', ['delete', 'id' => $model->id_endereco], [
-
-            'class' => 'btn btn-danger',
-            'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
-                'method' => 'post',
-            ],
-        ]) ?>
+        <?php if ($perfil === 'cliente' && $model->id_cliente === $usuarioId): ?>
+            <?= Html::a('Atualizar', ['update', 'id' => $model->id_endereco], ['class' => 'btn btn-primary']) ?>
+            <?= Html::a('Excluir', ['delete', 'id' => $model->id_endereco], [
+                'class' => 'btn btn-danger',
+                'data' => ['confirm' => 'Tem certeza que deseja excluir este endereço?', 'method' => 'post'],
+            ]) ?>
+        <?php endif; ?>
     </p>
 
     <?= DetailView::widget([
         'model' => $model,
         'attributes' => [
             'id_endereco',
-            'id_cliente',
             'rua',
             'cidade',
             'codigo_postal',
             'pais',
         ],
     ]) ?>
-
 </div>

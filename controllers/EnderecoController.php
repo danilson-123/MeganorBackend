@@ -2,54 +2,58 @@
 
 namespace app\controllers;
 
+use Yii;
 use app\models\Endereco;
 use app\models\search\EnderecoSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
-use yii\filters\VerbFilter; 
+use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
+use yii\web\ForbiddenHttpException;
 
-/**
- * EnderecoController implements the CRUD actions for Endereco model.
- */
 class EnderecoController extends Controller
 {
-    /**
-     * @inheritDoc
-     */
-    
-public function behaviors()
-{
-    return [
-        'access' => [
-            'class' => AccessControl::class,
-            'only' => ['index', 'view', 'create', 'update', 'delete'],
-            'rules' => [
-                // CLIENTE — único com acesso a endereço
-                [
-                    'allow' => true,
-                    'actions' => ['index', 'view', 'create', 'update', 'delete'],
-                    'roles' => ['cliente'],
+    public function behaviors()
+    {
+        return [
+            'access' => [
+                'class' => AccessControl::class,
+                'only' => ['index', 'view', 'create', 'update', 'delete'],
+                'rules' => [
+                    // Cliente: pode criar, ver, listar, editar, apagar apenas os seus
+                    [
+                        'allow' => true,
+                        'actions' => ['index', 'view', 'create', 'update', 'delete'],
+                        'roles' => ['cliente'],
+                    ],
+                    // Secretário e Gerente: apenas podem visualizar todos os endereços (leitura)
+                    [
+                        'allow' => true,
+                        'actions' => ['index', 'view'],
+                        'roles' => ['secretario', 'gerente'],
+                    ],
+                ],
+                'denyCallback' => function () {
+                    throw new ForbiddenHttpException('Acesso negado.');
+                },
+            ],
+            'verbs' => [
+                'class' => VerbFilter::class,
+                'actions' => [
+                    'delete' => ['POST'],
                 ],
             ],
-        ],
-        'verbs' => [
-            'class' => VerbFilter::class,
-            'actions' => [
-                'delete' => ['POST'],
-            ],
-        ],
-    ];
-}
+        ];
+    }
 
-    /**
-     * Lists all Endereco models.
-     *
-     * @return string
-     */
     public function actionIndex()
     {
         $searchModel = new EnderecoSearch();
+
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $searchModel->id_cliente = Yii::$app->user->identity->id;
+        }
+
         $dataProvider = $searchModel->search($this->request->queryParams);
 
         return $this->render('index', [
@@ -58,89 +62,69 @@ public function behaviors()
         ]);
     }
 
-    /**
-     * Displays a single Endereco model.
-     * @param int $id_endereco Id Endereco
-     * @return string
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionView($id)
     {
-        return $this->render('view', [
-            'model' => $this->findModel($id),
-        ]);
+        $model = $this->findModel($id);
+        $this->verificarPermissao($model);
+
+        return $this->render('view', ['model' => $model]);
     }
 
-    /**
-     * Creates a new Endereco model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     * @return string|\yii\web\Response
-     */
     public function actionCreate()
     {
-        $model = new Endereco();
-
-        if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-
-                return $this->redirect(['view', 'id' => $model->id_endereco]);
-            }
-        } else {
-            $model->loadDefaultValues();
+        if (Yii::$app->user->identity->perfil !== 'cliente') {
+            throw new ForbiddenHttpException('Apenas clientes podem criar endereços.');
         }
 
-        return $this->render('create', [
-            'model' => $model,
-        ]);
-    }
-
-    /**
-     * Updates an existing Endereco model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param int $id_endereco Id Endereco
-     * @return string|\yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
-    public function actionUpdate($id)
-    {
-        $model = $this->findModel($id);
+        $model = new Endereco();
+        $model->id_cliente = Yii::$app->user->identity->id;
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id_endereco]);
         }
 
-        return $this->render('update', [
-            'model' => $model,
-        ]);
+        return $this->render('create', ['model' => $model]);
     }
 
-    /**
-     * Deletes an existing Endereco model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param int $id_endereco Id Endereco
-     * @return \yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
+    public function actionUpdate($id)
+    {
+        $model = $this->findModel($id);
+        $this->verificarPermissao($model);
+
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id_endereco]);
+        }
+
+        return $this->render('update', ['model' => $model]);
+    }
+
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+        $model = $this->findModel($id);
+        $this->verificarPermissao($model);
+        $model->delete();
 
         return $this->redirect(['index']);
     }
 
-    /**
-     * Finds the Endereco model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     * @param int $id_endereco Id Endereco
-     * @return Endereco the loaded model
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     protected function findModel($id)
     {
         if (($model = Endereco::findOne(['id_endereco' => $id])) !== null) {
             return $model;
         }
 
-        throw new NotFoundHttpException('The requested page does not exist.');
+        throw new NotFoundHttpException('Endereço não encontrado.');
+    }
+
+    protected function verificarPermissao($model)
+    {
+        $perfil = Yii::$app->user->identity->perfil;
+        $userId = Yii::$app->user->identity->id;
+
+        if ($perfil === 'cliente' && $model->id_cliente !== $userId) {
+            throw new ForbiddenHttpException('Você não tem permissão para acessar este endereço.');
+        }
+
+        // Secretário/Gerente podem ver qualquer endereço (mas não modificar)
     }
 }

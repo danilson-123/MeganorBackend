@@ -5,16 +5,20 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var app\models\Endereco $model */
 
-$this->title = 'Create Endereco';
-$this->params['breadcrumbs'][] = ['label' => 'Enderecos', 'url' => ['index']];
+$perfil = Yii::$app->user->identity->perfil ?? null;
+
+if ($perfil !== 'cliente') {
+    echo "<div class='alert alert-danger'>Acesso negado. Apenas clientes podem criar endereços.</div>";
+    return;
+}
+
+$this->title = 'Criar Endereço';
+$this->params['breadcrumbs'][] = ['label' => 'Endereços', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+
 <div class="endereco-create">
-
     <h1><?= Html::encode($this->title) ?></h1>
-
-    <?= $this->render('_form', [
-        'model' => $model,
-    ]) ?>
-
+    <?= $this->render('_form', ['model' => $model]) ?>
 </div>
+

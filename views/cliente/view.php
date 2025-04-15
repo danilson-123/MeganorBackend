@@ -6,26 +6,28 @@ use yii\widgets\DetailView;
 /** @var yii\web\View $this */
 /** @var app\models\Cliente $model */
 
-$this->title = $model->id_cliente;
+$perfil = Yii::$app->user->identity->perfil ?? null;
+
+$this->title = 'Cliente #' . $model->id_cliente;
 $this->params['breadcrumbs'][] = ['label' => 'Clientes', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
-\yii\web\YiiAsset::register($this);
 ?>
-<div class="cliente-view">
 
+<div class="cliente-view">
     <h1><?= Html::encode($this->title) ?></h1>
 
-    <p>
-        <?= Html::a('Update', ['update', 'id' => $model->id_cliente], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Delete', ['delete', 'id' => $model->id_cliente], [
-
-            'class' => 'btn btn-danger',
-            'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
-                'method' => 'post',
-            ],
-        ]) ?>
-    </p>
+    <?php if ($perfil === 'gerente'): ?>
+        <p>
+            <?= Html::a('Atualizar', ['update', 'id' => $model->id_cliente], ['class' => 'btn btn-primary']) ?>
+            <?= Html::a('Excluir', ['delete', 'id' => $model->id_cliente], [
+                'class' => 'btn btn-danger',
+                'data' => [
+                    'confirm' => 'Tem certeza que deseja excluir este cliente?',
+                    'method' => 'post',
+                ],
+            ]) ?>
+        </p>
+    <?php endif; ?>
 
     <?= DetailView::widget([
         'model' => $model,
@@ -33,12 +35,10 @@ $this->params['breadcrumbs'][] = $this->title;
             'id_cliente',
             'nome',
             'email:email',
-            'senha',
             'telefone',
             'data_registo',
-            'ativo',
+            'ativo:boolean',
             'ultimo_acesso',
         ],
     ]) ?>
-
 </div>

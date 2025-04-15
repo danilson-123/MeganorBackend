@@ -2,21 +2,17 @@
 
 namespace app\controllers;
 
+use Yii;
 use app\models\Cliente;
 use app\models\search\ClienteSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
+use yii\web\ForbiddenHttpException;
 
-/**
- * ClienteController implements the CRUD actions for Cliente model.
- */
 class ClienteController extends Controller
 {
-    /**
-     * @inheritDoc
-     */
     public function behaviors()
     {
         return [
@@ -24,13 +20,11 @@ class ClienteController extends Controller
                 'class' => AccessControl::class,
                 'only' => ['index', 'view', 'create', 'update', 'delete'],
                 'rules' => [
-                    // SECRETÁRIO pode apenas visualizar clientes
                     [
                         'allow' => true,
                         'actions' => ['index', 'view'],
                         'roles' => ['secretario'],
                     ],
-                    // GERENTE tem permissão total sobre clientes
                     [
                         'allow' => true,
                         'roles' => ['gerente'],
@@ -46,11 +40,6 @@ class ClienteController extends Controller
         ];
     }
 
-    /**
-     * Lists all Cliente models.
-     *
-     * @return string
-     */
     public function actionIndex()
     {
         $searchModel = new ClienteSearch();
@@ -62,12 +51,6 @@ class ClienteController extends Controller
         ]);
     }
 
-    /**
-     * Displays a single Cliente model.
-     * @param int $id_cliente Id Cliente
-     * @return string
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionView($id)
     {
         return $this->render('view', [
@@ -75,21 +58,16 @@ class ClienteController extends Controller
         ]);
     }
 
-    /**
-     * Creates a new Cliente model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     * @return string|\yii\web\Response
-     */
     public function actionCreate()
     {
+        if (Yii::$app->user->identity->perfil !== 'gerente') {
+            throw new ForbiddenHttpException('Apenas o gerente pode criar clientes.');
+        }
+
         $model = new Cliente();
 
-        if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id_cliente]);
-            }
-        } else {
-            $model->loadDefaultValues();
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id_cliente]);
         }
 
         return $this->render('create', [
@@ -97,15 +75,12 @@ class ClienteController extends Controller
         ]);
     }
 
-    /**
-     * Updates an existing Cliente model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param int $id_cliente Id Cliente
-     * @return string|\yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionUpdate($id)
     {
+        if (Yii::$app->user->identity->perfil !== 'gerente') {
+            throw new ForbiddenHttpException('Apenas o gerente pode atualizar clientes.');
+        }
+
         $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
@@ -117,34 +92,22 @@ class ClienteController extends Controller
         ]);
     }
 
-    /**
-     * Deletes an existing Cliente model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param int $id_cliente Id Cliente
-     * @return \yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
-
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+        if (Yii::$app->user->identity->perfil !== 'gerente') {
+            throw new ForbiddenHttpException('Apenas o gerente pode apagar clientes.');
+        }
 
+        $this->findModel($id)->delete();
         return $this->redirect(['index']);
     }
 
-    /**
-     * Finds the Cliente model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     * @param int $id_cliente Id Cliente
-     * @return Cliente the loaded model
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     protected function findModel($id)
     {
         if (($model = Cliente::findOne(['id_cliente' => $id])) !== null) {
             return $model;
         }
 
-        throw new NotFoundHttpException('The requested page does not exist.');
+        throw new NotFoundHttpException('O cliente solicitado não foi encontrado.');
     }
 }

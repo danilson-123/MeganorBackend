@@ -2,21 +2,17 @@
 
 namespace app\controllers;
 
+use Yii;
 use app\models\Categoria;
 use app\models\search\CategoriaSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
+use yii\web\ForbiddenHttpException;
 
-/**
- * CategoriaController implements the CRUD actions for Categoria model.
- */
 class CategoriaController extends Controller
 {
-    /**
-     * @inheritDoc
-     */
     public function behaviors()
     {
         return [
@@ -24,18 +20,15 @@ class CategoriaController extends Controller
                 'class' => AccessControl::class,
                 'only' => ['index', 'view', 'create', 'update', 'delete'],
                 'rules' => [
-                    // SECRETÁRIO
                     [
                         'allow' => true,
                         'actions' => ['index', 'view', 'create', 'update', 'delete'],
-                        'roles' => ['secretario'],
-                    ],
-                    // GERENTE (herda tudo do secretário)
-                    [
-                        'allow' => true,
-                        'roles' => ['gerente'],
+                        'roles' => ['secretario', 'gerente'],
                     ],
                 ],
+                'denyCallback' => function () {
+                    throw new ForbiddenHttpException('Não tem permissão para aceder a esta página.');
+                },
             ],
             'verbs' => [
                 'class' => VerbFilter::class,
@@ -45,11 +38,7 @@ class CategoriaController extends Controller
             ],
         ];
     }
-    /**
-     * Lists all Categoria models.
-     *
-     * @return string
-     */
+
     public function actionIndex()
     {
         $searchModel = new CategoriaSearch();
@@ -61,12 +50,6 @@ class CategoriaController extends Controller
         ]);
     }
 
-    /**
-     * Displays a single Categoria model.
-     * @param int $id_categoria Id Categoria
-     * @return string
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionView($id)
     {
         return $this->render('view', [
@@ -74,41 +57,35 @@ class CategoriaController extends Controller
         ]);
     }
 
-    /**
-     * Creates a new Categoria model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     * @return string|\yii\web\Response
-     */
     public function actionCreate()
     {
+        if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
+            throw new ForbiddenHttpException('Apenas funcionários podem criar categorias.');
+        }
+
         $model = new Categoria();
 
-        if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id_categoria]);
-            }
-        } else {
-            $model->loadDefaultValues();
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id_categoria]);
         }
+
+        $model->loadDefaultValues();
 
         return $this->render('create', [
             'model' => $model,
         ]);
     }
 
-    /**
-     * Updates an existing Categoria model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param int $id_categoria Id Categoria
-     * @return string|\yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
 
+        if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
+            throw new ForbiddenHttpException('Apenas funcionários podem atualizar categorias.');
+        }
+
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id_categoria' => $model->id_categoria]);
+            return $this->redirect(['view', 'id' => $model->id_categoria]);
         }
 
         return $this->render('update', [
@@ -116,34 +93,23 @@ class CategoriaController extends Controller
         ]);
     }
 
-    /**
-     * Deletes an existing Categoria model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param int $id_categoria Id Categoria
-     * @return \yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+        if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
+            throw new ForbiddenHttpException('Apenas funcionários podem eliminar categorias.');
+        }
 
+        $this->findModel($id)->delete();
 
         return $this->redirect(['index']);
     }
 
-    /**
-     * Finds the Categoria model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     * @param int $id_categoria Id Categoria
-     * @return Categoria the loaded model
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     protected function findModel($id)
     {
         if (($model = Categoria::findOne(['id_categoria' => $id])) !== null) {
             return $model;
         }
 
-        throw new NotFoundHttpException('The requested page does not exist.');
+        throw new NotFoundHttpException('A categoria solicitada não existe.');
     }
 }

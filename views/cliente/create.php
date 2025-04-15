@@ -5,16 +5,18 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var app\models\Cliente $model */
 
-$this->title = 'Create Cliente';
+$perfil = Yii::$app->user->identity->perfil ?? null;
+if ($perfil !== 'gerente') {
+    echo "<div class='alert alert-danger'>Apenas o gerente pode criar clientes.</div>";
+    return;
+}
+
+$this->title = 'Criar Cliente';
 $this->params['breadcrumbs'][] = ['label' => 'Clientes', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+
 <div class="cliente-create">
-
     <h1><?= Html::encode($this->title) ?></h1>
-
-    <?= $this->render('_form', [
-        'model' => $model,
-    ]) ?>
-
+    <?= $this->render('_form', ['model' => $model]) ?>
 </div>

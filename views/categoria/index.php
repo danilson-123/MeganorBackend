@@ -1,5 +1,6 @@
 <?php
 
+
 use app\models\Categoria;
 use yii\helpers\Html;
 use yii\helpers\Url;
@@ -12,36 +13,35 @@ use yii\grid\GridView;
 
 $this->title = 'Categorias';
 $this->params['breadcrumbs'][] = $this->title;
+
+$perfil = Yii::$app->user->identity->perfil ?? null;
+
+if (!in_array($perfil, ['secretario', 'gerente'])) {
+    echo "<div class='alert alert-danger'>Acesso negado.</div>";
+    return;
+}
 ?>
 <div class="categoria-index">
-
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-        <?= Html::a('Create Categoria', ['create'], ['class' => 'btn btn-success']) ?>
+        <?= Html::a('Criar Categoria', ['create'], ['class' => 'btn btn-success']) ?>
     </p>
-
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
-
-            'id_categoria',
             'nome',
             'descricao:ntext',
             [
-                'class' => ActionColumn::className(),
-                'urlCreator' => function ($action, Categoria $model, $key, $index, $column) {
-
-                    return Url::toRoute([$action, 'id' => $model->id_categoria]);
-
-                 }
+                'class' => ActionColumn::class,
+                'template' => '{view} {update} {delete}',
+                'urlCreator' => function ($action, Categoria $model) {
+                    return Url::to([$action, 'id' => $model->id_categoria]);
+                }
             ],
         ],
     ]); ?>
-
-
 </div>
