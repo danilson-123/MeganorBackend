@@ -5,13 +5,19 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var app\models\Produto $model */
 
-$this->title = 'Update Produto: ' . $model->id_produto;
+$perfil = Yii::$app->user->identity->perfil ?? null;
+
+if (!in_array($perfil, ['secretario', 'gerente'])) {
+    echo "<div class='alert alert-danger'>Acesso negado. Apenas secretários e gerentes podem atualizar produtos.</div>";
+    return;
+}
+
+$this->title = 'Atualizar Produto: ' . $model->id_produto;
 $this->params['breadcrumbs'][] = ['label' => 'Produtos', 'url' => ['index']];
-
 $this->params['breadcrumbs'][] = ['label' => $model->id_produto, 'url' => ['view', 'id' => $model->id_produto]];
-
-$this->params['breadcrumbs'][] = 'Update';
+$this->params['breadcrumbs'][] = 'Atualizar';
 ?>
+
 <div class="produto-update">
 
     <h1><?= Html::encode($this->title) ?></h1>

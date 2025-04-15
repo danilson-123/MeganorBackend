@@ -2,13 +2,10 @@
 
 use app\models\Produto;
 use yii\helpers\Html;
-use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use yii\grid\GridView;
 
-/** @var yii\web\View $this */
-/** @var app\models\search\ProdutoSearch $searchModel */
-/** @var yii\data\ActiveDataProvider $dataProvider */
+$perfil = Yii::$app->user->identity->perfil ?? null;
 
 $this->title = 'Produtos';
 $this->params['breadcrumbs'][] = $this->title;
@@ -17,36 +14,29 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <h1><?= Html::encode($this->title) ?></h1>
 
-    <p>
-        <?= Html::a('Create Produto', ['create'], ['class' => 'btn btn-success']) ?>
-    </p>
-
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
+    <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
+        <p><?= Html::a('Criar Produto', ['create'], ['class' => 'btn btn-success']) ?></p>
+    <?php endif; ?>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
-
-            'id_produto',
             'nome',
             'descricao:ntext',
             'preco',
             'stock',
-            //'id_categoria',
-            //'created_at',
-            //'updated_at',
             [
-                'class' => ActionColumn::className(),
-                'urlCreator' => function ($action, Produto $model, $key, $index, $column) {
-
-                    return Url::toRoute([$action, 'id' => $model->id_produto]);
-
-                 }
+                'class' => ActionColumn::class,
+                'template' => '{view} {update} {delete}',
+                'visibleButtons' => [
+                    'update' => fn($model) => in_array($perfil, ['secretario', 'gerente']),
+                    'delete' => fn($model) => in_array($perfil, ['secretario', 'gerente']),
+                ],
+                'urlCreator' => fn($action, $model, $key, $index) =>
+                    \yii\helpers\Url::to([$action, 'id' => $model->id_produto]),
             ],
         ],
     ]); ?>
-
-
 </div>

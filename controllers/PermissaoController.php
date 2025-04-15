@@ -2,21 +2,17 @@
 
 namespace app\controllers;
 
+use Yii;
 use app\models\Permissao;
 use app\models\search\PermissaoSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
+use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
 
-/**
- * PermissaoController implements the CRUD actions for Permissao model.
- */
 class PermissaoController extends Controller
 {
-    /**
-     * @inheritDoc
-     */
     public function behaviors()
     {
         return [
@@ -24,11 +20,19 @@ class PermissaoController extends Controller
                 'class' => AccessControl::class,
                 'only' => ['index', 'view', 'create', 'update', 'delete'],
                 'rules' => [
-                    // GERENTE — único com acesso ao módulo de permissões
+                    // Gerente tem acesso total
                     [
                         'allow' => true,
+                        'actions' => ['index', 'view', 'create', 'update', 'delete'],
                         'roles' => ['gerente'],
                     ],
+                    // Secretário pode apenas visualizar
+                    [
+                        'allow' => true,
+                        'actions' => ['index', 'view'],
+                        'roles' => ['secretario'],
+                    ],
+                    // Cliente não tem acesso
                 ],
             ],
             'verbs' => [
@@ -40,11 +44,6 @@ class PermissaoController extends Controller
         ];
     }
 
-    /**
-     * Lists all Permissao models.
-     *
-     * @return string
-     */
     public function actionIndex()
     {
         $searchModel = new PermissaoSearch();
@@ -56,94 +55,59 @@ class PermissaoController extends Controller
         ]);
     }
 
-    /**
-     * Displays a single Permissao model.
-     * @param int $id_permissao Id Permissao
-     * @return string
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionView($id)
     {
         return $this->render('view', [
             'model' => $this->findModel($id),
-
         ]);
     }
 
-    /**
-     * Creates a new Permissao model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     * @return string|\yii\web\Response
-     */
     public function actionCreate()
     {
-        $model = new Permissao();
-
-        if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-
-                return $this->redirect(['view', 'id' => $model->id_permissao]);
-
-            }
-        } else {
-            $model->loadDefaultValues();
+        if (Yii::$app->user->identity->perfil !== 'gerente') {
+            throw new ForbiddenHttpException('Apenas o gerente pode criar permissões.');
         }
 
-        return $this->render('create', [
-            'model' => $model,
-        ]);
+        $model = new Permissao();
+
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id_permissao]);
+        }
+
+        return $this->render('create', ['model' => $model]);
     }
 
-    /**
-     * Updates an existing Permissao model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param int $id_permissao Id Permissao
-     * @return string|\yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionUpdate($id)
     {
+        if (Yii::$app->user->identity->perfil !== 'gerente') {
+            throw new ForbiddenHttpException('Apenas o gerente pode atualizar permissões.');
+        }
+
         $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id_permissao]);
-
         }
 
-        return $this->render('update', [
-            'model' => $model,
-        ]);
+        return $this->render('update', ['model' => $model]);
     }
 
-    /**
-     * Deletes an existing Permissao model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param int $id_permissao Id Permissao
-     * @return \yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionDelete($id)
     {
+        if (Yii::$app->user->identity->perfil !== 'gerente') {
+            throw new ForbiddenHttpException('Apenas o gerente pode excluir permissões.');
+        }
+
         $this->findModel($id)->delete();
-
-
         return $this->redirect(['index']);
     }
 
-    /**
-     * Finds the Permissao model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     * @param int $id_permissao Id Permissao
-     * @return Permissao the loaded model
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     protected function findModel($id)
     {
         if (($model = Permissao::findOne(['id_permissao' => $id])) !== null) {
-
             return $model;
         }
 
-        throw new NotFoundHttpException('The requested page does not exist.');
+        throw new NotFoundHttpException('Permissão não encontrada.');
     }
 }

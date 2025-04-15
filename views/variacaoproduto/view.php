@@ -3,29 +3,24 @@
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 
-/** @var yii\web\View $this */
-/** @var app\models\Variacaoproduto $model */
+$perfil = Yii::$app->user->identity->perfil ?? null;
 
-$this->title = $model->id_variacao;
-$this->params['breadcrumbs'][] = ['label' => 'Variacaoprodutos', 'url' => ['index']];
+$this->title = 'Variação #' . $model->id_variacao;
+$this->params['breadcrumbs'][] = ['label' => 'Variações', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
-\yii\web\YiiAsset::register($this);
 ?>
-<div class="variacaoproduto-view">
 
+<div class="variacaoproduto-view">
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-
-        <?= Html::a('Update', ['update', 'id' => $model->id_variacao], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Delete', ['delete', 'id' => $model->id_variacao], [
-
-            'class' => 'btn btn-danger',
-            'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
-                'method' => 'post',
-            ],
-        ]) ?>
+        <?php if ($perfil === 'gerente'): ?>
+            <?= Html::a('Atualizar', ['update', 'id' => $model->id_variacao], ['class' => 'btn btn-primary']) ?>
+            <?= Html::a('Excluir', ['delete', 'id' => $model->id_variacao], [
+                'class' => 'btn btn-danger',
+                'data' => ['confirm' => 'Tem certeza que deseja excluir esta variação?', 'method' => 'post'],
+            ]) ?>
+        <?php endif; ?>
     </p>
 
     <?= DetailView::widget([
@@ -38,5 +33,4 @@ $this->params['breadcrumbs'][] = $this->title;
             'motor',
         ],
     ]) ?>
-
 </div>

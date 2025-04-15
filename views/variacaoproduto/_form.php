@@ -3,9 +3,12 @@
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 
-/** @var yii\web\View $this */
-/** @var app\models\Variacaoproduto $model */
-/** @var yii\widgets\ActiveForm $form */
+$perfil = Yii::$app->user->identity->perfil ?? null;
+
+if ($perfil !== 'gerente') {
+    echo "<div class='alert alert-danger'>Acesso negado. Apenas gerentes podem aceder a este formulário.</div>";
+    return;
+}
 ?>
 
 <div class="variacaoproduto-form">
@@ -13,15 +16,12 @@ use yii\widgets\ActiveForm;
     <?php $form = ActiveForm::begin(); ?>
 
     <?= $form->field($model, 'id_produto')->textInput() ?>
-
     <?= $form->field($model, 'cor')->textInput(['maxlength' => true]) ?>
-
     <?= $form->field($model, 'tamanho')->textInput(['maxlength' => true]) ?>
-
     <?= $form->field($model, 'motor')->textInput(['maxlength' => true]) ?>
 
     <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+        <?= Html::submitButton('Salvar', ['class' => 'btn btn-success']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>

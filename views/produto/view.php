@@ -3,10 +3,9 @@
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 
-/** @var yii\web\View $this */
-/** @var app\models\Produto $model */
+$perfil = Yii::$app->user->identity->perfil ?? null;
 
-$this->title = $model->id_produto;
+$this->title = $model->nome;
 $this->params['breadcrumbs'][] = ['label' => 'Produtos', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
@@ -16,16 +15,13 @@ $this->params['breadcrumbs'][] = $this->title;
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-
-        <?= Html::a('Update', ['update', 'id' => $model->id_produto], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Delete', ['delete', 'id' => $model->id_produto], [
-
-            'class' => 'btn btn-danger',
-            'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
-                'method' => 'post',
-            ],
-        ]) ?>
+        <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
+            <?= Html::a('Atualizar', ['update', 'id' => $model->id_produto], ['class' => 'btn btn-primary']) ?>
+            <?= Html::a('Excluir', ['delete', 'id' => $model->id_produto], [
+                'class' => 'btn btn-danger',
+                'data' => ['confirm' => 'Tem certeza que deseja excluir este produto?', 'method' => 'post'],
+            ]) ?>
+        <?php endif; ?>
     </p>
 
     <?= DetailView::widget([

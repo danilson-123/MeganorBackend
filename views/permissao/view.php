@@ -3,29 +3,24 @@
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 
-/** @var yii\web\View $this */
-/** @var app\models\Permissao $model */
-
-$this->title = $model->id_permissao;
-$this->params['breadcrumbs'][] = ['label' => 'Permissaos', 'url' => ['index']];
+$this->title = 'Permissão #' . $model->id_permissao;
+$this->params['breadcrumbs'][] = ['label' => 'Permissões', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
-\yii\web\YiiAsset::register($this);
-?>
-<div class="permissao-view">
 
+$perfil = Yii::$app->user->identity->perfil ?? null;
+?>
+
+<div class="permissao-view">
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-
-        <?= Html::a('Update', ['update', 'id' => $model->id_permissao], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Delete', ['delete', 'id' => $model->id_permissao], [
-
-            'class' => 'btn btn-danger',
-            'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
-                'method' => 'post',
-            ],
-        ]) ?>
+        <?php if ($perfil === 'gerente'): ?>
+            <?= Html::a('Atualizar', ['update', 'id' => $model->id_permissao], ['class' => 'btn btn-primary']) ?>
+            <?= Html::a('Excluir', ['delete', 'id' => $model->id_permissao], [
+                'class' => 'btn btn-danger',
+                'data' => ['confirm' => 'Tem certeza que deseja excluir esta permissão?', 'method' => 'post'],
+            ]) ?>
+        <?php endif; ?>
     </p>
 
     <?= DetailView::widget([
@@ -36,5 +31,4 @@ $this->params['breadcrumbs'][] = $this->title;
             'descricao',
         ],
     ]) ?>
-
 </div>

@@ -5,10 +5,18 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var app\models\Produto $model */
 
-$this->title = 'Create Produto';
+$perfil = Yii::$app->user->identity->perfil ?? null;
+
+if (!in_array($perfil, ['secretario', 'gerente'])) {
+    echo "<div class='alert alert-danger'>Acesso negado. Apenas secretários e gerentes podem criar produtos.</div>";
+    return;
+}
+
+$this->title = 'Criar Produto';
 $this->params['breadcrumbs'][] = ['label' => 'Produtos', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+
 <div class="produto-create">
 
     <h1><?= Html::encode($this->title) ?></h1>
