@@ -2,58 +2,60 @@
 
 namespace app\controllers;
 
+use Yii;
 use app\models\Itempedido;
 use app\models\search\ItempedidoSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
+use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
 
-/**
- * ItempedidoController implements the CRUD actions for Itempedido model.
- */
 class ItempedidoController extends Controller
 {
-    /**
-     * @inheritDoc
-     */
     public function behaviors()
-{
-    return [
-        'access' => [
-            'class' => AccessControl::class,
-            'only' => ['index', 'view', 'create', 'update', 'delete'],
-            'rules' => [
-                // CLIENTE — acesso apenas de leitura
-                [
-                    'allow' => true,
-                    'actions' => ['index', 'view'],
-                    'roles' => ['cliente'],
-                ],
-                // GERENTE — acesso total por herança
-                [
-                    'allow' => true,
-                    'roles' => ['gerente'],
+    {
+        return [
+            'access' => [
+                'class' => AccessControl::class,
+                'only' => ['index', 'view', 'create', 'update', 'delete'],
+                'rules' => [
+                    // CLIENTE - apenas index e view
+                    [
+                        'allow' => true,
+                        'actions' => ['index', 'view'],
+                        'roles' => ['cliente'],
+                    ],
+                    // SECRETÁRIO - CRUD completo
+                    [
+                        'allow' => true,
+                        'actions' => ['index', 'view', 'create', 'update', 'delete'],
+                        'roles' => ['secretario'],
+                    ],
+                    // GERENTE - herda acesso total
+                    [
+                        'allow' => true,
+                        'actions' => ['index', 'view', 'create', 'update', 'delete'],
+                        'roles' => ['gerente'],
+                    ],
                 ],
             ],
-        ],
-        'verbs' => [
-            'class' => VerbFilter::class,
-            'actions' => [
-                'delete' => ['POST'],
+            'verbs' => [
+                'class' => VerbFilter::class,
+                'actions' => ['delete' => ['POST']],
             ],
-        ],
-    ];
-}
+        ];
+    }
 
-    /**
-     * Lists all Itempedido models.
-     *
-     * @return string
-     */
     public function actionIndex()
     {
         $searchModel = new ItempedidoSearch();
+
+        // Se for cliente, só pode ver os seus próprios itens
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $searchModel->id_cliente = Yii::$app->user->identity->id;
+        }
+
         $dataProvider = $searchModel->search($this->request->queryParams);
 
         return $this->render('index', [
@@ -62,95 +64,71 @@ class ItempedidoController extends Controller
         ]);
     }
 
-    /**
-     * Displays a single Itempedido model.
-     * @param int $id_item Id Item
-     * @return string
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionView($id)
     {
-        return $this->render('view', [
-            'model' => $this->findModel($id),
+        $model = $this->findModel($id);
 
-        ]);
+        // Cliente só pode visualizar se for dono do pedido
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            if ($model->pedido->id_cliente !== Yii::$app->user->identity->id) {
+                throw new ForbiddenHttpException('Você não tem permissão para visualizar este item.');
+            }
+        }
+
+        return $this->render('view', ['model' => $model]);
     }
 
-    /**
-     * Creates a new Itempedido model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     * @return string|\yii\web\Response
-     */
     public function actionCreate()
     {
         $model = new Itempedido();
 
-        if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-
-                return $this->redirect(['view', 'id' => $model->id_item]);
-
-            }
-        } else {
-            $model->loadDefaultValues();
+        // Clientes não podem criar
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            throw new ForbiddenHttpException('Apenas funcionários podem criar itens de pedido.');
         }
 
-        return $this->render('create', [
-            'model' => $model,
-        ]);
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id_item]);
+        }
+
+        return $this->render('create', ['model' => $model]);
     }
 
-    /**
-     * Updates an existing Itempedido model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param int $id_item Id Item
-     * @return string|\yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id_item]);
-
+        // Cliente não pode editar
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            throw new ForbiddenHttpException('Apenas funcionários podem editar itens de pedido.');
         }
 
-        return $this->render('update', [
-            'model' => $model,
-        ]);
-    }
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id_item]);
+        }
 
-    /**
-     * Deletes an existing Itempedido model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param int $id_item Id Item
-     * @return \yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
+        return $this->render('update', ['model' => $model]);
+    }
 
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+        $model = $this->findModel($id);
 
+        // Cliente não pode excluir
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            throw new ForbiddenHttpException('Apenas funcionários podem excluir itens de pedido.');
+        }
 
+        $model->delete();
         return $this->redirect(['index']);
     }
 
-    /**
-     * Finds the Itempedido model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     * @param int $id_item Id Item
-     * @return Itempedido the loaded model
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     protected function findModel($id)
     {
         if (($model = Itempedido::findOne(['id_item' => $id])) !== null) {
-
             return $model;
         }
 
-        throw new NotFoundHttpException('The requested page does not exist.');
+        throw new NotFoundHttpException('Página não encontrada.');
     }
 }

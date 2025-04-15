@@ -11,6 +11,7 @@ use app\models\Itempedido;
  */
 class ItempedidoSearch extends Itempedido
 {
+    public $id_cliente;
     /**
      * {@inheritdoc}
      */
@@ -39,33 +40,34 @@ class ItempedidoSearch extends Itempedido
      *
      * @return ActiveDataProvider
      */
-    public function search($params, $formName = null)
-    {
-        $query = Itempedido::find();
-
-        // add conditions that should always apply here
-
-        $dataProvider = new ActiveDataProvider([
-            'query' => $query,
-        ]);
-
-        $this->load($params, $formName);
-
-        if (!$this->validate()) {
-            // uncomment the following line if you do not want to return any records when validation fails
-            // $query->where('0=1');
+    
+        public function search($params)
+        {
+            $query = Itempedido::find()->joinWith(['pedido']);
+    
+            $dataProvider = new ActiveDataProvider([
+                'query' => $query,
+                'sort' => ['defaultOrder' => ['id_item' => SORT_DESC]],
+            ]);
+    
+            $this->load($params);
+    
+            if (!$this->validate()) {
+                return $dataProvider;
+            }
+    
+            $query->andFilterWhere([
+                'id_item' => $this->id_item,
+                'id_pedido' => $this->id_pedido,
+                'id_variacao' => $this->id_variacao,
+                'quantidade' => $this->quantidade,
+                'preco_unitario' => $this->preco_unitario,
+            ]);
+    
+            if (!empty($this->id_cliente)) {
+                $query->andWhere(['pedido.id_cliente' => $this->id_cliente]);
+            }
+    
             return $dataProvider;
         }
-
-        // grid filtering conditions
-        $query->andFilterWhere([
-            'id_item' => $this->id_item,
-            'id_pedido' => $this->id_pedido,
-            'id_variacao' => $this->id_variacao,
-            'quantidade' => $this->quantidade,
-            'preco_unitario' => $this->preco_unitario,
-        ]);
-
-        return $dataProvider;
-    }
 }

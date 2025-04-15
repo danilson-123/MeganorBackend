@@ -2,21 +2,17 @@
 
 namespace app\controllers;
 
+use Yii;
 use app\models\Instalacao;
 use app\models\search\InstalacaoSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter; 
 use yii\filters\AccessControl;
+use yii\web\ForbiddenHttpException;
 
-/**
- * InstalacaoController implements the CRUD actions for Instalacao model.
- */
 class InstalacaoController extends Controller
 {
-    /**
-     * @inheritDoc
-     */
     public function behaviors()
     {
         return [
@@ -24,13 +20,19 @@ class InstalacaoController extends Controller
                 'class' => AccessControl::class,
                 'only' => ['index', 'view', 'create', 'update', 'delete'],
                 'rules' => [
-                    // SECRETÁRIO — tem acesso parcial
+                    // CLIENTE: pode ver e listar as próprias instalações
+                    [
+                        'allow' => true,
+                        'actions' => ['index', 'view'],
+                        'roles' => ['cliente'],
+                    ],
+                    // SECRETÁRIO: pode gerir (exceto deletar)
                     [
                         'allow' => true,
                         'actions' => ['index', 'view', 'create', 'update'],
                         'roles' => ['secretario'],
                     ],
-                    // GERENTE — tem acesso total
+                    // GERENTE: pode tudo
                     [
                         'allow' => true,
                         'roles' => ['gerente'],
@@ -39,114 +41,94 @@ class InstalacaoController extends Controller
             ],
             'verbs' => [
                 'class' => VerbFilter::class,
-                'actions' => [
-                    'delete' => ['POST'],
-                ],
+                'actions' => ['delete' => ['POST']],
             ],
         ];
     }
-    /**
-     * Lists all Instalacao models.
-     *
-     * @return string
-     */
+
     public function actionIndex()
     {
         $searchModel = new InstalacaoSearch();
-        $dataProvider = $searchModel->search($this->request->queryParams);
-
+    
+        $params = $this->request->queryParams;
+    
+        // Se for cliente, força filtro pelo id_cliente via join com pedido
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $params['cliente_id'] = Yii::$app->user->identity->id;
+        }
+    
+        $dataProvider = $searchModel->search($params);
+    
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
         ]);
     }
+    
 
-    /**
-     * Displays a single Instalacao model.
-     * @param int $id_instalacao Id Instalacao
-     * @return string
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionView($id)
     {
-        return $this->render('view', [
-            'model' => $this->findModel($id),
-        ]);
-    }
+        $model = $this->findModel($id);
 
-    /**
-     * Creates a new Instalacao model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     * @return string|\yii\web\Response
-     */
-    public function actionCreate()
-    {
-        $model = new Instalacao();
-
-        if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-
-                return $this->redirect(['view', 'id' => $model->id_instalacao]);
-            }
-        } else {
-            $model->loadDefaultValues();
+        // Cliente só pode ver a própria instalação
+        if (
+            Yii::$app->user->identity->perfil === 'cliente' &&
+            $model->pedido->id_cliente !== Yii::$app->user->identity->id
+        ) {
+            throw new ForbiddenHttpException('Você não tem permissão para ver esta instalação.');
         }
 
-        return $this->render('create', [
-            'model' => $model,
-        ]);
+        return $this->render('view', ['model' => $model]);
     }
 
-    /**
-     * Updates an existing Instalacao model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param int $id_instalacao Id Instalacao
-     * @return string|\yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
+    public function actionCreate()
+    {
+        // Apenas secretário ou gerente
+        if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
+            throw new ForbiddenHttpException('Acesso negado.');
+        }
+
+        $model = new Instalacao();
+
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id_instalacao]);
+        }
+
+        return $this->render('create', ['model' => $model]);
+    }
+
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id_instalacao]);
-
+        // Apenas secretário e gerente podem editar
+        if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
+            throw new ForbiddenHttpException('Acesso negado.');
         }
 
-        return $this->render('update', [
-            'model' => $model,
-        ]);
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id_instalacao]);
+        }
+
+        return $this->render('update', ['model' => $model]);
     }
 
-    /**
-     * Deletes an existing Instalacao model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param int $id_instalacao Id Instalacao
-     * @return \yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionDelete($id)
     {
+        // Apenas gerente pode excluir
+        if (Yii::$app->user->identity->perfil !== 'gerente') {
+            throw new ForbiddenHttpException('Apenas gerentes podem excluir instalações.');
+        }
+
         $this->findModel($id)->delete();
-
-
         return $this->redirect(['index']);
     }
 
-    /**
-     * Finds the Instalacao model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     * @param int $id_instalacao Id Instalacao
-     * @return Instalacao the loaded model
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     protected function findModel($id)
     {
         if (($model = Instalacao::findOne(['id_instalacao' => $id])) !== null) {
-
             return $model;
         }
-
-        throw new NotFoundHttpException('The requested page does not exist.');
+        throw new NotFoundHttpException('Instalação não encontrada.');
     }
 }

@@ -2,22 +2,20 @@
 
 use yii\helpers\Html;
 
-/** @var yii\web\View $this */
-/** @var app\models\Logalteracoes $model */
+$perfil = Yii::$app->user->identity->perfil ?? null;
 
-$this->title = 'Update Logalteracoes: ' . $model->id_log;
-$this->params['breadcrumbs'][] = ['label' => 'Logalteracoes', 'url' => ['index']];
+if ($perfil !== 'gerente') {
+    echo "<div class='alert alert-danger'>Acesso negado. Apenas gerentes podem editar logs.</div>";
+    return;
+}
 
+$this->title = 'Atualizar Log: ' . $model->id_log;
+$this->params['breadcrumbs'][] = ['label' => 'Logs', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->id_log, 'url' => ['view', 'id' => $model->id_log]];
-
-$this->params['breadcrumbs'][] = 'Update';
+$this->params['breadcrumbs'][] = 'Atualizar';
 ?>
+
 <div class="logalteracoes-update">
-
     <h1><?= Html::encode($this->title) ?></h1>
-
-    <?= $this->render('_form', [
-        'model' => $model,
-    ]) ?>
-
+    <?= $this->render('_form', ['model' => $model]) ?>
 </div>

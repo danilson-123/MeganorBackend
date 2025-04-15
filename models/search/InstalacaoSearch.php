@@ -39,34 +39,36 @@ class InstalacaoSearch extends Instalacao
      *
      * @return ActiveDataProvider
      */
-    public function search($params, $formName = null)
+    public function search($params)
     {
-        $query = Instalacao::find();
-
-        // add conditions that should always apply here
-
+        $query = Instalacao::find()->joinWith('pedido');
+    
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);
-
-        $this->load($params, $formName);
-
+    
+        $this->load($params);
+    
+        // Filtro seguro para cliente autenticado
+        if (isset($params['cliente_id'])) {
+            $query->andWhere(['pedido.id_cliente' => $params['cliente_id']]);
+        }
+    
         if (!$this->validate()) {
-            // uncomment the following line if you do not want to return any records when validation fails
-            // $query->where('0=1');
+            $query->where('0=1');
             return $dataProvider;
         }
-
-        // grid filtering conditions
+    
         $query->andFilterWhere([
             'id_instalacao' => $this->id_instalacao,
             'id_pedido' => $this->id_pedido,
             'data_agendada' => $this->data_agendada,
             'concluida' => $this->concluida,
         ]);
-
+    
         $query->andFilterWhere(['like', 'status', $this->status]);
-
+    
         return $dataProvider;
     }
+    
 }

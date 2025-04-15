@@ -3,29 +3,27 @@
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 
-/** @var yii\web\View $this */
-/** @var app\models\Funcionario $model */
+$perfil = Yii::$app->user->identity->perfil ?? null;
 
-$this->title = $model->id_funcionario;
-$this->params['breadcrumbs'][] = ['label' => 'Funcionarios', 'url' => ['index']];
+$this->title = 'Funcionário #' . $model->id_funcionario;
+$this->params['breadcrumbs'][] = ['label' => 'Funcionários', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
-\yii\web\YiiAsset::register($this);
 ?>
-<div class="funcionario-view">
 
+<div class="funcionario-view">
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-
-        <?= Html::a('Update', ['update', 'id' => $model->id_funcionario], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Delete', ['delete', 'id' => $model->id_funcionario], [
-
-            'class' => 'btn btn-danger',
-            'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
-                'method' => 'post',
-            ],
-        ]) ?>
+        <?php if ($perfil === 'gerente'): ?>
+            <?= Html::a('Atualizar', ['update', 'id' => $model->id_funcionario], ['class' => 'btn btn-primary']) ?>
+            <?= Html::a('Excluir', ['delete', 'id' => $model->id_funcionario], [
+                'class' => 'btn btn-danger',
+                'data' => [
+                    'confirm' => 'Tem certeza que deseja excluir este funcionário?',
+                    'method' => 'post',
+                ],
+            ]) ?>
+        <?php endif; ?>
     </p>
 
     <?= DetailView::widget([
@@ -34,10 +32,8 @@ $this->params['breadcrumbs'][] = $this->title;
             'id_funcionario',
             'nome',
             'email:email',
-            'senha',
             'perfil',
             'ativo',
         ],
     ]) ?>
-
 </div>

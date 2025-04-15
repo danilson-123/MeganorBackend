@@ -1,50 +1,43 @@
 <?php
 
-use app\models\Funcionario;
 use yii\helpers\Html;
+use yii\grid\GridView;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
-use yii\grid\GridView;
+use app\models\Funcionario;
 
-/** @var yii\web\View $this */
-/** @var app\models\search\FuncionarioSearch $searchModel */
-/** @var yii\data\ActiveDataProvider $dataProvider */
-
-$this->title = 'Funcionarios';
+$this->title = 'Funcionários';
 $this->params['breadcrumbs'][] = $this->title;
-?>
-<div class="funcionario-index">
 
+$perfil = Yii::$app->user->identity->perfil ?? null;
+?>
+
+<div class="funcionario-index">
     <h1><?= Html::encode($this->title) ?></h1>
 
-    <p>
-        <?= Html::a('Create Funcionario', ['create'], ['class' => 'btn btn-success']) ?>
-    </p>
-
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
+    <?php if ($perfil === 'gerente'): ?>
+        <p><?= Html::a('Criar Funcionário', ['create'], ['class' => 'btn btn-success']) ?></p>
+    <?php endif; ?>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
-
             'id_funcionario',
             'nome',
             'email:email',
-            'senha',
             'perfil',
-            //'ativo',
+            'ativo',
             [
-                'class' => ActionColumn::className(),
-                'urlCreator' => function ($action, Funcionario $model, $key, $index, $column) {
-
-                    return Url::toRoute([$action, 'id' => $model->id_funcionario]);
-
-                 }
+                'class' => ActionColumn::class,
+                'template' => '{view} {update} {delete}',
+                'visibleButtons' => [
+                    'update' => fn($model) => $perfil === 'gerente',
+                    'delete' => fn($model) => $perfil === 'gerente',
+                ],
+                'urlCreator' => fn($action, Funcionario $model) => Url::to([$action, 'id' => $model->id_funcionario]),
             ],
         ],
     ]); ?>
-
-
 </div>

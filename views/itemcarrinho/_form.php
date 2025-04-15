@@ -3,9 +3,12 @@
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 
-/** @var yii\web\View $this */
-/** @var app\models\Itemcarrinho $model */
-/** @var yii\widgets\ActiveForm $form */
+$perfil = Yii::$app->user->identity->perfil ?? null;
+
+if ($perfil !== 'cliente') {
+    echo "<div class='alert alert-danger'>Acesso negado. Apenas clientes podem aceder ao formulário.</div>";
+    return;
+}
 ?>
 
 <div class="itemcarrinho-form">
@@ -13,15 +16,12 @@ use yii\widgets\ActiveForm;
     <?php $form = ActiveForm::begin(); ?>
 
     <?= $form->field($model, 'id_carrinho')->textInput() ?>
-
     <?= $form->field($model, 'id_variacao')->textInput() ?>
-
     <?= $form->field($model, 'quantidade')->textInput() ?>
 
     <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+        <?= Html::submitButton('Salvar', ['class' => 'btn btn-success']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>
-
 </div>

@@ -3,26 +3,27 @@
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 
-/** @var yii\web\View $this */
-/** @var app\models\Itemcarrinho $model */
+$perfil = Yii::$app->user->identity->perfil ?? null;
 
-$this->title = $model->id_item;
-$this->params['breadcrumbs'][] = ['label' => 'Itemcarrinhos', 'url' => ['index']];
+if ($perfil !== 'cliente') {
+    echo "<div class='alert alert-danger'>Acesso negado. Apenas clientes podem visualizar itens do carrinho.</div>";
+    return;
+}
+
+$this->title = 'Item #' . $model->id_item;
+$this->params['breadcrumbs'][] = ['label' => 'Itens do Carrinho', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
-\yii\web\YiiAsset::register($this);
 ?>
-<div class="itemcarrinho-view">
 
+<div class="itemcarrinho-view">
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-
-        <?= Html::a('Update', ['update', 'id' => $model->id_item], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Delete', ['delete', 'id' => $model->id_item], [
-
+        <?= Html::a('Atualizar', ['update', 'id' => $model->id_item], ['class' => 'btn btn-primary']) ?>
+        <?= Html::a('Remover', ['delete', 'id' => $model->id_item], [
             'class' => 'btn btn-danger',
             'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
+                'confirm' => 'Tem certeza que deseja remover este item do carrinho?',
                 'method' => 'post',
             ],
         ]) ?>
@@ -37,5 +38,4 @@ $this->params['breadcrumbs'][] = $this->title;
             'quantidade',
         ],
     ]) ?>
-
 </div>

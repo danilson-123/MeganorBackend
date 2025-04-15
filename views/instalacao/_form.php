@@ -1,29 +1,23 @@
 <?php
-
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 
-/** @var yii\web\View $this */
-/** @var app\models\Instalacao $model */
-/** @var yii\widgets\ActiveForm $form */
+$perfil = Yii::$app->user->identity->perfil ?? null;
+
+if (!in_array($perfil, ['secretario', 'gerente'])) {
+    echo "<div class='alert alert-danger'>Acesso negado.</div>";
+    return;
+}
 ?>
 
 <div class="instalacao-form">
-
     <?php $form = ActiveForm::begin(); ?>
-
     <?= $form->field($model, 'id_pedido')->textInput() ?>
-
-    <?= $form->field($model, 'data_agendada')->textInput() ?>
-
+    <?= $form->field($model, 'data_agendada')->input('date') ?>
     <?= $form->field($model, 'status')->textInput(['maxlength' => true]) ?>
-
-    <?= $form->field($model, 'concluida')->textInput() ?>
-
+    <?= $form->field($model, 'concluida')->dropDownList([0 => 'Não', 1 => 'Sim']) ?>
     <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+        <?= Html::submitButton('Salvar', ['class' => 'btn btn-success']) ?>
     </div>
-
     <?php ActiveForm::end(); ?>
-
 </div>

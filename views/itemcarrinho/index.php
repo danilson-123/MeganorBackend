@@ -6,43 +6,38 @@ use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use yii\grid\GridView;
 
-/** @var yii\web\View $this */
-/** @var app\models\search\ItemcarrinhoSearch $searchModel */
-/** @var yii\data\ActiveDataProvider $dataProvider */
-
-$this->title = 'Itemcarrinhos';
+$this->title = 'Itens do Carrinho';
 $this->params['breadcrumbs'][] = $this->title;
+
+$perfil = Yii::$app->user->identity->perfil ?? null;
 ?>
 <div class="itemcarrinho-index">
 
     <h1><?= Html::encode($this->title) ?></h1>
 
-    <p>
-        <?= Html::a('Create Itemcarrinho', ['create'], ['class' => 'btn btn-success']) ?>
-    </p>
-
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
+    <?php if ($perfil === 'cliente'): ?>
+        <p><?= Html::a('Adicionar Item', ['create'], ['class' => 'btn btn-success']) ?></p>
+    <?php endif; ?>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
-
             'id_item',
             'id_carrinho',
             'id_variacao',
             'quantidade',
             [
-                'class' => ActionColumn::className(),
-                'urlCreator' => function ($action, Itemcarrinho $model, $key, $index, $column) {
-
-                    return Url::toRoute([$action, 'id' => $model->id_item]);
-
-                 }
+                'class' => ActionColumn::class,
+                'template' => '{view} {update} {delete}',
+                'visibleButtons' => [
+                    'view' => fn($model) => Yii::$app->user->identity->perfil === 'cliente',
+                    'update' => fn($model) => Yii::$app->user->identity->perfil === 'cliente',
+                    'delete' => fn($model) => Yii::$app->user->identity->perfil === 'cliente',
+                ],
+                'urlCreator' => fn($action, $model, $key, $index) => Url::to([$action, 'id' => $model->id_item]),
             ],
         ],
     ]); ?>
-
-
 </div>

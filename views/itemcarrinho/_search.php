@@ -3,9 +3,12 @@
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 
-/** @var yii\web\View $this */
-/** @var app\models\search\ItemcarrinhoSearch $model */
-/** @var yii\widgets\ActiveForm $form */
+$perfil = Yii::$app->user->identity->perfil ?? null;
+
+if ($perfil !== 'cliente') {
+    echo "<div class='alert alert-danger'>Acesso negado à pesquisa de itens do carrinho.</div>";
+    return;
+}
 ?>
 
 <div class="itemcarrinho-search">
@@ -16,18 +19,14 @@ use yii\widgets\ActiveForm;
     ]); ?>
 
     <?= $form->field($model, 'id_item') ?>
-
     <?= $form->field($model, 'id_carrinho') ?>
-
     <?= $form->field($model, 'id_variacao') ?>
-
     <?= $form->field($model, 'quantidade') ?>
 
     <div class="form-group">
-        <?= Html::submitButton('Search', ['class' => 'btn btn-primary']) ?>
-        <?= Html::resetButton('Reset', ['class' => 'btn btn-outline-secondary']) ?>
+        <?= Html::submitButton('Pesquisar', ['class' => 'btn btn-primary']) ?>
+        <?= Html::resetButton('Limpar', ['class' => 'btn btn-outline-secondary']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>
-
 </div>

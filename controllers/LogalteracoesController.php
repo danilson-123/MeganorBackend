@@ -2,48 +2,43 @@
 
 namespace app\controllers;
 
+use Yii;
 use app\models\Logalteracoes;
 use app\models\search\LogalteracoesSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
+use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
 
-/**
- * LogalteracoesController implements the CRUD actions for Logalteracoes model.
- */
 class LogalteracoesController extends Controller
 {
-    /**
-     * @inheritDoc
-     */
     public function behaviors()
-{
-    return [
-        'access' => [
-            'class' => AccessControl::class,
-            'only' => ['index', 'view', 'create', 'update', 'delete'],
-            'rules' => [
-                // GERENTE — único com acesso total
-                [
-                    'allow' => true,
-                    'roles' => ['gerente'],
+    {
+        return [
+            'access' => [
+                'class' => AccessControl::class,
+                'only' => ['index', 'view', 'create', 'update', 'delete'],
+                'rules' => [
+                    [
+                        'allow' => true,
+                        'actions' => ['index', 'view'],
+                        'roles' => ['secretario', 'gerente'],
+                    ],
+                    [
+                        'allow' => true,
+                        'actions' => ['create', 'update', 'delete'],
+                        'roles' => ['gerente'],
+                    ],
                 ],
             ],
-        ],
-        'verbs' => [
-            'class' => VerbFilter::class,
-            'actions' => [
-                'delete' => ['POST'],
+            'verbs' => [
+                'class' => VerbFilter::class,
+                'actions' => ['delete' => ['POST']],
             ],
-        ],
-    ];
-}
-    /**
-     * Lists all Logalteracoes models.
-     *
-     * @return string
-     */
+        ];
+    }
+
     public function actionIndex()
     {
         $searchModel = new LogalteracoesSearch();
@@ -55,96 +50,61 @@ class LogalteracoesController extends Controller
         ]);
     }
 
-    /**
-     * Displays a single Logalteracoes model.
-     * @param int $id_log Id Log
-     * @return string
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionView($id)
     {
         return $this->render('view', [
             'model' => $this->findModel($id),
-
         ]);
     }
 
-    /**
-     * Creates a new Logalteracoes model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     * @return string|\yii\web\Response
-     */
     public function actionCreate()
     {
-        $model = new Logalteracoes();
-
-        if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-
-                return $this->redirect(['view', 'id' => $model->id_log]);
-
-            }
-        } else {
-            $model->loadDefaultValues();
+        if (Yii::$app->user->identity->perfil !== 'gerente') {
+            throw new ForbiddenHttpException('Apenas gerentes podem criar logs de alterações.');
         }
 
-        return $this->render('create', [
-            'model' => $model,
-        ]);
-    }
+        $model = new Logalteracoes();
+        $model->data = date('Y-m-d H:i:s');
+        $model->id_funcionario = Yii::$app->user->identity->id;
 
-    /**
-     * Updates an existing Logalteracoes model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param int $id_log Id Log
-     * @return string|\yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id_log]);
+        }
+
+        return $this->render('create', ['model' => $model]);
+    }
 
     public function actionUpdate($id)
     {
+        if (Yii::$app->user->identity->perfil !== 'gerente') {
+            throw new ForbiddenHttpException('Apenas gerentes podem editar logs.');
+        }
+
         $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id_log]);
-
         }
 
-        return $this->render('update', [
-            'model' => $model,
-        ]);
+        return $this->render('update', ['model' => $model]);
     }
 
-    /**
-     * Deletes an existing Logalteracoes model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param int $id_log Id Log
-     * @return \yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionDelete($id)
     {
+        if (Yii::$app->user->identity->perfil !== 'gerente') {
+            throw new ForbiddenHttpException('Apenas gerentes podem excluir logs.');
+        }
+
         $this->findModel($id)->delete();
-
-
         return $this->redirect(['index']);
     }
-
-    /**
-     * Finds the Logalteracoes model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     * @param int $id_log Id Log
-     * @return Logalteracoes the loaded model
-     * @throws NotFoundHttpException if the model cannot be found
-     */
 
     protected function findModel($id)
     {
         if (($model = Logalteracoes::findOne(['id_log' => $id])) !== null) {
-
             return $model;
         }
 
-        throw new NotFoundHttpException('The requested page does not exist.');
+        throw new NotFoundHttpException('A página solicitada não existe.');
     }
 }

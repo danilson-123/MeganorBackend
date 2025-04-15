@@ -3,29 +3,26 @@
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 
-/** @var yii\web\View $this */
-/** @var app\models\Funcionario $model */
-/** @var yii\widgets\ActiveForm $form */
+$perfil = Yii::$app->user->identity->perfil ?? null;
+
+if ($perfil !== 'gerente') {
+    echo "<div class='alert alert-danger'>Apenas gerentes podem manipular este formulário.</div>";
+    return;
+}
 ?>
 
 <div class="funcionario-form">
-
     <?php $form = ActiveForm::begin(); ?>
 
     <?= $form->field($model, 'nome')->textInput(['maxlength' => true]) ?>
-
     <?= $form->field($model, 'email')->textInput(['maxlength' => true]) ?>
-
-    <?= $form->field($model, 'senha')->textInput(['maxlength' => true]) ?>
-
-    <?= $form->field($model, 'perfil')->dropDownList([ 'secretario' => 'Secretario', 'gerente' => 'Gerente', ], ['prompt' => '']) ?>
-
-    <?= $form->field($model, 'ativo')->textInput() ?>
+    <?= $form->field($model, 'senha')->passwordInput(['maxlength' => true]) ?>
+    <?= $form->field($model, 'perfil')->dropDownList(['secretario' => 'Secretário', 'gerente' => 'Gerente']) ?>
+    <?= $form->field($model, 'ativo')->dropDownList([1 => 'Ativo', 0 => 'Inativo']) ?>
 
     <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+        <?= Html::submitButton('Salvar', ['class' => 'btn btn-success']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>
-
 </div>

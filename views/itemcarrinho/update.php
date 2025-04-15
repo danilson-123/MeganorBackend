@@ -2,22 +2,15 @@
 
 use yii\helpers\Html;
 
-/** @var yii\web\View $this */
-/** @var app\models\Itemcarrinho $model */
+$perfil = Yii::$app->user->identity->perfil ?? null;
 
-$this->title = 'Update Itemcarrinho: ' . $model->id_item;
-$this->params['breadcrumbs'][] = ['label' => 'Itemcarrinhos', 'url' => ['index']];
-
+$this->title = 'Atualizar Item: ' . $model->id_item;
+$this->params['breadcrumbs'][] = ['label' => 'Itens do Carrinho', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->id_item, 'url' => ['view', 'id' => $model->id_item]];
-
-$this->params['breadcrumbs'][] = 'Update';
+$this->params['breadcrumbs'][] = 'Atualizar';
 ?>
+
 <div class="itemcarrinho-update">
-
     <h1><?= Html::encode($this->title) ?></h1>
-
-    <?= $this->render('_form', [
-        'model' => $model,
-    ]) ?>
-
+    <?= $this->render('_form', ['model' => $model]) ?>
 </div>

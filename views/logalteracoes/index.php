@@ -3,47 +3,41 @@
 use app\models\Logalteracoes;
 use yii\helpers\Html;
 use yii\helpers\Url;
-use yii\grid\ActionColumn;
 use yii\grid\GridView;
+use yii\grid\ActionColumn;
 
-/** @var yii\web\View $this */
-/** @var app\models\search\LogalteracoesSearch $searchModel */
-/** @var yii\data\ActiveDataProvider $dataProvider */
+$perfil = Yii::$app->user->identity->perfil ?? null;
 
-$this->title = 'Logalteracoes';
+$this->title = 'Logs de Alterações';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
-<div class="logalteracoes-index">
 
+<div class="logalteracoes-index">
     <h1><?= Html::encode($this->title) ?></h1>
 
-    <p>
-        <?= Html::a('Create Logalteracoes', ['create'], ['class' => 'btn btn-success']) ?>
-    </p>
-
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
+    <?php if ($perfil === 'gerente'): ?>
+        <p><?= Html::a('Criar Log', ['create'], ['class' => 'btn btn-success']) ?></p>
+    <?php endif; ?>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
-
             'id_log',
             'entidade',
             'descricao:ntext',
             'data',
             'id_funcionario',
             [
-                'class' => ActionColumn::className(),
-                'urlCreator' => function ($action, Logalteracoes $model, $key, $index, $column) {
-
-                    return Url::toRoute([$action, 'id' => $model->id_log]);
-
-                 }
+                'class' => ActionColumn::class,
+                'template' => '{view} {update} {delete}',
+                'visibleButtons' => [
+                    'update' => fn() => $perfil === 'gerente',
+                    'delete' => fn() => $perfil === 'gerente',
+                ],
+                'urlCreator' => fn($action, $model) => Url::to([$action, 'id' => $model->id_log]),
             ],
         ],
-    ]); ?>
-
-
+    ]) ?>
 </div>

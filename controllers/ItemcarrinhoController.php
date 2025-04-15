@@ -2,88 +2,102 @@
 
 namespace app\controllers;
 
+use Yii;
 use app\models\Itemcarrinho;
 use app\models\search\ItemcarrinhoSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
+use yii\web\ForbiddenHttpException;
 
 /**
  * ItemcarrinhoController implements the CRUD actions for Itemcarrinho model.
  */
 class ItemcarrinhoController extends Controller
 {
-    /**
-     * @inheritDoc
-     */
     public function behaviors()
-{
-    return [
-        'access' => [
-            'class' => AccessControl::class,
-            'only' => ['index', 'view', 'create', 'update', 'delete'],
-            'rules' => [
-                // CLIENTE — único com acesso a itens do carrinho
-                [
-                    'allow' => true,
-                    'actions' => ['index', 'view', 'create', 'update', 'delete'],
-                    'roles' => ['cliente'],
+    {
+        return [
+            'access' => [
+                'class' => AccessControl::class,
+                'only' => ['index', 'view', 'create', 'update', 'delete'],
+                'rules' => [
+                    // Cliente pode tudo do próprio carrinho
+                    [
+                        'allow' => true,
+                        'actions' => ['index', 'view', 'create', 'update', 'delete'],
+                        'roles' => ['cliente'],
+                    ],
+                    // Secretário e Gerente só podem visualizar
+                    [
+                        'allow' => true,
+                        'actions' => ['index', 'view'],
+                        'roles' => ['secretario', 'gerente'],
+                    ],
                 ],
             ],
-        ],
-        'verbs' => [
-            'class' => VerbFilter::class,
-            'actions' => [
-                'delete' => ['POST'],
+            'verbs' => [
+                'class' => VerbFilter::class,
+                'actions' => [
+                    'delete' => ['POST'],
+                ],
             ],
-        ],
-    ];
-}
+        ];
+    }
 
-    /**
-     * Lists all Itemcarrinho models.
-     *
-     * @return string
-     */
     public function actionIndex()
     {
         $searchModel = new ItemcarrinhoSearch();
+    
+        // Se for cliente, procura o carrinho dele e filtra os itens
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $carrinho = \app\models\Carrinho::findOne(['id_cliente' => Yii::$app->user->identity->id]);
+            if ($carrinho) {
+                $searchModel->id_carrinho = $carrinho->id_carrinho;
+            } else {
+                // Carrinho não existe, retorna vazio
+                $searchModel->id_carrinho = -1;
+            }
+        }
+    
         $dataProvider = $searchModel->search($this->request->queryParams);
-
+    
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
         ]);
     }
+    
+    
 
-    /**
-     * Displays a single Itemcarrinho model.
-     * @param int $id_item Id Item
-     * @return string
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionView($id)
     {
-        return $this->render('view', [
-            'model' => $this->findModel($id),
+        $model = $this->findModel($id);
 
+        if (Yii::$app->user->identity->perfil === 'cliente' && $model->carrinho->id_cliente !== Yii::$app->user->identity->id) {
+            throw new ForbiddenHttpException('Você não tem permissão para visualizar este item.');
+        }
+
+        return $this->render('view', [
+            'model' => $model,
         ]);
     }
 
-    /**
-     * Creates a new Itemcarrinho model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     * @return string|\yii\web\Response
-     */
     public function actionCreate()
     {
         $model = new Itemcarrinho();
 
-        if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id_item]);
+        if (Yii::$app->user->identity->perfil !== 'cliente') {
+            throw new ForbiddenHttpException('Apenas clientes podem adicionar itens ao carrinho.');
+        }
 
+        if ($this->request->isPost) {
+            if ($model->load($this->request->post())) {
+                $model->id_cliente = Yii::$app->user->identity->id; // garantir segurança
+                if ($model->save()) {
+                    return $this->redirect(['view', 'id' => $model->id_item]);
+                }
             }
         } else {
             $model->loadDefaultValues();
@@ -94,20 +108,16 @@ class ItemcarrinhoController extends Controller
         ]);
     }
 
-    /**
-     * Updates an existing Itemcarrinho model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param int $id_item Id Item
-     * @return string|\yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
 
+        if (Yii::$app->user->identity->perfil !== 'cliente' || $model->carrinho->id_cliente !== Yii::$app->user->identity->id) {
+            throw new ForbiddenHttpException('Você não tem permissão para atualizar este item.');
+        }
+
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id_item]);
-
         }
 
         return $this->render('update', [
@@ -115,35 +125,25 @@ class ItemcarrinhoController extends Controller
         ]);
     }
 
-    /**
-     * Deletes an existing Itemcarrinho model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param int $id_item Id Item
-     * @return \yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+        $model = $this->findModel($id);
 
+        if (Yii::$app->user->identity->perfil !== 'cliente' || $model->carrinho->id_cliente !== Yii::$app->user->identity->id) {
+            throw new ForbiddenHttpException('Você não tem permissão para excluir este item.');
+        }
+
+        $model->delete();
 
         return $this->redirect(['index']);
     }
 
-    /**
-     * Finds the Itemcarrinho model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     * @param int $id_item Id Item
-     * @return Itemcarrinho the loaded model
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     protected function findModel($id)
     {
         if (($model = Itemcarrinho::findOne(['id_item' => $id])) !== null) {
-
             return $model;
         }
 
-        throw new NotFoundHttpException('The requested page does not exist.');
+        throw new NotFoundHttpException('O item não foi encontrado.');
     }
 }
