@@ -71,6 +71,7 @@ class PermissaoController extends Controller
         $model = new Permissao();
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            Auditoria::registrar('Criação de permissão', 'ID: ' . $model->id_permissao);
             return $this->redirect(['view', 'id' => $model->id_permissao]);
         }
 
@@ -86,6 +87,7 @@ class PermissaoController extends Controller
         $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            Auditoria::registrar('Atualização de permissão', 'ID: ' . $model->id_permissao);
             return $this->redirect(['view', 'id' => $model->id_permissao]);
         }
 
@@ -98,7 +100,9 @@ class PermissaoController extends Controller
             throw new ForbiddenHttpException('Apenas o gerente pode excluir permissões.');
         }
 
-        $this->findModel($id)->delete();
+        $this->findModel($id);
+        Auditoria::registrar('Remoção de permissão', 'ID: ' . $model->id_permissao);
+        $model->delete();
         return $this->redirect(['index']);
     }
 

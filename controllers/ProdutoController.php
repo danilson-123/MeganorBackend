@@ -71,6 +71,7 @@ class ProdutoController extends Controller
         $model = new Produto();
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            Auditoria::registrar('Criação de produto', 'ID: ' . $model->id_produto);
             return $this->redirect(['view', 'id' => $model->id_produto]);
         }
 
@@ -86,6 +87,7 @@ class ProdutoController extends Controller
         $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            Auditoria::registrar('Atualização de produto', 'ID: ' . $model->id_produto);
             return $this->redirect(['view', 'id' => $model->id_produto]);
         }
 
@@ -98,8 +100,9 @@ class ProdutoController extends Controller
             throw new ForbiddenHttpException('Sem permissão para deletar.');
         }
 
-        $this->findModel($id)->delete();
-
+        $this->findModel($id);
+        Auditoria::registrar('Remoção de produto', 'ID: ' . $model->id_produto);
+        $model->delete();
         return $this->redirect(['index']);
     }
 

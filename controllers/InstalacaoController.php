@@ -90,7 +90,8 @@ class InstalacaoController extends Controller
 
         $model = new Instalacao();
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) { 
+            Auditoria::registrar('Criação de instalaçãp', 'ID: ' . $model->id_instalacao);
             return $this->redirect(['view', 'id' => $model->id_instalacao]);
         }
 
@@ -107,6 +108,7 @@ class InstalacaoController extends Controller
         }
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+             Auditoria::registrar('Atualização de instalaçãp', 'ID: ' . $model->id_instalacao);
             return $this->redirect(['view', 'id' => $model->id_instalacao]);
         }
 
@@ -120,7 +122,9 @@ class InstalacaoController extends Controller
             throw new ForbiddenHttpException('Apenas gerentes podem excluir instalações.');
         }
 
-        $this->findModel($id)->delete();
+        $this->findModel($id);
+        Auditoria::registrar('Remoção de instalaçãp', 'ID: ' . $model->id_instalacao);
+        $model->delete();
         return $this->redirect(['index']);
     }
 

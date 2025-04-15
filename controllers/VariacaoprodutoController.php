@@ -68,6 +68,7 @@ class VariacaoprodutoController extends Controller
         $model = new Variacaoproduto();
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            Auditoria::registrar('Criação de variação de produto', 'ID: ' . $model->id_variacao);
             return $this->redirect(['view', 'id' => $model->id_variacao]);
         }
 
@@ -83,6 +84,7 @@ class VariacaoprodutoController extends Controller
         $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            Auditoria::registrar('Atualização de variação de produto', 'ID: ' . $model->id_variacao);
             return $this->redirect(['view', 'id' => $model->id_variacao]);
         }
 
@@ -95,7 +97,9 @@ class VariacaoprodutoController extends Controller
             throw new ForbiddenHttpException('Apenas gerentes podem apagar variações.');
         }
 
-        $this->findModel($id)->delete();
+        $this->findModel($id);
+        Auditoria::registrar('Remoção de variação de produto', 'ID: ' . $model->id_variacao);
+        $model->delete();
         return $this->redirect(['index']);
     }
 

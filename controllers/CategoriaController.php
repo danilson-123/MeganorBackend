@@ -66,6 +66,7 @@ class CategoriaController extends Controller
         $model = new Categoria();
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            Auditoria::registrar('Criação de categoria', 'ID: ' . $model->id_categoria);
             return $this->redirect(['view', 'id' => $model->id_categoria]);
         }
 
@@ -85,6 +86,7 @@ class CategoriaController extends Controller
         }
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            Auditoria::registrar('Atualização de categoria', 'ID: ' . $model->id_categoria);
             return $this->redirect(['view', 'id' => $model->id_categoria]);
         }
 
@@ -99,8 +101,9 @@ class CategoriaController extends Controller
             throw new ForbiddenHttpException('Apenas funcionários podem eliminar categorias.');
         }
 
-        $this->findModel($id)->delete();
-
+        $this->findModel($id);
+        Auditoria::registrar('Remoção de categoria', 'ID: ' . $model->id_categoria);
+        $model->delete();
         return $this->redirect(['index']);
     }
 

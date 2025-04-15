@@ -83,7 +83,8 @@ class ClienteController extends Controller
 
         $model = $this->findModel($id);
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) { 
+            Auditoria::registrar('Atualização do cliente', 'ID: ' . $model->id_cliente);
             return $this->redirect(['view', 'id' => $model->id_cliente]);
         }
 
@@ -98,7 +99,9 @@ class ClienteController extends Controller
             throw new ForbiddenHttpException('Apenas o gerente pode apagar clientes.');
         }
 
-        $this->findModel($id)->delete();
+        $this->findModel($id);
+        Auditoria::registrar('Remoção do cliente', 'ID: ' . $model->id_cliente);
+        $model->delete();
         return $this->redirect(['index']);
     }
 

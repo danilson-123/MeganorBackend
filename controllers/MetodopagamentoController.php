@@ -70,6 +70,7 @@ class MetodopagamentoController extends Controller
         $model = new Metodopagamento();
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            Auditoria::registrar('Criação de metodo de pagamento', 'ID: ' . $model->id_metodo);
             return $this->redirect(['view', 'id' => $model->id_metodo]);
         }
 
@@ -87,6 +88,7 @@ class MetodopagamentoController extends Controller
         }
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            Auditoria::registrar('Atualização de metodo de pagamento', 'ID: ' . $model->id_metodo);
             return $this->redirect(['view', 'id' => $model->id_metodo]);
         }
 
@@ -101,8 +103,9 @@ class MetodopagamentoController extends Controller
             throw new ForbiddenHttpException('Apenas gerente ou secretário podem excluir.');
         }
 
-        $this->findModel($id)->delete();
-
+        $this->findModel($id);
+        Auditoria::registrar('Remoção de metodo de pagamento', 'ID: ' . $model->id_metodo);
+        $model->delete();
         return $this->redirect(['index']);
     }
 

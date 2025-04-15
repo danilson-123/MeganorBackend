@@ -45,6 +45,9 @@ $config = [
                 [
                     'class' => 'yii\log\FileTarget',
                     'levels' => ['error', 'warning'],
+                    'categories' => ['auditoria'],
+                    'logFile' => '@runtime/logs/auditoria.log',
+                    'logVars' => [],
                 ],
             ],
         ],

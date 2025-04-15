@@ -72,6 +72,7 @@ class MetodoenvioController extends Controller
         $model = new Metodoenvio();
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            Auditoria::registrar('Criação de metodo de envio', 'ID: ' . $model->id_envio);
             return $this->redirect(['view', 'id' => $model->id_envio]);
         }
 
@@ -89,6 +90,7 @@ class MetodoenvioController extends Controller
         $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            Auditoria::registrar('Atualização de metodo de envio', 'ID: ' . $model->id_envio);
             return $this->redirect(['view', 'id' => $model->id_envio]);
         }
 
@@ -103,7 +105,9 @@ class MetodoenvioController extends Controller
             throw new ForbiddenHttpException('Apenas gerentes podem apagar métodos de envio.');
         }
 
-        $this->findModel($id)->delete();
+        $this->findModel($id);
+        Auditoria::registrar('Remoção de metodo de envio', 'ID: ' . $model->id_envio);
+        $model->delete();
         return $this->redirect(['index']);
     }
 
