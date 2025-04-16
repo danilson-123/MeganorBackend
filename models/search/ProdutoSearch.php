@@ -1,7 +1,7 @@
 <?php
 
 namespace app\models\search;
-
+use yii;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use app\models\Produto;
@@ -44,10 +44,6 @@ class ProdutoSearch extends Produto
     {
         $query = Produto::find();
     
-        // 🔐 Caso queira esconder produtos inativos do cliente
-        if (Yii::$app->user->identity->perfil === 'cliente') {
-            $query->andWhere(['ativo' => 1]); // Apenas produtos ativos visíveis
-        }
     
         $dataProvider = new ActiveDataProvider([
             'query' => $query,

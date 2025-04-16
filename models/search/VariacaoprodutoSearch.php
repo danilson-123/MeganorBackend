@@ -2,6 +2,7 @@
 
 namespace app\models\search;
 
+use yii;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use app\models\Variacaoproduto;
@@ -42,11 +43,6 @@ class VariacaoprodutoSearch extends Variacaoproduto
     public function search($params, $formName = null)
     {
         $query = Variacaoproduto::find();
-    
-        // Filtro passivo para clientes (opcional): só variações de produtos ativos
-        if (Yii::$app->user->identity->perfil === 'cliente') {
-            $query->joinWith(['produto'])->andWhere(['produto.ativo' => 1]);
-        }
     
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
