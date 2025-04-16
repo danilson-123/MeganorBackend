@@ -71,10 +71,11 @@ class InstalacaoController extends Controller
         $model = $this->findModel($id);
 
         // Cliente só pode ver a própria instalação
-        if (
+       if (
             Yii::$app->user->identity->perfil === 'cliente' &&
             $model->pedido->id_cliente !== Yii::$app->user->identity->id
-        ) {
+        ) 
+        {
             throw new ForbiddenHttpException('Você não tem permissão para ver esta instalação.');
         }
 
@@ -122,17 +123,27 @@ class InstalacaoController extends Controller
             throw new ForbiddenHttpException('Apenas gerentes podem excluir instalações.');
         }
 
-        $this->findModel($id);
+        $model = $this->findModel($id);
         Auditoria::registrar('Remoção de instalaçãp', 'ID: ' . $model->id_instalacao);
         $model->delete();
         return $this->redirect(['index']);
     }
 
     protected function findModel($id)
-    {
-        if (($model = Instalacao::findOne(['id_instalacao' => $id])) !== null) {
-            return $model;
-        }
+{
+    $model = Instalacao::findOne(['id_instalacao' => $id]);
+
+    if ($model === null) {
         throw new NotFoundHttpException('Instalação não encontrada.');
     }
+
+    // Restrição para cliente: só acessa sua instalação (ligada ao pedido)
+    if (Yii::$app->user->identity->perfil === 'cliente' &&
+        $model->pedido->id_cliente !== Yii::$app->user->identity->id) {
+        throw new ForbiddenHttpException('Você não tem permissão para acessar esta instalação.');
+    }
+
+    return $model;
+}
+
 }

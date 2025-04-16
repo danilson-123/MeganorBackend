@@ -2,6 +2,7 @@
 
 namespace app\models\search;
 
+use yii;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use app\models\Endereco;
@@ -42,32 +43,33 @@ class EnderecoSearch extends Endereco
     public function search($params, $formName = null)
     {
         $query = Endereco::find();
-
-        // add conditions that should always apply here
-
+    
+        // Filtra para cliente autenticado
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $query->andWhere(['id_cliente' => Yii::$app->user->identity->id]);
+        }
+    
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);
-
+    
         $this->load($params, $formName);
-
+    
         if (!$this->validate()) {
-            // uncomment the following line if you do not want to return any records when validation fails
-            // $query->where('0=1');
             return $dataProvider;
         }
-
-        // grid filtering conditions
+    
         $query->andFilterWhere([
             'id_endereco' => $this->id_endereco,
             'id_cliente' => $this->id_cliente,
         ]);
-
+    
         $query->andFilterWhere(['like', 'rua', $this->rua])
             ->andFilterWhere(['like', 'cidade', $this->cidade])
             ->andFilterWhere(['like', 'codigo_postal', $this->codigo_postal])
             ->andFilterWhere(['like', 'pais', $this->pais]);
-
+    
         return $dataProvider;
     }
+    
 }

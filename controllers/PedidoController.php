@@ -122,11 +122,20 @@ class PedidoController extends Controller
     }
 
     protected function findModel($id)
-    {
-        if (($model = Pedido::findOne(['id_pedido' => $id])) !== null) {
-            return $model;
-        }
+{
+    $model = Pedido::findOne(['id_pedido' => $id]);
 
+    if ($model === null) {
         throw new NotFoundHttpException('O pedido solicitado não existe.');
     }
+
+    // Restringe acesso para clientes apenas aos seus próprios pedidos
+    if (Yii::$app->user->identity->perfil === 'cliente' &&
+        $model->id_cliente !== Yii::$app->user->identity->id) {
+        throw new ForbiddenHttpException('Você não tem permissão para visualizar este pedido.');
+    }
+
+    return $model;
+}
+
 }

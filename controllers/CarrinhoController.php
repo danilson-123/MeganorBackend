@@ -55,7 +55,7 @@ class CarrinhoController extends Controller
     public function actionView($id)
     {
         $model = $this->findModel($id);
-        $this->checkAccess($model);
+        //$this->checkAccess($model);
         return $this->render('view', ['model' => $model]);
     }
 
@@ -75,14 +75,23 @@ class CarrinhoController extends Controller
 
     protected function findModel($id)
     {
-        if (($model = Carrinho::findOne($id)) !== null) {
-            return $model;
+        $model = Carrinho::findOne($id);
+    
+        if ($model === null) {
+            throw new NotFoundHttpException('Carrinho não encontrado.');
         }
-
-        throw new NotFoundHttpException('Página não encontrada.');
+    
+        // Restrição: cliente só acessa o próprio carrinho
+        if (Yii::$app->user->identity->perfil === 'cliente' &&
+            $model->id_cliente !== Yii::$app->user->identity->id) {
+            throw new ForbiddenHttpException('Você não tem permissão para acessar este carrinho.');
+        }
+    
+        return $model;
     }
+    
 
-    protected function checkAccess($model)
+    /* protected function checkAccess($model)
     {
         $userId = Yii::$app->user->identity->id;
 
@@ -90,4 +99,5 @@ class CarrinhoController extends Controller
             throw new ForbiddenHttpException('Você não tem permissão para visualizar esse carrinho.');
         }
     }
+   */
 }

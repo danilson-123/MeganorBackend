@@ -120,10 +120,20 @@ class NotificacaoController extends Controller
     }
 
     protected function findModel($id)
-    {
-        if (($model = Notificacao::findOne(['id_notificacao' => $id])) !== null) {
-            return $model;
-        }
+{
+    $model = Notificacao::findOne(['id_notificacao' => $id]);
+
+    if ($model === null) {
         throw new NotFoundHttpException('A notificação não foi encontrada.');
     }
+
+    // Cliente só pode aceder às suas notificações
+    if (Yii::$app->user->identity->perfil === 'cliente' &&
+        $model->id_cliente !== Yii::$app->user->identity->id) {
+        throw new ForbiddenHttpException('Você não tem permissão para ver esta notificação.');
+    }
+
+    return $model;
+}
+
 }

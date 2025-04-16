@@ -42,29 +42,30 @@ class PermissaoSearch extends Permissao
     public function search($params, $formName = null)
     {
         $query = Permissao::find();
-
-        // add conditions that should always apply here
-
+    
+        // SECRETÁRIO vê apenas as suas permissões
+        if (Yii::$app->user->identity->perfil === 'secretario') {
+            $query->andWhere(['id_funcionario' => Yii::$app->user->identity->id]);
+        }
+    
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);
-
+    
         $this->load($params, $formName);
-
+    
         if (!$this->validate()) {
-            // uncomment the following line if you do not want to return any records when validation fails
-            // $query->where('0=1');
             return $dataProvider;
         }
-
-        // grid filtering conditions
+    
         $query->andFilterWhere([
             'id_permissao' => $this->id_permissao,
             'id_funcionario' => $this->id_funcionario,
         ]);
-
+    
         $query->andFilterWhere(['like', 'descricao', $this->descricao]);
-
+    
         return $dataProvider;
     }
+    
 }

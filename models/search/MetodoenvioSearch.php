@@ -40,32 +40,28 @@ class MetodoenvioSearch extends Metodoenvio
      * @return ActiveDataProvider
      */
     public function search($params, $formName = null)
-    {
-        $query = Metodoenvio::find();
+{
+    $query = Metodoenvio::find();
 
-        // add conditions that should always apply here
+    $dataProvider = new ActiveDataProvider([
+        'query' => $query,
+    ]);
 
-        $dataProvider = new ActiveDataProvider([
-            'query' => $query,
-        ]);
+    $this->load($params, $formName);
 
-        $this->load($params, $formName);
-
-        if (!$this->validate()) {
-            // uncomment the following line if you do not want to return any records when validation fails
-            // $query->where('0=1');
-            return $dataProvider;
-        }
-
-        // grid filtering conditions
-        $query->andFilterWhere([
-            'id_envio' => $this->id_envio,
-            'ativo' => $this->ativo,
-        ]);
-
-        $query->andFilterWhere(['like', 'nome', $this->nome])
-            ->andFilterWhere(['like', 'prazo_estimado', $this->prazo_estimado]);
-
+    if (!$this->validate()) {
         return $dataProvider;
     }
+
+    $query->andFilterWhere([
+        'id_envio' => $this->id_envio,
+        'ativo' => $this->ativo,
+    ]);
+
+    $query->andFilterWhere(['like', 'nome', $this->nome])
+          ->andFilterWhere(['like', 'prazo_estimado', $this->prazo_estimado]);
+
+    return $dataProvider;
+}
+
 }

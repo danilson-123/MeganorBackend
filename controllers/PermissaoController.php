@@ -108,10 +108,19 @@ class PermissaoController extends Controller
 
     protected function findModel($id)
     {
-        if (($model = Permissao::findOne(['id_permissao' => $id])) !== null) {
-            return $model;
+        $model = Permissao::findOne(['id_permissao' => $id]);
+    
+        if ($model === null) {
+            throw new NotFoundHttpException('Permissão não encontrada.');
         }
-
-        throw new NotFoundHttpException('Permissão não encontrada.');
+    
+        // Restrição para SECRETÁRIO: só pode ver permissões dele próprio
+        if (Yii::$app->user->identity->perfil === 'secretario' &&
+            $model->id_funcionario !== Yii::$app->user->identity->id) {
+            throw new ForbiddenHttpException('Você não tem permissão para visualizar esta permissão.');
+        }
+    
+        return $model;
     }
+    
 }

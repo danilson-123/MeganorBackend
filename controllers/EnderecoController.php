@@ -108,15 +108,24 @@ class EnderecoController extends Controller
     }
 
     protected function findModel($id)
-    {
-        if (($model = Endereco::findOne(['id_endereco' => $id])) !== null) {
-            return $model;
-        }
+{
+    $model = Endereco::findOne(['id_endereco' => $id]);
 
+    if ($model === null) {
         throw new NotFoundHttpException('Endereço não encontrado.');
     }
 
-    protected function verificarPermissao($model)
+    // Restrição para clientes: só acessam os próprios endereços
+    if (Yii::$app->user->identity->perfil === 'cliente' &&
+        $model->id_cliente !== Yii::$app->user->identity->id) {
+        throw new ForbiddenHttpException('Você não tem permissão para acessar este endereço.');
+    }
+
+    return $model;
+}
+
+
+  /*  protected function verificarPermissao($model)
     {
         $perfil = Yii::$app->user->identity->perfil;
         $userId = Yii::$app->user->identity->id;
@@ -127,4 +136,5 @@ class EnderecoController extends Controller
 
         // Secretário/Gerente podem ver qualquer endereço (mas não modificar)
     }
+   */
 }

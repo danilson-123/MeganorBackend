@@ -111,10 +111,20 @@ class MetodopagamentoController extends Controller
 
     protected function findModel($id)
     {
-        if (($model = Metodopagamento::findOne(['id_metodo' => $id])) !== null) {
-            return $model;
+        $model = Metodopagamento::findOne(['id_metodo' => $id]);
+    
+        if ($model === null) {
+            throw new NotFoundHttpException('Método de pagamento não encontrado.');
         }
-
-        throw new NotFoundHttpException('Método de pagamento não encontrado.');
+    
+        // Proteção redundante contra clientes tentando aceder por URL a métodos não permitidos
+        $action = Yii::$app->controller->action->id;
+        if (Yii::$app->user->identity->perfil === 'cliente' &&
+            !in_array($action, ['index', 'view'])) {
+            throw new ForbiddenHttpException('Você não tem permissão para realizar esta ação.');
+        }
+    
+        return $model;
     }
+    
 }

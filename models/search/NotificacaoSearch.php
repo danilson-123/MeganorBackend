@@ -42,22 +42,22 @@ class NotificacaoSearch extends Notificacao
     public function search($params, $formName = null)
     {
         $query = Notificacao::find();
-
-        // add conditions that should always apply here
-
+    
+        // Restrição: cliente só vê suas notificações
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $query->andWhere(['id_cliente' => Yii::$app->user->identity->id]);
+        }
+    
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);
-
+    
         $this->load($params, $formName);
-
+    
         if (!$this->validate()) {
-            // uncomment the following line if you do not want to return any records when validation fails
-            // $query->where('0=1');
             return $dataProvider;
         }
-
-        // grid filtering conditions
+    
         $query->andFilterWhere([
             'id_notificacao' => $this->id_notificacao,
             'data_envio' => $this->data_envio,
@@ -65,11 +65,12 @@ class NotificacaoSearch extends Notificacao
             'id_cliente' => $this->id_cliente,
             'id_funcionario' => $this->id_funcionario,
         ]);
-
+    
         $query->andFilterWhere(['like', 'titulo', $this->titulo])
-            ->andFilterWhere(['like', 'mensagem', $this->mensagem])
-            ->andFilterWhere(['like', 'tipo', $this->tipo]);
-
+              ->andFilterWhere(['like', 'mensagem', $this->mensagem])
+              ->andFilterWhere(['like', 'tipo', $this->tipo]);
+    
         return $dataProvider;
     }
+    
 }

@@ -101,10 +101,19 @@ class LogalteracoesController extends Controller
 
     protected function findModel($id)
     {
-        if (($model = Logalteracoes::findOne(['id_log' => $id])) !== null) {
-            return $model;
+        $model = Logalteracoes::findOne(['id_log' => $id]);
+    
+        if ($model === null) {
+            throw new NotFoundHttpException('O log de alteração não foi encontrado.');
         }
-
-        throw new NotFoundHttpException('A página solicitada não existe.');
+    
+        // Restrição para secretário: só vê seus próprios logs
+        if (Yii::$app->user->identity->perfil === 'secretario' &&
+            $model->id_funcionario !== Yii::$app->user->identity->id) {
+            throw new ForbiddenHttpException('Você não tem permissão para visualizar este log.');
+        }
+    
+        return $model;
     }
+    
 }

@@ -108,10 +108,14 @@ class ProdutoController extends Controller
 
     protected function findModel($id)
     {
-        if (($model = Produto::findOne(['id_produto' => $id])) !== null) {
-            return $model;
+        $model = Produto::findOne(['id_produto' => $id]);
+    
+        if ($model === null) {
+            throw new NotFoundHttpException('O produto solicitado não existe.');
         }
-
-        throw new NotFoundHttpException('O produto solicitado não existe.');
+    
+        // Produtos são públicos, não há restrição por cliente, mas mantemos padrão de consistência
+        return $model;
     }
+    
 }

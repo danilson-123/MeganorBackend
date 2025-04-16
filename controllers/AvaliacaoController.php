@@ -195,12 +195,21 @@ class AvaliacaoController extends Controller
      * @throws NotFoundHttpException if the model cannot be found
      */
 
-    protected function findModel($id)
-    {
-        if (($model = Avaliacao::findOne(['id_avaliacao' => $id])) !== null) {
-            return $model;
-        }
-
-        throw new NotFoundHttpException('The requested page does not exist.');
-    }
+     protected function findModel($id)
+     {
+         $model = Avaliacao::findOne(['id_avaliacao' => $id]);
+     
+         if ($model === null) {
+             throw new NotFoundHttpException('A avaliação não foi encontrada.');
+         }
+     
+         //Restrição para clientes: só acessa a própria avaliação
+         if (Yii::$app->user->identity->perfil === 'cliente' &&
+             $model->id_cliente !== Yii::$app->user->identity->id) {
+             throw new ForbiddenHttpException('Você não tem permissão para acessar esta avaliação.');
+         }
+     
+         return $model;
+     }
+     
 }

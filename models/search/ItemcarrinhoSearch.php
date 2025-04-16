@@ -2,6 +2,7 @@
 
 namespace app\models\search;
 
+use yii;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use app\models\Itemcarrinho;
@@ -40,7 +41,12 @@ class ItemcarrinhoSearch extends Itemcarrinho
      */
     public function search($params, $formName = null)
     {
-        $query = Itemcarrinho::find();
+        $query = Itemcarrinho::find()->joinWith('carrinho');
+
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $query->andWhere(['carrinho.id_cliente' => Yii::$app->user->identity->id]);
+        }
+        
 
         // add conditions that should always apply here
 

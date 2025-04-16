@@ -112,11 +112,21 @@ class MetodoenvioController extends Controller
     }
 
     protected function findModel($id)
-    {
-        if (($model = Metodoenvio::findOne($id)) !== null) {
-            return $model;
-        }
+{
+    $model = Metodoenvio::findOne($id);
 
+    if ($model === null) {
         throw new NotFoundHttpException('O método de envio solicitado não foi encontrado.');
     }
+
+    // Clientes nunca podem alterar nada – proteção redundante
+    if (Yii::$app->user->identity->perfil === 'cliente' &&
+        Yii::$app->controller->action->id !== 'view' &&
+        Yii::$app->controller->action->id !== 'index') {
+        throw new ForbiddenHttpException('Você não tem permissão para acessar esta página.');
+    }
+
+    return $model;
+}
+
 }

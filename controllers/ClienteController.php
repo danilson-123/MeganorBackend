@@ -41,15 +41,20 @@ class ClienteController extends Controller
     }
 
     public function actionIndex()
-    {
-        $searchModel = new ClienteSearch();
-        $dataProvider = $searchModel->search($this->request->queryParams);
-
-        return $this->render('index', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
-        ]);
+{
+    if (Yii::$app->user->identity->perfil === 'cliente') {
+        throw new ForbiddenHttpException('Você não tem permissão para visualizar a lista de clientes.');
     }
+
+    $searchModel = new ClienteSearch();
+    $dataProvider = $searchModel->search($this->request->queryParams);
+
+    return $this->render('index', [
+        'searchModel' => $searchModel,
+        'dataProvider' => $dataProvider,
+    ]);
+}
+
 
     public function actionView($id)
     {
@@ -107,10 +112,19 @@ class ClienteController extends Controller
 
     protected function findModel($id)
     {
-        if (($model = Cliente::findOne(['id_cliente' => $id])) !== null) {
-            return $model;
+        $model = Cliente::findOne(['id_cliente' => $id]);
+    
+        if ($model === null) {
+            throw new NotFoundHttpException('O cliente solicitado não foi encontrado.');
         }
-
-        throw new NotFoundHttpException('O cliente solicitado não foi encontrado.');
+    
+        // Restrição para clientes: só acessam o próprio perfil
+        if (Yii::$app->user->identity->perfil === 'cliente' &&
+            $model->id_cliente !== Yii::$app->user->identity->id) {
+            throw new ForbiddenHttpException('Você não tem permissão para acessar este cliente.');
+        }
+    
+        return $model;
     }
+    
 }

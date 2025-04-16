@@ -75,9 +75,9 @@ class ItemcarrinhoController extends Controller
     {
         $model = $this->findModel($id);
 
-        if (Yii::$app->user->identity->perfil === 'cliente' && $model->carrinho->id_cliente !== Yii::$app->user->identity->id) {
+       /* if (Yii::$app->user->identity->perfil === 'cliente' && $model->carrinho->id_cliente !== Yii::$app->user->identity->id) {
             throw new ForbiddenHttpException('Você não tem permissão para visualizar este item.');
-        }
+        }*/
 
         return $this->render('view', [
             'model' => $model,
@@ -112,9 +112,9 @@ class ItemcarrinhoController extends Controller
     {
         $model = $this->findModel($id);
 
-        if (Yii::$app->user->identity->perfil !== 'cliente' || $model->carrinho->id_cliente !== Yii::$app->user->identity->id) {
+       /* if (Yii::$app->user->identity->perfil !== 'cliente' || $model->carrinho->id_cliente !== Yii::$app->user->identity->id) {
             throw new ForbiddenHttpException('Você não tem permissão para atualizar este item.');
-        }
+        }*/
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id_item]);
@@ -129,9 +129,9 @@ class ItemcarrinhoController extends Controller
     {
         $model = $this->findModel($id);
 
-        if (Yii::$app->user->identity->perfil !== 'cliente' || $model->carrinho->id_cliente !== Yii::$app->user->identity->id) {
+      /*  if (Yii::$app->user->identity->perfil !== 'cliente' || $model->carrinho->id_cliente !== Yii::$app->user->identity->id) {
             throw new ForbiddenHttpException('Você não tem permissão para excluir este item.');
-        }
+        }*/
 
         $model->delete();
 
@@ -139,11 +139,20 @@ class ItemcarrinhoController extends Controller
     }
 
     protected function findModel($id)
-    {
-        if (($model = Itemcarrinho::findOne(['id_item' => $id])) !== null) {
-            return $model;
-        }
+{
+    $model = Itemcarrinho::findOne(['id_item' => $id]);
 
+    if ($model === null) {
         throw new NotFoundHttpException('O item não foi encontrado.');
     }
+
+    // Restrição: cliente só acessa os próprios itens de carrinho
+    if (Yii::$app->user->identity->perfil === 'cliente' &&
+        $model->carrinho->id_cliente !== Yii::$app->user->identity->id) {
+        throw new ForbiddenHttpException('Você não tem permissão para acessar este item.');
+    }
+
+    return $model;
+}
+
 }

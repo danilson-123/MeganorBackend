@@ -125,10 +125,19 @@ class ItempedidoController extends Controller
 
     protected function findModel($id)
     {
-        if (($model = Itempedido::findOne(['id_item' => $id])) !== null) {
-            return $model;
+        $model = Itempedido::find()->with('pedido')->where(['id_item' => $id])->one();
+    
+        if ($model === null) {
+            throw new NotFoundHttpException('O item de pedido não foi encontrado.');
         }
-
-        throw new NotFoundHttpException('Página não encontrada.');
+    
+        // Restrições para clientes: só acessa item de pedidos seus
+        if (Yii::$app->user->identity->perfil === 'cliente' &&
+            $model->pedido->id_cliente !== Yii::$app->user->identity->id) {
+            throw new ForbiddenHttpException('Você não tem permissão para acessar este item.');
+        }
+    
+        return $model;
     }
+    
 }

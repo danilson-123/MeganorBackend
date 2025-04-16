@@ -42,31 +42,32 @@ class LogalteracoesSearch extends Logalteracoes
     public function search($params, $formName = null)
     {
         $query = Logalteracoes::find();
-
-        // add conditions that should always apply here
-
+    
+        // Se for secretário, restringe aos próprios logs
+        if (Yii::$app->user->identity->perfil === 'secretario') {
+            $query->andWhere(['id_funcionario' => Yii::$app->user->identity->id]);
+        }
+    
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);
-
+    
         $this->load($params, $formName);
-
+    
         if (!$this->validate()) {
-            // uncomment the following line if you do not want to return any records when validation fails
-            // $query->where('0=1');
             return $dataProvider;
         }
-
-        // grid filtering conditions
+    
         $query->andFilterWhere([
             'id_log' => $this->id_log,
             'data' => $this->data,
             'id_funcionario' => $this->id_funcionario,
         ]);
-
+    
         $query->andFilterWhere(['like', 'entidade', $this->entidade])
             ->andFilterWhere(['like', 'descricao', $this->descricao]);
-
+    
         return $dataProvider;
     }
+    
 }

@@ -2,6 +2,7 @@
 
 namespace app\models\search;
 
+use Yii;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use app\models\Carrinho;
@@ -42,29 +43,31 @@ class CarrinhoSearch extends Carrinho
     public function search($params, $formName = null)
     {
         $query = Carrinho::find();
-
-        // add conditions that should always apply here
-
+    
+        // Restrição para clientes: só vêem os próprios carrinhos
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $query->andWhere(['id_cliente' => Yii::$app->user->identity->id]);
+        }
+    
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);
-
+    
         $this->load($params, $formName);
-
+    
         if (!$this->validate()) {
-            // uncomment the following line if you do not want to return any records when validation fails
-            // $query->where('0=1');
             return $dataProvider;
         }
-
-        // grid filtering conditions
+    
+        // Filtros padrão
         $query->andFilterWhere([
             'id_carrinho' => $this->id_carrinho,
             'id_cliente' => $this->id_cliente,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ]);
-
+    
         return $dataProvider;
     }
+    
 }

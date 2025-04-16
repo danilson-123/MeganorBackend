@@ -2,6 +2,7 @@
 
 namespace app\models\search;
 
+use yii;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use app\models\Funcionario;

@@ -42,31 +42,32 @@ class VariacaoprodutoSearch extends Variacaoproduto
     public function search($params, $formName = null)
     {
         $query = Variacaoproduto::find();
-
-        // add conditions that should always apply here
-
+    
+        // Filtro passivo para clientes (opcional): só variações de produtos ativos
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $query->joinWith(['produto'])->andWhere(['produto.ativo' => 1]);
+        }
+    
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);
-
+    
         $this->load($params, $formName);
-
+    
         if (!$this->validate()) {
-            // uncomment the following line if you do not want to return any records when validation fails
-            // $query->where('0=1');
             return $dataProvider;
         }
-
-        // grid filtering conditions
+    
         $query->andFilterWhere([
             'id_variacao' => $this->id_variacao,
             'id_produto' => $this->id_produto,
         ]);
-
+    
         $query->andFilterWhere(['like', 'cor', $this->cor])
-            ->andFilterWhere(['like', 'tamanho', $this->tamanho])
-            ->andFilterWhere(['like', 'motor', $this->motor]);
-
+              ->andFilterWhere(['like', 'tamanho', $this->tamanho])
+              ->andFilterWhere(['like', 'motor', $this->motor]);
+    
         return $dataProvider;
     }
+    
 }

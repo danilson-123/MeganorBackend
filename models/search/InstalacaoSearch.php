@@ -2,6 +2,7 @@
 
 namespace app\models\search;
 
+use yii;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use app\models\Instalacao;
@@ -43,16 +44,16 @@ class InstalacaoSearch extends Instalacao
     {
         $query = Instalacao::find()->joinWith('pedido');
     
+        // Se cliente, restringe aos próprios pedidos
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $query->andWhere(['pedido.id_cliente' => Yii::$app->user->identity->id]);
+        }
+    
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);
     
         $this->load($params);
-    
-        // Filtro seguro para cliente autenticado
-        if (isset($params['cliente_id'])) {
-            $query->andWhere(['pedido.id_cliente' => $params['cliente_id']]);
-        }
     
         if (!$this->validate()) {
             $query->where('0=1');
@@ -69,6 +70,6 @@ class InstalacaoSearch extends Instalacao
         $query->andFilterWhere(['like', 'status', $this->status]);
     
         return $dataProvider;
-    }
+    }    
     
 }

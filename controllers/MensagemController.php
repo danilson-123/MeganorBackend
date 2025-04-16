@@ -114,9 +114,19 @@ class MensagemController extends Controller
 
     protected function findModel($id)
     {
-        if (($model = Mensagem::findOne(['id_mensagem' => $id])) !== null) {
-            return $model;
+        $model = Mensagem::findOne(['id_mensagem' => $id]);
+    
+        if ($model === null) {
+            throw new NotFoundHttpException('A mensagem não foi encontrada.');
         }
-        throw new NotFoundHttpException('Página não encontrada.');
+    
+        // Restrição para clientes: só acessam suas próprias mensagens
+        if (Yii::$app->user->identity->perfil === 'cliente' &&
+            $model->id_cliente !== Yii::$app->user->identity->id) {
+            throw new ForbiddenHttpException('Você não tem permissão para acessar esta mensagem.');
+        }
+    
+        return $model;
     }
+    
 }

@@ -41,33 +41,35 @@ class ItempedidoSearch extends Itempedido
      * @return ActiveDataProvider
      */
     
-        public function search($params)
-        {
-            $query = Itempedido::find()->joinWith(['pedido']);
-    
-            $dataProvider = new ActiveDataProvider([
-                'query' => $query,
-                'sort' => ['defaultOrder' => ['id_item' => SORT_DESC]],
-            ]);
-    
-            $this->load($params);
-    
-            if (!$this->validate()) {
-                return $dataProvider;
-            }
-    
-            $query->andFilterWhere([
-                'id_item' => $this->id_item,
-                'id_pedido' => $this->id_pedido,
-                'id_variacao' => $this->id_variacao,
-                'quantidade' => $this->quantidade,
-                'preco_unitario' => $this->preco_unitario,
-            ]);
-    
-            if (!empty($this->id_cliente)) {
-                $query->andWhere(['pedido.id_cliente' => $this->id_cliente]);
-            }
-    
-            return $dataProvider;
-        }
+     public function search($params)
+     {
+         $query = Itempedido::find()->joinWith(['pedido']);
+     
+         // Restringir para clientes: só ver itens dos seus pedidos
+         if (Yii::$app->user->identity->perfil === 'cliente') {
+             $query->andWhere(['pedido.id_cliente' => Yii::$app->user->identity->id]);
+         }
+     
+         $dataProvider = new ActiveDataProvider([
+             'query' => $query,
+             'sort' => ['defaultOrder' => ['id_item' => SORT_DESC]],
+         ]);
+     
+         $this->load($params);
+     
+         if (!$this->validate()) {
+             return $dataProvider;
+         }
+     
+         $query->andFilterWhere([
+             'id_item' => $this->id_item,
+             'id_pedido' => $this->id_pedido,
+             'id_variacao' => $this->id_variacao,
+             'quantidade' => $this->quantidade,
+             'preco_unitario' => $this->preco_unitario,
+         ]);
+     
+         return $dataProvider;
+     }
+     
 }

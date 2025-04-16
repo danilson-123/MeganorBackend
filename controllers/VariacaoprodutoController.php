@@ -105,10 +105,15 @@ class VariacaoprodutoController extends Controller
 
     protected function findModel($id)
     {
-        if (($model = Variacaoproduto::findOne(['id_variacao' => $id])) !== null) {
-            return $model;
+        $model = Variacaoproduto::findOne(['id_variacao' => $id]);
+    
+        if ($model === null) {
+            throw new NotFoundHttpException('A variação solicitada não existe.');
         }
-
-        throw new NotFoundHttpException('A variação solicitada não existe.');
+    
+        // Nenhuma restrição adicional, pois é uma entidade pública
+    
+        return $model;
     }
+    
 }

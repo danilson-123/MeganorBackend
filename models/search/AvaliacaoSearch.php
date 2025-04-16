@@ -2,6 +2,7 @@
 
 namespace app\models\search;
 
+use Yii;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use app\models\Avaliacao;
@@ -42,22 +43,23 @@ class AvaliacaoSearch extends Avaliacao
     public function search($params, $formName = null)
     {
         $query = Avaliacao::find();
-
-        // add conditions that should always apply here
-
+    
+        // Restringe resultados para o cliente autenticado
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $query->andWhere(['id_cliente' => Yii::$app->user->identity->id]);
+        }
+    
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);
-
+    
         $this->load($params, $formName);
-
+    
         if (!$this->validate()) {
-            // uncomment the following line if you do not want to return any records when validation fails
-            // $query->where('0=1');
             return $dataProvider;
         }
-
-        // grid filtering conditions
+    
+        // Filtros padrão
         $query->andFilterWhere([
             'id_avaliacao' => $this->id_avaliacao,
             'id_cliente' => $this->id_cliente,
@@ -65,9 +67,10 @@ class AvaliacaoSearch extends Avaliacao
             'nota' => $this->nota,
             'data_avaliacao' => $this->data_avaliacao,
         ]);
-
+    
         $query->andFilterWhere(['like', 'comentario', $this->comentario]);
-
+    
         return $dataProvider;
     }
+    
 }
