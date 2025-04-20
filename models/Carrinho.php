@@ -37,6 +37,7 @@ class Carrinho extends \yii\db\ActiveRecord
             [['id_cliente'], 'integer'],
             [['created_at', 'updated_at'], 'safe'],
             [['id_cliente'], 'exist', 'skipOnError' => true, 'targetClass' => Cliente::class, 'targetAttribute' => ['id_cliente' => 'id_cliente']],
+            [['id_cliente'], 'validateCarrinhoDuplicado'],
         ];
     }
 
@@ -52,7 +53,39 @@ class Carrinho extends \yii\db\ActiveRecord
             'updated_at' => 'Updated At',
         ];
     }
+/**
+ * Valida se o cliente já tem carrinho em aberto
+ */
+public function validateCarrinhoDuplicado($attribute, $params)
+{
+    if ($this->id_cliente) {
+        $exists = Carrinho::find()
+            ->where(['id_cliente' => $this->id_cliente])
+            ->andWhere(['<>', 'id_carrinho', $this->id_carrinho]) // excluir o atual (caso edição)
+            ->exists();
 
+        if ($exists) {
+            $this->addError($attribute, 'Você já possui um carrinho ativo.');
+        }
+    }
+}
+
+/**
+ * Impede remoção se houver itens vinculados
+ */
+public function beforeDelete()
+{
+    if (!parent::beforeDelete()) {
+        return false;
+    }
+
+    if ($this->getItemcarrinhos()->exists()) {
+        $this->addError('id_carrinho', 'Este carrinho contém itens e não pode ser excluído.');
+        return false;
+    }
+
+    return true;
+}
     /**
      * Gets query for [[Cliente]].
      *

@@ -42,8 +42,24 @@ class Endereco extends \yii\db\ActiveRecord
             [['codigo_postal'], 'string', 'max' => 20],
             [['pais'], 'string', 'max' => 50],
             [['id_cliente'], 'exist', 'skipOnError' => true, 'targetClass' => Cliente::class, 'targetAttribute' => ['id_cliente' => 'id_cliente']],
+            [['rua', 'cidade', 'codigo_postal', 'pais'], 'required'],
         ];
     }
+
+    public function beforeDelete()
+{
+    if (!parent::beforeDelete()) {
+        return false;
+    }
+
+    if (Pedido::find()->where(['id_endereco' => $this->id_endereco])->exists()) {
+        $this->addError('id_endereco', 'Este endereço está vinculado a um pedido e não pode ser apagado.');
+        return false;
+    }
+
+    return true;
+}
+
 
     /**
      * {@inheritdoc}

@@ -59,8 +59,8 @@ echo Nav::widget([
         Yii::$app->user->can('instalacao/index') ? ['label' => 'Instalações', 'url' => ['/instalacao']] : false,
         Yii::$app->user->can('permissao/index') ? ['label' => 'Permissões', 'url' => ['/permissao']] : false,
         Yii::$app->user->can('logalteracoes/index') ? ['label' => 'Logs', 'url' => ['/logalteracoes']] : false,
-        Yii::$app->user->can('configuracao/index') ? ['label' => 'Método de Envio', 'url' => ['/configuracao/envio']] : false,
-        Yii::$app->user->can('configuracao/index') ? ['label' => 'Método de Pagamento', 'url' => ['/configuracao/pagamento']] : false,
+        Yii::$app->user->can('configuracao/index') ? ['label' => 'Método de Envio', 'url' => ['/metodoenvio']] : false,
+        Yii::$app->user->can('configuracao/index') ? ['label' => 'Método de Pagamento', 'url' => ['/metodopagamento']] : false,
 
         // Comunicação
         Yii::$app->user->can('notificacao/index') ? ['label' => 'Notificações', 'url' => ['/notificacao']] : false,

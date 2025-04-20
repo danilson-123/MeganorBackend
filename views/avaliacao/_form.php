@@ -19,6 +19,11 @@ if (!in_array($perfil, ['cliente', 'secretario', 'gerente'])) {
 <div class="avaliacao-form">
 
     <?php $form = ActiveForm::begin(); ?>
+    <?php if ($model->hasErrors()): ?>
+    <div class="alert alert-danger">
+        <?= $form->errorSummary($model) ?>
+    </div>
+<?php endif; ?>
 
     <?php
     // CLIENTE: só pode comentar e dar nota (os outros campos são preenchidos no controller)

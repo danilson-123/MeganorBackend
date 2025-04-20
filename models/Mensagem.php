@@ -41,9 +41,25 @@ class Mensagem extends \yii\db\ActiveRecord
             [['data_envio'], 'safe'],
             [['assunto'], 'string', 'max' => 100],
             [['id_cliente'], 'exist', 'skipOnError' => true, 'targetClass' => Cliente::class, 'targetAttribute' => ['id_cliente' => 'id_cliente']],
+            [['conteudo'], 'string', 'min' => 10], // Validação extra: mínimo de 10 caracteres
+            [['assunto'], 'required'], // Assunto obrigatório
         ];
     }
-
+    public function beforeDelete()
+    {
+        if (!parent::beforeDelete()) {
+            return false;
+        }
+    
+        // Não permitir exclusão se já tiver sido respondida
+        if ($this->respondido) {
+            $this->addError('id_mensagem', 'Esta mensagem já foi respondida e não pode ser excluída.');
+            return false;
+        }
+    
+        return true;
+    }
+    
     /**
      * {@inheritdoc}
      */

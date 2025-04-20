@@ -91,17 +91,22 @@ class FuncionarioController extends Controller
     }
 
     public function actionDelete($id)
-{
-    if (Yii::$app->user->identity->perfil !== 'gerente') {
-        throw new ForbiddenHttpException('Apenas gerentes podem apagar funcionários.');
+    {
+        if (Yii::$app->user->identity->perfil !== 'gerente') {
+            throw new ForbiddenHttpException('Apenas gerentes podem apagar funcionários.');
+        }
+    
+        $model = $this->findModel($id);
+    
+        if (!$model->delete()) {
+            Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+        } else {
+            Auditoria::registrar('Remoção de funcionário', 'ID: ' . $model->id_funcionario);
+        }
+    
+        return $this->redirect(['index']);
     }
-
-    $model = $this->findModel($id); // <-- precisa carregar o modelo antes
-    Auditoria::registrar('Remoção de funcionário', 'ID: ' . $model->id_funcionario);
-    $model->delete();
-
-    return $this->redirect(['index']);
-}
+    
 
 
     protected function findModel($id)

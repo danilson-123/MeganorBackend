@@ -14,6 +14,11 @@ if (!in_array($perfil, ['cliente', 'secretario', 'gerente'])) {
 <div class="mensagem-form">
     <?php $form = ActiveForm::begin(); ?>
 
+    <?php if ($model->hasErrors()): ?>
+    <div class="alert alert-danger">
+        <?= $form->errorSummary($model) ?>
+    </div>
+<?php endif; ?>
     <?php
     if ($perfil === 'cliente') {
         echo $form->field($model, 'assunto')->textInput(['maxlength' => true]);

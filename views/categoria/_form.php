@@ -11,6 +11,11 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
 ?>
 <div class="categoria-form">
     <?php $form = ActiveForm::begin(); ?>
+    <?php if ($model->hasErrors()): ?>
+    <div class="alert alert-danger">
+        <?= $form->errorSummary($model) ?>
+    </div>
+<?php endif; ?>
     <?= $form->field($model, 'nome')->textInput(['maxlength' => true]) ?>
     <?= $form->field($model, 'descricao')->textarea(['rows' => 6]) ?>
     <div class="form-group">

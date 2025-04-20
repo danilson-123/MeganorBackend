@@ -39,8 +39,36 @@ class Instalacao extends \yii\db\ActiveRecord
             [['data_agendada'], 'safe'],
             [['status'], 'string', 'max' => 50],
             [['id_pedido'], 'exist', 'skipOnError' => true, 'targetClass' => Pedido::class, 'targetAttribute' => ['id_pedido' => 'id_pedido']],
+            [['id_pedido'], 'validateInstalacaoDuplicada'],
         ];
     }
+/**
+ * Regra de negócio: um pedido só pode ter **uma** instalação associada
+ */
+public function validateInstalacaoDuplicada($attribute, $params)
+{
+    if (!$this->isNewRecord) {
+        return;
+    }
+
+    if (self::find()->where(['id_pedido' => $this->id_pedido])->exists()) {
+        $this->addError($attribute, 'Este pedido já possui uma instalação associada.');
+    }
+}
+
+public function beforeDelete()
+{
+    if (!parent::beforeDelete()) {
+        return false;
+    }
+
+    if ($this->concluida) {
+        $this->addError('id_instalacao', 'Instalações concluídas não podem ser excluídas.');
+        return false;
+    }
+
+    return true;
+}
 
     /**
      * {@inheritdoc}

@@ -102,12 +102,18 @@ class MetodopagamentoController extends Controller
         if (!in_array(Yii::$app->user->identity->perfil, ['gerente', 'secretario'])) {
             throw new ForbiddenHttpException('Apenas gerente ou secretário podem excluir.');
         }
-
-        $this->findModel($id);
-        Auditoria::registrar('Remoção de metodo de pagamento', 'ID: ' . $model->id_metodo);
-        $model->delete();
+    
+        $model = $this->findModel($id); 
+    
+        if (!$model->delete()) {
+            Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+        } else {
+            Auditoria::registrar('Remoção de metodo de pagamento', 'ID: ' . $model->id_metodo);
+        }
+    
         return $this->redirect(['index']);
     }
+    
 
     protected function findModel($id)
     {

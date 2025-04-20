@@ -96,15 +96,21 @@ class ProdutoController extends Controller
 
     public function actionDelete($id)
     {
+        $model = $this->findModel($id);
+    
         if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
             throw new ForbiddenHttpException('Sem permissão para deletar.');
         }
-
-        $this->findModel($id);
-        Auditoria::registrar('Remoção de produto', 'ID: ' . $model->id_produto);
-        $model->delete();
+    
+        if (!$model->delete()) {
+            Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+        } else {
+            Auditoria::registrar('Remoção de produto', 'ID: ' . $model->id_produto);
+        }
+    
         return $this->redirect(['index']);
     }
+    
 
     protected function findModel($id)
     {

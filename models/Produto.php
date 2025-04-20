@@ -53,6 +53,7 @@ class Produto extends \yii\db\ActiveRecord
     public function attributeLabels()
     {
         return [
+            [['nome', 'descricao', 'preco', 'stock', 'id_categoria'], 'required'], 
             'id_produto' => 'Id Produto',
             'nome' => 'Nome',
             'descricao' => 'Descricao',
@@ -63,7 +64,31 @@ class Produto extends \yii\db\ActiveRecord
             'updated_at' => 'Updated At',
         ];
     }
-
+    public function beforeDelete()
+    {
+        if (!parent::beforeDelete()) {
+            return false;
+        }
+    
+        if ($this->getVariacaoprodutos()->exists()) {
+            $this->addError('id_produto', 'Este produto possui variações associadas e não pode ser excluído.');
+            return false;
+        }
+    
+        // Opcional: evitar apagar produtos já vendidos
+        $vendido = \app\models\Itempedido::find()
+            ->joinWith('variacaoproduto')
+            ->where(['variacaoproduto.id_produto' => $this->id_produto])
+            ->exists();
+    
+        if ($vendido) {
+            $this->addError('id_produto', 'Este produto já foi vendido e não pode ser excluído.');
+            return false;
+        }
+    
+        return true;
+    }
+    
     /**
      * Gets query for [[Categoria]].
      *

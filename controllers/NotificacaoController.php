@@ -110,14 +110,20 @@ class NotificacaoController extends Controller
     }
 
     public function actionDelete($id)
-    {
-        if (Yii::$app->user->identity->perfil === 'cliente') {
-            throw new ForbiddenHttpException('Clientes não podem apagar notificações.');
-        }
-
-        $this->findModel($id)->delete();
-        return $this->redirect(['index']);
+{
+    if (Yii::$app->user->identity->perfil === 'cliente') {
+        throw new ForbiddenHttpException('Clientes não podem apagar notificações.');
     }
+
+    $model = $this->findModel($id);
+
+    if (!$model->delete()) {
+        Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+    }
+
+    return $this->redirect(['index']);
+}
+
 
     protected function findModel($id)
 {

@@ -173,18 +173,20 @@ class AvaliacaoController extends Controller
      */
 
      public function actionDelete($id)
-     {
-         $model = $this->findModel($id);
-     
-         // Somente secretário e gerente podem apagar
-         if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
-             throw new ForbiddenHttpException('Você não tem permissão para apagar esta avaliação.');
-         }
-     
-         $model->delete();
-     
-         return $this->redirect(['index']);
-     }
+{
+    $model = $this->findModel($id);
+
+    if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
+        throw new ForbiddenHttpException('Você não tem permissão para apagar esta avaliação.');
+    }
+
+    if (!$model->delete()) {
+        Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+    }
+
+    return $this->redirect(['index']);
+}
+
      
 
     /**

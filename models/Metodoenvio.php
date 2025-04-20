@@ -36,9 +36,27 @@ class Metodoenvio extends \yii\db\ActiveRecord
             [['ativo'], 'default', 'value' => 1],
             [['ativo'], 'integer'],
             [['nome', 'prazo_estimado'], 'string', 'max' => 100],
+            [['nome'], 'required'],
+[['nome'], 'unique'],
         ];
     }
-
+    public function beforeDelete()
+    {
+        if (!parent::beforeDelete()) {
+            return false;
+        }
+    
+        // VERIFICAÇÃO DE DEPENDÊNCIA: se há pedidos associados, não pode excluir
+        $temPedidos = $this->getPedidos()->exists();
+    
+        if ($temPedidos) {
+            $this->addError('id_envio', 'Este método de envio está associado a pedidos e não pode ser excluído.');
+            return false;
+        }
+    
+        return true;
+    }
+    
     /**
      * {@inheritdoc}
      */

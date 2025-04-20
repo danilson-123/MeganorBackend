@@ -103,12 +103,18 @@ class ClienteController extends Controller
         if (Yii::$app->user->identity->perfil !== 'gerente') {
             throw new ForbiddenHttpException('Apenas o gerente pode apagar clientes.');
         }
-
-        $this->findModel($id);
-        Auditoria::registrar('Remoção do cliente', 'ID: ' . $model->id_cliente);
-        $model->delete();
+    
+        $model = $this->findModel($id);
+        
+        if (!$model->delete()) {
+            Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+        } else {
+            Auditoria::registrar('Remoção do cliente', 'ID: ' . $model->id_cliente);
+        }
+    
         return $this->redirect(['index']);
     }
+    
 
     protected function findModel($id)
     {

@@ -55,8 +55,43 @@ class Pedido extends \yii\db\ActiveRecord
             [['id_endereco'], 'exist', 'skipOnError' => true, 'targetClass' => Endereco::class, 'targetAttribute' => ['id_endereco' => 'id_endereco']],
             [['id_metodo'], 'exist', 'skipOnError' => true, 'targetClass' => Metodopagamento::class, 'targetAttribute' => ['id_metodo' => 'id_metodo']],
             [['id_envio'], 'exist', 'skipOnError' => true, 'targetClass' => Metodoenvio::class, 'targetAttribute' => ['id_envio' => 'id_envio']],
+            [['id_endereco', 'id_metodo'], 'required', 'when' => function($model) {
+                return Yii::$app->user->identity->perfil === 'cliente';
+            }, 'whenClient' => "function (attribute, value) {
+                return $('#user-perfil').val() === 'cliente';
+            }", 'message' => 'Este campo é obrigatório para clientes.'],
         ];
     }
+    public function beforeValidate()
+    {
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $this->status = 'Pendente'; // status fixo inicial
+            $this->pagamento_confirmado = 0;
+            $this->data_confirmacao_pagamento = null;
+        }
+    
+        return parent::beforeValidate();
+    }
+    public function beforeDelete()
+{
+    if (!parent::beforeDelete()) {
+        return false;
+    }
+
+    // Não excluir se tiver itens vinculados
+    if ($this->getItempedidos()->exists()) {
+        $this->addError('id_pedido', 'Este pedido possui itens e não pode ser excluído.');
+        return false;
+    }
+
+    // Não excluir se houver instalação associada
+    if ($this->getInstalacaos()->exists()) {
+        $this->addError('id_pedido', 'Este pedido possui uma instalação agendada.');
+        return false;
+    }
+
+    return true;
+}
 
     /**
      * {@inheritdoc}

@@ -41,9 +41,30 @@ class Variacaoproduto extends \yii\db\ActiveRecord
             [['cor', 'tamanho'], 'string', 'max' => 50],
             [['motor'], 'string', 'max' => 100],
             [['id_produto'], 'exist', 'skipOnError' => true, 'targetClass' => Produto::class, 'targetAttribute' => ['id_produto' => 'id_produto']],
+            [['id_produto', 'cor', 'tamanho', 'motor'], 'unique', 'targetAttribute' => ['id_produto', 'cor', 'tamanho', 'motor'], 'message' => 'Essa combinação de variação já existe.'],
         ];
     }
-
+    public function beforeDelete()
+    {
+        if (!parent::beforeDelete()) {
+            return false;
+        }
+    
+        // Checa se está relacionada a item de pedido
+        if ($this->getItempedidos()->exists()) {
+            $this->addError('id_variacao', 'Esta variação já foi vendida e não pode ser excluída.');
+            return false;
+        }
+    
+        // Checa se está em carrinhos ativos
+        if ($this->getItemcarrinhos()->exists()) {
+            $this->addError('id_variacao', 'Esta variação está em carrinhos de clientes e não pode ser excluída.');
+            return false;
+        }
+    
+        return true;
+    }
+    
     /**
      * {@inheritdoc}
      */

@@ -12,7 +12,11 @@ if ($perfil !== 'gerente') {
 
 <div class="logalteracoes-form">
     <?php $form = ActiveForm::begin(); ?>
-
+    <?php if ($model->hasErrors()): ?>
+        <div class="alert alert-danger">
+            <?= $form->errorSummary($model) ?>
+        </div>
+    <?php endif; ?>
     <?= $form->field($model, 'entidade')->textInput(['maxlength' => true]) ?>
     <?= $form->field($model, 'descricao')->textarea(['rows' => 6]) ?>
     <?= $form->field($model, 'data')->textInput(['readonly' => true]) ?>

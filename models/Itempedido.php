@@ -39,8 +39,43 @@ class Itempedido extends \yii\db\ActiveRecord
             [['preco_unitario'], 'number'],
             [['id_pedido'], 'exist', 'skipOnError' => true, 'targetClass' => Pedido::class, 'targetAttribute' => ['id_pedido' => 'id_pedido']],
             [['id_variacao'], 'exist', 'skipOnError' => true, 'targetClass' => Variacaoproduto::class, 'targetAttribute' => ['id_variacao' => 'id_variacao']],
+            [['quantidade'], 'integer', 'min' => 1, 'message' => 'A quantidade mínima é 1.'],
+            [['preco_unitario'], 'number', 'min' => 0, 'message' => 'O preço deve ser positivo.'],
+            [['id_variacao'], 'validateEstoqueDisponivel'],
+
         ];
     }
+
+    /**
+ * Verifica se há estoque suficiente para a quantidade solicitada
+ */
+public function validateEstoqueDisponivel($attribute, $params)
+{
+    if ($this->id_variacao && $this->quantidade) {
+        $variacao = \app\models\Variacaoproduto::findOne($this->id_variacao);
+        
+        if ($variacao && $variacao->produto && $this->quantidade > $variacao->produto->stock) {
+            $this->addError($attribute, 'Estoque insuficiente para esta quantidade.');
+        }
+    }
+}
+
+
+public function beforeDelete()
+{
+    if (!parent::beforeDelete()) {
+        return false;
+    }
+
+    // Verificação baseada no DUC: não pode excluir se pedido já está confirmado/finalizado
+    if ($this->pedido && in_array($this->pedido->status, ['confirmado', 'entregue', 'finalizado'])) {
+        $this->addError('id_item', 'Este item pertence a um pedido já confirmado/finalizado e não pode ser excluído.');
+        return false;
+    }
+
+    return true;
+}
+
 
     /**
      * {@inheritdoc}

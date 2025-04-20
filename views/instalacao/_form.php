@@ -11,7 +11,13 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
 ?>
 
 <div class="instalacao-form">
+
     <?php $form = ActiveForm::begin(); ?>
+    <?php if ($model->hasErrors()): ?>
+    <div class="alert alert-danger">
+        <?= $form->errorSummary($model) ?>
+    </div>
+<?php endif; ?>
     <?= $form->field($model, 'id_pedido')->textInput() ?>
     <?= $form->field($model, 'data_agendada')->input('date') ?>
     <?= $form->field($model, 'status')->textInput(['maxlength' => true]) ?>

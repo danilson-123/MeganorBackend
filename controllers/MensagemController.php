@@ -107,10 +107,15 @@ class MensagemController extends Controller
         if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
             throw new ForbiddenHttpException('Você não tem permissão para excluir esta mensagem.');
         }
-
-        $this->findModel($id)->delete();
+    
+        $model = $this->findModel($id);
+        if (!$model->delete()) {
+            Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+        }
+    
         return $this->redirect(['index']);
     }
+    
 
     protected function findModel($id)
     {

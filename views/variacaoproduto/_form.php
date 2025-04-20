@@ -6,13 +6,12 @@ use yii\widgets\ActiveForm;
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
 if ($perfil !== 'gerente') {
-    echo "<div class='alert alert-danger'>Acesso negado. Apenas gerentes podem aceder a este formulário.</div>";
+    echo "<div class='alert alert-danger'>Acesso negado. Apenas gerentes podem editar variações de produto.</div>";
     return;
 }
 ?>
 
 <div class="variacaoproduto-form">
-
     <?php $form = ActiveForm::begin(); ?>
 
     <?= $form->field($model, 'id_produto')->textInput() ?>
@@ -25,5 +24,4 @@ if ($perfil !== 'gerente') {
     </div>
 
     <?php ActiveForm::end(); ?>
-
 </div>

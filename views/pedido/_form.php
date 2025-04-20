@@ -13,8 +13,13 @@ if (!in_array($perfil, ['cliente', 'secretario', 'gerente'])) {
 
 <div class="pedido-form">
 
+   
     <?php $form = ActiveForm::begin(); ?>
-
+    <?php if ($model->hasErrors()): ?>
+        <div class="alert alert-danger">
+            <?= $form->errorSummary($model) ?>
+        </div>
+    <?php endif; ?>
     <?php if ($perfil === 'cliente'): ?>
         <?= $form->field($model, 'id_endereco')->textInput() ?>
         <?= $form->field($model, 'id_metodo')->textInput() ?>

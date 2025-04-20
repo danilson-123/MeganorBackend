@@ -105,9 +105,13 @@ class MetodoenvioController extends Controller
             throw new ForbiddenHttpException('Apenas gerentes podem apagar métodos de envio.');
         }
 
-        $this->findModel($id);
-        Auditoria::registrar('Remoção de metodo de envio', 'ID: ' . $model->id_envio);
-        $model->delete();
+        $model = $this->findModel($id);
+       
+        if (!$model->delete()) {
+            Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+        }else {
+            Auditoria::registrar('Remoção de metodo de envio', 'ID: ' . $model->id_envio);
+        }
         return $this->redirect(['index']);
     }
 

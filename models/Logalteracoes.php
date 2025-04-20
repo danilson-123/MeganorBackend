@@ -41,7 +41,21 @@ class Logalteracoes extends \yii\db\ActiveRecord
             [['id_funcionario'], 'exist', 'skipOnError' => true, 'targetClass' => Funcionario::class, 'targetAttribute' => ['id_funcionario' => 'id_funcionario']],
         ];
     }
-
+    public function beforeDelete()
+    {
+        if (!parent::beforeDelete()) {
+            return false;
+        }
+    
+        // Exemplo: impedir remoção de logs críticos
+        if (strpos(strtolower($this->descricao), 'stock') !== false || strpos(strtolower($this->descricao), 'estado') !== false) {
+            $this->addError('id_log', 'Este log está relacionado a ações críticas (como alteração de stock ou estado) e não pode ser excluído.');
+            return false;
+        }
+    
+        return true;
+    }
+    
     /**
      * {@inheritdoc}
      */

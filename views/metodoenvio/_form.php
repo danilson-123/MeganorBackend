@@ -16,9 +16,12 @@ if ($perfil !== 'gerente') {
 ?>
 
 <div class="metodoenvio-form">
-
     <?php $form = ActiveForm::begin(); ?>
-
+    <?php if ($model->hasErrors()): ?>
+    <div class="alert alert-danger">
+        <?= $form->errorSummary($model) ?>
+    </div>
+    <?php endif; ?>
     <?= $form->field($model, 'nome')->textInput(['maxlength' => true]) ?>
     <?= $form->field($model, 'prazo_estimado')->textInput(['maxlength' => true]) ?>
     <?= $form->field($model, 'ativo')->dropDownList([1 => 'Ativo', 0 => 'Inativo']) ?>

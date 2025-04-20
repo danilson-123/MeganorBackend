@@ -12,12 +12,16 @@ if ($perfil !== 'cliente') {
 ?>
 
 <div class="itemcarrinho-form">
-
     <?php $form = ActiveForm::begin(); ?>
-
+    <?php if ($model->hasErrors()): ?>
+    <div class="alert alert-danger">
+        <?= $form->errorSummary($model) ?>
+    </div>
+<?php endif; ?>
     <?= $form->field($model, 'id_carrinho')->textInput() ?>
     <?= $form->field($model, 'id_variacao')->textInput() ?>
-    <?= $form->field($model, 'quantidade')->textInput() ?>
+    <?= $form->field($model, 'quantidade')->input('number', ['min' => 1]) ?>
+
 
     <div class="form-group">
         <?= Html::submitButton('Salvar', ['class' => 'btn btn-success']) ?>

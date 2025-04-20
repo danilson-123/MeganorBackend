@@ -62,16 +62,37 @@ class CarrinhoController extends Controller
     public function actionCreate()
     {
         $model = new Carrinho();
+    
+        // ⚠️ Defina o id_cliente antes de carregar os dados
         $model->id_cliente = Yii::$app->user->identity->id;
-        $model->created_at = date('Y-m-d H:i:s');
-        $model->updated_at = date('Y-m-d H:i:s');
-
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id_carrinho]);
+    
+        if ($this->request->isPost) {
+            // Agora o load respeita o id_cliente setado
+            $model->created_at = date('Y-m-d H:i:s');
+            $model->updated_at = date('Y-m-d H:i:s');
+    
+            if ($model->load($this->request->post()) && $model->save()) {
+                return $this->redirect(['view', 'id' => $model->id_carrinho]);
+            }
+    
+            Yii::$app->session->setFlash('error', 'Erro ao criar carrinho. Verifique os dados.');
         }
-
+    
         return $this->render('create', ['model' => $model]);
     }
+    
+
+    public function actionDelete($id)
+{
+    $model = $this->findModel($id);
+
+    if (!$model->delete()) {
+        Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+    }
+
+    return $this->redirect(['index']);
+}
+
 
     protected function findModel($id)
     {

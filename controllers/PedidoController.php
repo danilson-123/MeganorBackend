@@ -112,14 +112,20 @@ class PedidoController extends Controller
     }
 
     public function actionDelete($id)
-    {
-        if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
-            throw new ForbiddenHttpException('Apenas secretários ou gerentes podem apagar pedidos.');
-        }
-
-        $this->findModel($id)->delete();
-        return $this->redirect(['index']);
+{
+    if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
+        throw new ForbiddenHttpException('Apenas secretários ou gerentes podem apagar pedidos.');
     }
+
+    $model = $this->findModel($id);
+
+    if (!$model->delete()) {
+        Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+    }
+
+    return $this->redirect(['index']);
+}
+
 
     protected function findModel($id)
 {

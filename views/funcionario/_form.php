@@ -13,6 +13,11 @@ if ($perfil !== 'gerente') {
 
 <div class="funcionario-form">
     <?php $form = ActiveForm::begin(); ?>
+    <?php if ($model->hasErrors()): ?>
+    <div class="alert alert-danger">
+        <?= $form->errorSummary($model) ?>
+    </div>
+<?php endif; ?>
 
     <?= $form->field($model, 'nome')->textInput(['maxlength' => true]) ?>
     <?= $form->field($model, 'email')->textInput(['maxlength' => true]) ?>

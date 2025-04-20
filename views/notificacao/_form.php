@@ -12,7 +12,11 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
 
 <div class="notificacao-form">
     <?php $form = ActiveForm::begin(); ?>
-
+    <?php if ($model->hasErrors()): ?>
+        <div class="alert alert-danger">
+            <?= $form->errorSummary($model) ?>
+        </div>
+    <?php endif; ?>
     <?= $form->field($model, 'titulo')->textInput(['maxlength' => true]) ?>
     <?= $form->field($model, 'mensagem')->textarea(['rows' => 6]) ?>
     <?= $form->field($model, 'tipo')->textInput(['maxlength' => true]) ?>

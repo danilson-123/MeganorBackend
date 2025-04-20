@@ -37,9 +37,40 @@ class Itemcarrinho extends \yii\db\ActiveRecord
             [['id_carrinho', 'id_variacao', 'quantidade'], 'integer'],
             [['id_carrinho'], 'exist', 'skipOnError' => true, 'targetClass' => Carrinho::class, 'targetAttribute' => ['id_carrinho' => 'id_carrinho']],
             [['id_variacao'], 'exist', 'skipOnError' => true, 'targetClass' => Variacaoproduto::class, 'targetAttribute' => ['id_variacao' => 'id_variacao']],
+            [['quantidade'], 'integer', 'min' => 1, 'message' => 'A quantidade deve ser no mínimo 1.'],
+            [['id_variacao'], 'validateEstoqueDisponivel'], // NOVA regra personalizada
         ];
     }
+    public function validateEstoqueDisponivel($attribute, $params)
+    {
+        if ($this->id_variacao && $this->quantidade) {
+            $variacao = \app\models\Variacaoproduto::findOne($this->id_variacao);
+            if ($variacao && $variacao->produto && $this->quantidade > $variacao->produto->stock) {
+                $this->addError($attribute, 'Estoque insuficiente para essa quantidade.');
+            }
+        }
+    }
+    
+public function beforeDelete()
+{
+    if (!parent::beforeDelete()) {
+        return false;
+    }
 
+    // Exemplo de regra de negócio: não pode excluir se item estiver marcado como "checkout iniciado"
+    $pedidoEmAndamento = \app\models\Pedido::find()
+        ->where(['id_cliente' => $this->carrinho->id_cliente, 'status' => 'em_processo'])
+        ->exists();
+
+    if ($pedidoEmAndamento) {
+        $this->addError('id_item', 'O item está em um pedido em processo e não pode ser removido.');
+        return false;
+    }
+
+    return true;
+}
+
+    
     /**
      * {@inheritdoc}
      */

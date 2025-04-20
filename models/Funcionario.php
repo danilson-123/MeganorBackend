@@ -41,6 +41,7 @@ class Funcionario extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
+            [['nome', 'email', 'senha', 'perfil'], 'required'],
             [['nome', 'email', 'senha', 'perfil'], 'default', 'value' => null],
             [['ativo'], 'default', 'value' => 1],
             [['perfil'], 'string'],
@@ -49,8 +50,41 @@ class Funcionario extends \yii\db\ActiveRecord
             [['senha'], 'string', 'max' => 255],
             ['perfil', 'in', 'range' => array_keys(self::optsPerfil())],
             [['email'], 'unique'],
+            ['perfil', 'validatePerfilFuncao'], // validação de regra de negócio
         ];
     }
+
+    /**
+ * Validação personalizada: um gerente só pode ser criado pelo próprio gerente
+ */
+public function validatePerfilFuncao($attribute, $params)
+{
+    if (
+        $this->perfil === self::PERFIL_GERENTE &&
+        Yii::$app->user->identity->perfil !== self::PERFIL_GERENTE
+    ) {
+        $this->addError($attribute, 'Apenas um gerente pode criar outro gerente.');
+    }
+}
+
+public function beforeDelete()
+{
+    if (!parent::beforeDelete()) {
+        return false;
+    }
+
+    if ($this->getLogalteracoes()->exists()) {
+        $this->addError('id_funcionario', 'Este funcionário possui logs de alterações e não pode ser deletado.');
+        return false;
+    }
+
+    if ($this->getNotificacaos()->exists()) {
+        $this->addError('id_funcionario', 'Este funcionário tem notificações associadas e não pode ser deletado.');
+        return false;
+    }
+
+    return true;
+}
 
     /**
      * {@inheritdoc}

@@ -118,16 +118,21 @@ class InstalacaoController extends Controller
 
     public function actionDelete($id)
     {
-        // Apenas gerente pode excluir
         if (Yii::$app->user->identity->perfil !== 'gerente') {
             throw new ForbiddenHttpException('Apenas gerentes podem excluir instalações.');
         }
-
+    
         $model = $this->findModel($id);
-        Auditoria::registrar('Remoção de instalaçãp', 'ID: ' . $model->id_instalacao);
-        $model->delete();
+    
+        if (!$model->delete()) {
+            Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+        } else {
+            Auditoria::registrar('Remoção de instalação', 'ID: ' . $model->id_instalacao);
+        }
+    
         return $this->redirect(['index']);
     }
+    
 
     protected function findModel($id)
 {

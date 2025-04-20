@@ -42,34 +42,30 @@ class ItemcarrinhoSearch extends Itemcarrinho
     public function search($params, $formName = null)
     {
         $query = Itemcarrinho::find()->joinWith('carrinho');
-
+    
+        // Restrições para cliente logado
         if (Yii::$app->user->identity->perfil === 'cliente') {
             $query->andWhere(['carrinho.id_cliente' => Yii::$app->user->identity->id]);
         }
-        
-
-        // add conditions that should always apply here
-
+    
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);
-
+    
         $this->load($params, $formName);
-
+    
         if (!$this->validate()) {
-            // uncomment the following line if you do not want to return any records when validation fails
-            // $query->where('0=1');
             return $dataProvider;
         }
-
-        // grid filtering conditions
+    
         $query->andFilterWhere([
-            'id_item' => $this->id_item,
-            'id_carrinho' => $this->id_carrinho,
-            'id_variacao' => $this->id_variacao,
-            'quantidade' => $this->quantidade,
+            'itemcarrinho.id_item' => $this->id_item,
+            'itemcarrinho.id_carrinho' => $this->id_carrinho,
+            'itemcarrinho.id_variacao' => $this->id_variacao,
+            'itemcarrinho.quantidade' => $this->quantidade,
         ]);
-
+    
         return $dataProvider;
     }
+    
 }

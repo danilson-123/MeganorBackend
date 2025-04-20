@@ -92,16 +92,22 @@ class VariacaoprodutoController extends Controller
     }
 
     public function actionDelete($id)
-    {
-        if (Yii::$app->user->identity->perfil !== 'gerente') {
-            throw new ForbiddenHttpException('Apenas gerentes podem apagar variações.');
-        }
-
-        $this->findModel($id);
-        Auditoria::registrar('Remoção de variação de produto', 'ID: ' . $model->id_variacao);
-        $model->delete();
-        return $this->redirect(['index']);
+{
+    if (Yii::$app->user->identity->perfil !== 'gerente') {
+        throw new ForbiddenHttpException('Apenas gerentes podem apagar variações.');
     }
+
+    $model = $this->findModel($id);
+
+    if (!$model->delete()) {
+        Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+    } else {
+        Auditoria::registrar('Remoção de variação de produto', 'ID: ' . $model->id_variacao);
+    }
+
+    return $this->redirect(['index']);
+}
+
 
     protected function findModel($id)
     {

@@ -35,9 +35,24 @@ class Metodopagamento extends \yii\db\ActiveRecord
             [['nome'], 'required'],
             [['ativo'], 'integer'],
             [['nome'], 'string', 'max' => 50],
+            ['nome', 'match', 'pattern' => '/^[\p{L}\s0-9\-]+$/u', 'message' => 'O nome só pode conter letras, números, espaços e traços.'], // Validação extra
         ];
     }
-
+    public function beforeDelete()
+    {
+        if (!parent::beforeDelete()) {
+            return false;
+        }
+    
+        // Se há pedidos associados, não permite apagar
+        if ($this->getPedidos()->exists()) {
+            $this->addError('id_metodo', 'Este método de pagamento está associado a pedidos e não pode ser excluído.');
+            return false;
+        }
+    
+        return true;
+    }
+    
     /**
      * {@inheritdoc}
      */

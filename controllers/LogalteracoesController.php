@@ -94,10 +94,16 @@ class LogalteracoesController extends Controller
         if (Yii::$app->user->identity->perfil !== 'gerente') {
             throw new ForbiddenHttpException('Apenas gerentes podem excluir logs.');
         }
-
-        $this->findModel($id)->delete();
+    
+        $model = $this->findModel($id);
+    
+        if (!$model->delete()) {
+            Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+        }
+    
         return $this->redirect(['index']);
     }
+    
 
     protected function findModel($id)
     {

@@ -102,10 +102,14 @@ class EnderecoController extends Controller
     {
         $model = $this->findModel($id);
         $this->verificarPermissao($model);
-        $model->delete();
-
+    
+        if (!$model->delete()) {
+            Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+        }
+    
         return $this->redirect(['index']);
     }
+    
 
     protected function findModel($id)
 {
@@ -125,7 +129,7 @@ class EnderecoController extends Controller
 }
 
 
-  /*  protected function verificarPermissao($model)
+    protected function verificarPermissao($model)
     {
         $perfil = Yii::$app->user->identity->perfil;
         $userId = Yii::$app->user->identity->id;
@@ -136,5 +140,5 @@ class EnderecoController extends Controller
 
         // Secretário/Gerente podem ver qualquer endereço (mas não modificar)
     }
-   */
+   
 }

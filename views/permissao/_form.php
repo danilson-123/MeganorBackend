@@ -12,7 +12,11 @@ if ($perfil !== 'gerente') {
 
 <div class="permissao-form">
     <?php $form = ActiveForm::begin(); ?>
-
+    <?php if ($model->hasErrors()): ?>
+        <div class="alert alert-danger">
+            <?= $form->errorSummary($model) ?>
+        </div>
+    <?php endif; ?>
     <?= $form->field($model, 'id_funcionario')->textInput() ?>
     <?= $form->field($model, 'descricao')->textInput(['maxlength' => true]) ?>
 

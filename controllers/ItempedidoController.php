@@ -113,15 +113,18 @@ class ItempedidoController extends Controller
     public function actionDelete($id)
     {
         $model = $this->findModel($id);
-
-        // Cliente não pode excluir
+    
         if (Yii::$app->user->identity->perfil === 'cliente') {
             throw new ForbiddenHttpException('Apenas funcionários podem excluir itens de pedido.');
         }
-
-        $model->delete();
+    
+        if (!$model->delete()) {
+            Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+        }
+    
         return $this->redirect(['index']);
     }
+    
 
     protected function findModel($id)
     {

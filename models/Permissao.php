@@ -35,8 +35,45 @@ class Permissao extends \yii\db\ActiveRecord
             [['id_funcionario'], 'integer'],
             [['descricao'], 'string', 'max' => 100],
             [['id_funcionario'], 'exist', 'skipOnError' => true, 'targetClass' => Funcionario::class, 'targetAttribute' => ['id_funcionario' => 'id_funcionario']],
+            [['descricao'], 'validatePermissaoUnica'],
         ];
     }
+/**
+ * Validação personalizada: funcionário não pode ter permissões duplicadas
+ */
+public function validatePermissaoUnica($attribute, $params)
+{
+    if (!$this->hasErrors()) {
+        $query = self::find()->where(['id_funcionario' => $this->id_funcionario, 'descricao' => $this->descricao]);
+
+        // Se for edição, ignora a própria permissão
+        if (!$this->isNewRecord) {
+            $query->andWhere(['<>', 'id_permissao', $this->id_permissao]);
+        }
+
+        if ($query->exists()) {
+            $this->addError($attribute, 'Este funcionário já possui esta permissão.');
+        }
+    }
+}
+public function beforeDelete()
+{
+    if (!parent::beforeDelete()) {
+        return false;
+    }
+
+    // Verificação fictícia: se houver logs com esta permissão, não apagar
+    $usada = \app\models\Logalteracoes::find()
+        ->where(['entidade_afetada' => 'permissao', 'id_entidade' => $this->id_permissao])
+        ->exists();
+
+    if ($usada) {
+        $this->addError('id_permissao', 'Esta permissão está referenciada em logs e não pode ser excluída.');
+        return false;
+    }
+
+    return true;
+}
 
     /**
      * {@inheritdoc}

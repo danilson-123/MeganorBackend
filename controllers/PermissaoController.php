@@ -99,12 +99,17 @@ class PermissaoController extends Controller
         if (Yii::$app->user->identity->perfil !== 'gerente') {
             throw new ForbiddenHttpException('Apenas o gerente pode excluir permissões.');
         }
-
-        $this->findModel($id);
+    
+        $model = $this->findModel($id); 
         Auditoria::registrar('Remoção de permissão', 'ID: ' . $model->id_permissao);
-        $model->delete();
+    
+        if (!$model->delete()) {
+            Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+        }
+    
         return $this->redirect(['index']);
     }
+    
 
     protected function findModel($id)
     {

@@ -1,7 +1,7 @@
 <?php
 
 namespace app\models;
-
+use app\components\Auditoria;
 use Yii;
 
 /**
@@ -49,8 +49,31 @@ class Cliente extends \yii\db\ActiveRecord
             [['senha'], 'string', 'max' => 255],
             [['telefone'], 'string', 'max' => 20],
             [['email'], 'unique'],
+            [['email'], 'email'],
+            [['telefone'], 'match', 'pattern' => '/^\+?[0-9]{9,15}$/', 'message' => 'Formato de telefone inválido.'],
+            [['nome', 'email', 'senha'], 'required'], // campos essenciais
+
         ];
     }
+
+    public function beforeDelete()
+{
+    if (!parent::beforeDelete()) {
+        return false;
+    }
+
+    if (
+        $this->getPedidos()->exists() ||
+        $this->getAvaliacaos()->exists() ||
+        $this->getCarrinhos()->exists()
+    ) {
+        $this->addError('id_cliente', 'Este cliente possui dados associados e não pode ser removido.');
+        return false;
+    }
+
+    return true;
+}
+
 
     /**
      * {@inheritdoc}

@@ -44,10 +44,38 @@ class Notificacao extends \yii\db\ActiveRecord
             [['lida', 'id_cliente', 'id_funcionario'], 'integer'],
             [['titulo'], 'string', 'max' => 100],
             [['tipo'], 'string', 'max' => 50],
+            [['id_cliente', 'id_funcionario'], 'validateAssociacao'],
             [['id_cliente'], 'exist', 'skipOnError' => true, 'targetClass' => Cliente::class, 'targetAttribute' => ['id_cliente' => 'id_cliente']],
             [['id_funcionario'], 'exist', 'skipOnError' => true, 'targetClass' => Funcionario::class, 'targetAttribute' => ['id_funcionario' => 'id_funcionario']],
+                [['titulo', 'mensagem'], 'required'],
+                ['tipo', 'in', 'range' => ['promoção', 'encomenda', 'sistema'], 'message' => 'Tipo inválido.'],
+              
         ];
     }
+/**
+ * Validação personalizada: Deve ter cliente OU funcionário associado
+ */
+public function validateAssociacao($attribute, $params)
+{
+    if (empty($this->id_cliente) && empty($this->id_funcionario)) {
+        $this->addError('id_cliente', 'A notificação deve estar associada a um cliente ou a um funcionário.');
+        $this->addError('id_funcionario', 'A notificação deve estar associada a um cliente ou a um funcionário.');
+    }
+}
+public function beforeDelete()
+{
+    if (!parent::beforeDelete()) {
+        return false;
+    }
+
+    // Regra: se a notificação já foi lida, não pode ser apagada
+    if ((int)$this->lida === 1) {
+        $this->addError('id_notificacao', 'Esta notificação já foi lida e não pode ser apagada.');
+        return false;
+    }
+
+    return true;
+}
 
     /**
      * {@inheritdoc}

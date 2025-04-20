@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use Yii;
+use app\components\Auditoria;
 use app\models\Categoria;
 use app\models\search\CategoriaSearch;
 use yii\web\Controller;
@@ -97,15 +98,21 @@ class CategoriaController extends Controller
 
     public function actionDelete($id)
     {
+        $model = $this->findModel($id);
+    
         if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
             throw new ForbiddenHttpException('Apenas funcionários podem eliminar categorias.');
         }
-
-        $this->findModel($id);
-        Auditoria::registrar('Remoção de categoria', 'ID: ' . $model->id_categoria);
-        $model->delete();
+    
+        if (!$model->delete()) {
+            Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+        } else {
+            Auditoria::registrar('Remoção de categoria', 'ID: ' . $model->id_categoria);
+        }
+    
         return $this->redirect(['index']);
     }
+    
 
     protected function findModel($id)
     {

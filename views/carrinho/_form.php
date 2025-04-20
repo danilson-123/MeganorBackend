@@ -10,9 +10,13 @@ use yii\widgets\ActiveForm;
 ?>
 
 <div class="carrinho-form">
-
-    <?php $form = ActiveForm::begin(); ?>
-
+ <?php $form = ActiveForm::begin(); ?>
+ 
+ <?php if ($model->hasErrors()): ?>
+    <div class="alert alert-danger">
+        <?= \yii\widgets\ActiveForm::errorSummary($model) ?>
+    </div>
+<?php endif; ?>
     <!-- CLIENTE não deve poder alterar manualmente o ID -->
     <!-- created_at e updated_at são setados automaticamente no controller -->
 

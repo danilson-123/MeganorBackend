@@ -3,6 +3,7 @@
 namespace app\components;
 
 use Yii;
+use app\components\Auditoria;
 use yii\base\Component;
 use yii\log\Logger;
 

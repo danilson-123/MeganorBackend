@@ -33,16 +33,36 @@ class Avaliacao extends \yii\db\ActiveRecord
      * {@inheritdoc}
      */
     public function rules()
-    {
-        return [
-            [['id_cliente', 'id_variacao', 'comentario', 'nota', 'data_avaliacao'], 'default', 'value' => null],
-            [['id_cliente', 'id_variacao', 'nota'], 'integer'],
-            [['comentario'], 'string'],
-            [['data_avaliacao'], 'safe'],
-            [['id_cliente'], 'exist', 'skipOnError' => true, 'targetClass' => Cliente::class, 'targetAttribute' => ['id_cliente' => 'id_cliente']],
-            [['id_variacao'], 'exist', 'skipOnError' => true, 'targetClass' => Variacaoproduto::class, 'targetAttribute' => ['id_variacao' => 'id_variacao']],
-        ];
+{
+    return [
+        [['id_cliente', 'id_variacao', 'comentario', 'nota', 'data_avaliacao'], 'default', 'value' => null],
+        [['id_cliente', 'id_variacao', 'nota'], 'integer'],
+        [['comentario'], 'string'],
+        [['data_avaliacao'], 'safe'],
+        [['nota'], 'integer', 'min' => 1, 'max' => 5], // VALIDAÇÃO EXTRA
+        [['id_cliente'], 'exist', 'skipOnError' => true, 'targetClass' => Cliente::class, 'targetAttribute' => ['id_cliente' => 'id_cliente']],
+        [['id_variacao'], 'exist', 'skipOnError' => true, 'targetClass' => Variacaoproduto::class, 'targetAttribute' => ['id_variacao' => 'id_variacao']],
+        [['id_variacao'], 'validateProdutoComprado'], // VALIDAÇÃO DE NEGÓCIO
+    ];
+}
+
+/**
+ * Validação personalizada: só avaliar produto comprado
+ */
+public function validateProdutoComprado($attribute, $params)
+{
+    if ($this->id_cliente && $this->id_variacao) {
+        $produtoComprado = \app\models\Itempedido::find()
+            ->joinWith('pedido')
+            ->where(['pedido.id_cliente' => $this->id_cliente, 'itempedido.id_variacao' => $this->id_variacao])
+            ->exists();
+
+        if (!$produtoComprado) {
+            $this->addError($attribute, 'Você só pode avaliar produtos que já comprou.');
+        }
     }
+}
+
 
     /**
      * {@inheritdoc}
@@ -57,7 +77,25 @@ class Avaliacao extends \yii\db\ActiveRecord
             'nota' => 'Nota',
             'data_avaliacao' => 'Data Avaliacao',
         ];
+    }  
+
+    /**
+ * Verifica se pode ser deletado (ex: usado em relatórios)
+ */
+public function beforeDelete()
+{
+    if (!parent::beforeDelete()) {
+        return false;
     }
+
+    // Regra fictícia: se nota for 5, avaliação usada em estatísticas, então não apaga
+    if ($this->nota === 5) {
+        $this->addError('id_avaliacao', 'Esta avaliação é usada em relatórios e não pode ser excluída.');
+        return false;
+    }
+
+    return true;
+}
 
     /**
      * Gets query for [[Cliente]].

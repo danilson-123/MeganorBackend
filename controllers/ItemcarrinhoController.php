@@ -84,30 +84,37 @@ class ItemcarrinhoController extends Controller
         ]);
     }
 
+   
     public function actionCreate()
     {
-        $model = new Itemcarrinho();
-
         if (Yii::$app->user->identity->perfil !== 'cliente') {
             throw new ForbiddenHttpException('Apenas clientes podem adicionar itens ao carrinho.');
         }
-
-        if ($this->request->isPost) {
-            if ($model->load($this->request->post())) {
-                $model->id_cliente = Yii::$app->user->identity->id; // garantir segurança
-                if ($model->save()) {
-                    return $this->redirect(['view', 'id' => $model->id_item]);
-                }
+    
+        $model = new Itemcarrinho();
+    
+        if ($this->request->isPost && $model->load($this->request->post())) {
+            // Buscar o carrinho do cliente logado
+            $carrinho = \app\models\Carrinho::findOne([
+                'id_carrinho' => $model->id_carrinho,
+                'id_cliente' => Yii::$app->user->identity->id,
+            ]);
+    
+            // Se não for o dono do carrinho, bloqueia
+            if (!$carrinho) {
+                throw new ForbiddenHttpException('Você não tem permissão para adicionar itens a este carrinho.');
+            }
+    
+            if ($model->save()) {
+                return $this->redirect(['view', 'id' => $model->id_item]);
             }
         } else {
             $model->loadDefaultValues();
         }
-
-        return $this->render('create', [
-            'model' => $model,
-        ]);
+    
+        return $this->render('create', ['model' => $model]);
     }
-
+    
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
@@ -126,17 +133,16 @@ class ItemcarrinhoController extends Controller
     }
 
     public function actionDelete($id)
-    {
-        $model = $this->findModel($id);
+{
+    $model = $this->findModel($id);
 
-      /*  if (Yii::$app->user->identity->perfil !== 'cliente' || $model->carrinho->id_cliente !== Yii::$app->user->identity->id) {
-            throw new ForbiddenHttpException('Você não tem permissão para excluir este item.');
-        }*/
-
-        $model->delete();
-
-        return $this->redirect(['index']);
+    if (!$model->delete()) {
+        Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
     }
+
+    return $this->redirect(['index']);
+}
+    
 
     protected function findModel($id)
 {
