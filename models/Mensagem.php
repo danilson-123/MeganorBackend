@@ -37,12 +37,13 @@ class Mensagem extends \yii\db\ActiveRecord
             [['id_cliente', 'assunto', 'conteudo', 'data_envio'], 'default', 'value' => null],
             [['respondido'], 'default', 'value' => 0],
             [['id_cliente', 'respondido'], 'integer'],
-            [['conteudo'], 'string'],
-            [['data_envio'], 'safe'],
+            [['conteudo', 'resposta'], 'string'],
+            [['data_envio', 'data_resposta'], 'safe'],
             [['assunto'], 'string', 'max' => 100],
             [['id_cliente'], 'exist', 'skipOnError' => true, 'targetClass' => Cliente::class, 'targetAttribute' => ['id_cliente' => 'id_cliente']],
             [['conteudo'], 'string', 'min' => 10], // Validação extra: mínimo de 10 caracteres
-            [['assunto'], 'required'], // Assunto obrigatório
+            [['assunto', 'conteudo'], 'required'], // Assunto obrigatório
+            [['respondido', 'id_cliente', 'id_funcionario_respondeu'], 'integer'],
         ];
     }
     public function beforeDelete()

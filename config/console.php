@@ -3,6 +3,9 @@
 $params = require __DIR__ . '/params.php';
 $db = require __DIR__ . '/db.php';
 
+$dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../');
+$dotenv->load();
+
 $config = [
     'id' => 'basic-console',
     'basePath' => dirname(__DIR__),
@@ -17,6 +20,15 @@ $config = [
         'cache' => [
             'class' => 'yii\caching\FileCache',
         ],
+        'mailer' => [
+            'class' => yii\symfonymailer\Mailer::class,
+            'viewPath' => '@app/mail',
+            'useFileTransport' => false, // Para enviar e-mails reais
+           'transport' => [
+           'dsn' => $_ENV['SMTP_DSN'],
+            ],
+
+        ],
         'log' => [
             'targets' => [
                 [
@@ -26,7 +38,7 @@ $config = [
             ],
         ],
         'authManager' => [
-            'class' => 'yii\rbac\DbManager', // DB Manager (recomendado!)
+            'class' => 'yii\rbac\DbManager',
         ],
         'db' => $db,
     ],

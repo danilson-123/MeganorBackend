@@ -55,6 +55,28 @@ public function validateInstalacaoDuplicada($attribute, $params)
         $this->addError($attribute, 'Este pedido já possui uma instalação associada.');
     }
 }
+public function afterSave($insert, $changedAttributes)
+{
+    parent::afterSave($insert, $changedAttributes);
+
+    if (isset($changedAttributes['status'])) {
+        if (in_array($this->status, ['agendada', 'concluida'])) {
+            try {
+                Yii::$app->runAction('email/notificar-instalacao', ['idPedido' => $this->id_pedido]);
+            } catch (\Throwable $e) {
+                Yii::error("Erro ao enviar notificação de instalação: " . $e->getMessage());
+            }
+        }
+    }
+}
+public function beforeSave($insert)
+{
+    if (parent::beforeSave($insert)) {
+        $this->concluida = strtolower($this->status) === 'concluida' ? 1 : 0;
+        return true;
+    }
+    return false;
+}
 
 public function beforeDelete()
 {

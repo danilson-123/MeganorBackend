@@ -63,10 +63,37 @@ class CarrinhoController extends Controller
     {
         $model = new Carrinho();
     
-        // ⚠️ Defina o id_cliente antes de carregar os dados
+        // Defina o id_cliente antes de carregar os dados
         $model->id_cliente = Yii::$app->user->identity->id;
     
         if ($this->request->isPost) {
+            $id_variacao = Yii::$app->request->post('id_variacao');
+            if ($id_variacao) {
+                $variacao = \app\models\Variacaoproduto::findOne($id_variacao);
+                $produto = $variacao->produto ?? null;
+    
+                if ($produto && $produto->stock <= 0) {
+                    $jaRegistrado = \app\models\InteresseProduto::find()
+                        ->where([
+                            'id_cliente' => Yii::$app->user->identity->id,
+                            'id_produto' => $produto->id_produto,
+                            'notificado' => false
+                        ])
+                        ->exists();
+    
+                    if (!$jaRegistrado) {
+                        $interesse = new \app\models\InteresseProduto();
+                        $interesse->id_cliente = Yii::$app->user->identity->id;
+                        $interesse->id_produto = $produto->id_produto;
+                        $interesse->save(false);
+                    }
+    
+                    Yii::$app->session->setFlash('info', 'Este produto está esgotado. Você será notificado quando estiver disponível.');
+                    return $this->redirect(['produto/view', 'id' => $produto->id_produto]);
+                }
+            }
+
+    
             // Agora o load respeita o id_cliente setado
             $model->created_at = date('Y-m-d H:i:s');
             $model->updated_at = date('Y-m-d H:i:s');

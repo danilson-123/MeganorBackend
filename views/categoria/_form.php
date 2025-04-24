@@ -23,5 +23,4 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
     </div>
     <?php ActiveForm::end(); ?>
 </div>
- ActiveForm::end(); ?>
-</div>
+

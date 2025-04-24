@@ -50,34 +50,48 @@ class NotificacaoController extends Controller
     }
 
     public function actionIndex()
-    {
-        $searchModel = new NotificacaoSearch();
+{
+    $searchModel = new NotificacaoSearch();
+    $user = Yii::$app->user->identity;
 
-        // Cliente vê apenas suas notificações
-        if (Yii::$app->user->identity->perfil === 'cliente') {
-            $searchModel->id_cliente = Yii::$app->user->identity->id;
-        }
-
-        $dataProvider = $searchModel->search($this->request->queryParams);
-
-        return $this->render('index', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
-        ]);
+    // Cliente vê apenas suas notificações
+    if ($user->perfil === 'cliente') {
+        $searchModel->id_cliente = $user->id;
     }
+
+    // Funcionário vê tudo, exceto as notificações que ele próprio enviou
+    if (in_array($user->perfil, ['secretario', 'gerente'])) {
+        $searchModel->excludeFuncionario = $user->id;
+    }
+
+    $dataProvider = $searchModel->search($this->request->queryParams);
+
+    return $this->render('index', [
+        'searchModel' => $searchModel,
+        'dataProvider' => $dataProvider,
+    ]);
+}
+
 
     public function actionView($id)
-    {
-        $model = $this->findModel($id);
+{
+    $model = $this->findModel($id);
 
-        // Cliente só pode ver sua notificação
-        if (Yii::$app->user->identity->perfil === 'cliente' &&
-            $model->id_cliente !== Yii::$app->user->identity->id) {
-            throw new ForbiddenHttpException('Você não tem permissão para ver esta notificação.');
-        }
-
-        return $this->render('view', ['model' => $model]);
+    // Marcar como lida se ainda não foi lida
+    if ((int)$model->lida === 0) {
+        $model->lida = 1;
+        $model->save(false); // salva sem validar, apenas esse campo
     }
+
+    // Cliente só pode ver sua notificação
+    if (Yii::$app->user->identity->perfil === 'cliente' &&
+        $model->id_cliente !== Yii::$app->user->identity->id) {
+        throw new ForbiddenHttpException('Você não tem permissão para ver esta notificação.');
+    }
+
+    return $this->render('view', ['model' => $model]);
+}
+
 
     public function actionCreate()
     {

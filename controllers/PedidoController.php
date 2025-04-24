@@ -97,20 +97,96 @@ class PedidoController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
-
-        if (Yii::$app->user->identity->perfil === 'cliente') {
+        $perfil = Yii::$app->user->identity->perfil;
+    
+        if ($perfil === 'cliente') {
             throw new ForbiddenHttpException('Clientes não podem atualizar pedidos.');
         }
-
+    
+        $anterior = $model->status;
         $model->updated_at = date('Y-m-d H:i:s');
-
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id_pedido]);
+    
+        if ($model->load(Yii::$app->request->post())) {
+            // Definindo fluxo
+            $fluxo = ['Pendente', 'Confirmado', 'Enviado', 'Entregue'];
+            $idxAnterior = array_search($anterior, $fluxo);
+            $idxAtual = array_search($model->status, $fluxo);
+    
+            // Se status atual for "Cancelado", trata separadamente
+            if ($model->status === 'Cancelado') {
+                if ($anterior !== 'Enviado') {
+                    Yii::$app->session->setFlash('error', 'Só é possível cancelar um pedido após ser marcado como Enviado.');
+                    return $this->redirect(['update', 'id' => $model->id_pedido]);
+                }
+            }
+    
+            // Impede qualquer alteração após Entregue
+            if ($anterior === 'Entregue' && $model->status !== 'Entregue') {
+                Yii::$app->session->setFlash('error', 'Pedidos entregues não podem ser modificados.');
+                return $this->redirect(['update', 'id' => $model->id_pedido]);
+            }
+    
+            // Não permitir salto ou regressão (exceto cancelamento depois de Enviado)
+            if ($model->status !== 'Cancelado') {
+                if ($idxAtual < $idxAnterior || ($idxAtual - $idxAnterior > 1)) {
+                    Yii::$app->session->setFlash('error', 'Transição de status inválida.');
+                    return $this->redirect(['update', 'id' => $model->id_pedido]);
+                }
+            }
+    
+            // Se for Confirmado, registrar pagamento
+            if ($model->status === 'Confirmado') {
+                $model->pagamento_confirmado = 1;
+                $model->data_confirmacao_pagamento = date('Y-m-d H:i:s');
+            }
+    
+            // Proteger campos contra alterações por funcionário
+            $model->total = $model->getOldAttribute('total');
+            $model->id_cliente = $model->getOldAttribute('id_cliente');
+            $model->id_endereco = $model->getOldAttribute('id_endereco');
+            $model->id_metodo = $model->getOldAttribute('id_metodo');
+            $model->id_envio = $model->getOldAttribute('id_envio');
+            $model->data_pedido = $model->getOldAttribute('data_pedido');
+    
+            if ($model->save()) {
+                // Criar notificação
+                $notificacao = new \app\models\Notificacao();
+                $notificacao->titulo = 'Atualização do Pedido';
+                $notificacao->mensagem = 'O status do seu pedido foi atualizado para: ' . $model->status . '.';
+                $notificacao->tipo = 'encomenda';
+                $notificacao->data_envio = date('Y-m-d H:i:s');
+                $notificacao->id_cliente = $model->id_cliente;
+                $notificacao->id_funcionario = Yii::$app->user->identity->id ?? null;
+                $notificacao->id_referencia = $model->id_pedido;
+                $notificacao->save(false);
+    
+                // Enviar e-mail ao cliente
+                try {
+                    $clienteNome = $model->cliente->nome;
+                    $mensagemEmail = "Olá {$clienteNome},\n\n";
+                    $mensagemEmail .= "O status do seu pedido foi atualizado para: {$model->status}.\n\n";
+                    $mensagemEmail .= "Atenciosamente,\n";
+                    $mensagemEmail .= "Meganor";
+    
+                    Yii::$app->mailer->compose()
+                        ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
+                        ->setTo($model->cliente->email)
+                        ->setSubject('Meganor - Atualização do Pedido')
+                        ->setTextBody($mensagemEmail)
+                        ->send();
+                } catch (\Exception $e) {
+                    Yii::error('Erro ao enviar email: ' . $e->getMessage());
+                }
+    
+                Yii::$app->session->setFlash('success', 'Pedido atualizado com sucesso.');
+                return $this->redirect(['view', 'id' => $model->id_pedido]);
+            }
         }
-
+    
         return $this->render('update', ['model' => $model]);
     }
-
+    
+    
     public function actionDelete($id)
 {
     if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
@@ -142,6 +218,60 @@ class PedidoController extends Controller
     }
 
     return $model;
+}
+
+protected function enviarNotificacaoStatus(Pedido $pedido)
+{
+    $cliente = $pedido->cliente;
+
+    if (!$cliente) {
+        return;
+    }
+
+    $titulo = 'Atualização do Pedido';
+    $mensagem = '';
+
+    switch (strtolower($pedido->status)) {
+        case 'confirmado':
+            $mensagem = 'Seu pedido foi confirmado com sucesso!';
+            break;
+        case 'enviado':
+            $mensagem = 'Seu pedido foi enviado e está a caminho.';
+            break;
+        case 'entregue':
+            $mensagem = 'Seu pedido foi entregue. Obrigado pela compra!';
+            break;
+        case 'cancelado':
+            $mensagem = 'Seu pedido foi cancelado. Se tiver dúvidas, entre em contato.';
+            break;
+        default:
+            $mensagem = "O status do seu pedido foi atualizado para: {$pedido->status}.";
+    }
+
+    //Notificação no sistema (banco de dados)
+    $notificacao = new \app\models\Notificacao();
+    $notificacao->id_cliente = $cliente->id_cliente;
+    $notificacao->id_funcionario = Yii::$app->user->identity->id_funcionario ?? null;
+    $notificacao->id_referencia = $pedido->id_pedido;
+    $notificacao->titulo = $titulo;
+    $notificacao->mensagem = $mensagem;
+    $notificacao->tipo = 'encomenda';
+    $notificacao->data_envio = date('Y-m-d H:i:s');
+    $notificacao->lida = 0;
+    $notificacao->save(false); // salvar sem validação
+
+    //Envio de e-mail ao cliente
+    $body = "Olá {$cliente->nome},\n\n";
+    $body .= "O status do seu pedido foi atualizado para: {$pedido->status}.\n\n";
+    $body .= "Atenciosamente,\n";
+    $body .= "Meganor";
+
+    Yii::$app->mailer->compose()
+        ->setFrom(['estagiomeganor@gmail.com' => 'Meganor']) // remetente nomeado corretamente
+        ->setTo($cliente->email)
+        ->setSubject("Meganor - Atualização do Pedido")
+        ->setTextBody($body)
+        ->send();
 }
 
 }

@@ -47,8 +47,10 @@ class Notificacao extends \yii\db\ActiveRecord
             [['id_cliente', 'id_funcionario'], 'validateAssociacao'],
             [['id_cliente'], 'exist', 'skipOnError' => true, 'targetClass' => Cliente::class, 'targetAttribute' => ['id_cliente' => 'id_cliente']],
             [['id_funcionario'], 'exist', 'skipOnError' => true, 'targetClass' => Funcionario::class, 'targetAttribute' => ['id_funcionario' => 'id_funcionario']],
-                [['titulo', 'mensagem'], 'required'],
-                ['tipo', 'in', 'range' => ['promoção', 'encomenda', 'sistema'], 'message' => 'Tipo inválido.'],
+            [['titulo', 'mensagem'], 'required'],
+            ['tipo', 'in', 'range' => ['promoção', 'encomenda', 'sistema', 'mensagem'], 'message' => 'Tipo inválido.'],
+            [['id_referencia'], 'integer'],
+
               
         ];
     }
@@ -91,6 +93,7 @@ public function beforeDelete()
             'lida' => 'Lida',
             'id_cliente' => 'Id Cliente',
             'id_funcionario' => 'Id Funcionario',
+            'id_referencia' => 'Referência',
         ];
     }
 

@@ -53,10 +53,50 @@ public function validateEstoqueDisponivel($attribute, $params)
 {
     if ($this->id_variacao && $this->quantidade) {
         $variacao = \app\models\Variacaoproduto::findOne($this->id_variacao);
-        
+
         if ($variacao && $variacao->produto && $this->quantidade > $variacao->produto->stock) {
+            // REGISTRA INTERESSE
+            $produto = $variacao->produto;
+
+            $jaExiste = \app\models\InteresseProduto::find()
+                ->where([
+                    'id_cliente' => Yii::$app->user->identity->id,
+                    'id_produto' => $produto->id_produto,
+                    'notificado' => false,
+                ])
+                ->exists();
+
+            if (!$jaExiste) {
+                $interesse = new \app\models\InteresseProduto();
+                $interesse->id_cliente = Yii::$app->user->identity->id;
+                $interesse->id_produto = $produto->id_produto;
+                $interesse->save(false);
+            }
+
+            // CRIA NOTIFICAÇÃO NO SISTEMA
+            $notificacao = new \app\models\Notificacao();
+            $notificacao->titulo = ' Produto Esgotado';
+            $notificacao->mensagem = 'O cliente ' . Yii::$app->user->identity->nome . ' demonstrou interesse no produto "' . $produto->nome . '".';
+            $notificacao->tipo = 'interesse';
+            $notificacao->id_referencia = $produto->id_produto;
+            $notificacao->data_envio = date('Y-m-d H:i:s');
+            $notificacao->id_cliente = Yii::$app->user->identity->id;
+            $notificacao->save(false);
+
+            // Exibe erro ao usuário
             $this->addError($attribute, 'Estoque insuficiente para esta quantidade.');
         }
+    }
+}
+
+public function afterSave($insert, $changedAttributes)
+{
+    parent::afterSave($insert, $changedAttributes);
+    $produto = $this->variacao->produto ?? null;
+
+    if ($produto) {
+        $produto->stock = max(0, $produto->stock - $this->quantidade); // evita negativo
+        $produto->save(false); // salva sem validação
     }
 }
 

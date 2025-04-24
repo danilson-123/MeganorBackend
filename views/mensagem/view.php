@@ -48,4 +48,9 @@ $this->params['breadcrumbs'][] = $this->title;
         ],
     ]) ?>
 
+<?php if (in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente']) && !$model->respondido): ?>
+    <p><?= Html::a('Responder', ['responder', 'id' => $model->id_mensagem], ['class' => 'btn btn-success']) ?></p>
+<?php endif; ?>
+
+
 </div>

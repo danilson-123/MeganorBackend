@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use Yii;
+use app\components\Auditoria;
 use app\models\Instalacao;
 use app\models\search\InstalacaoSearch;
 use yii\web\Controller;
@@ -102,19 +103,116 @@ class InstalacaoController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
-
-        // Apenas secretário e gerente podem editar
-        if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
+        $perfil = Yii::$app->user->identity->perfil;
+    
+        if (!in_array($perfil, ['secretario', 'gerente'])) {
             throw new ForbiddenHttpException('Acesso negado.');
         }
-
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-             Auditoria::registrar('Atualização de instalaçãp', 'ID: ' . $model->id_instalacao);
-            return $this->redirect(['view', 'id' => $model->id_instalacao]);
+    
+        $statusAnterior = strtolower($model->status);
+    
+        if ($model->load(Yii::$app->request->post())) {
+            $statusAtual = strtolower($model->status);
+            $statusTodos = ['pendente', 'agendada', 'concluida', 'cancelada'];
+            $idxAnterior = array_search($statusAnterior, $statusTodos);
+            $idxAtual = array_search($statusAtual, $statusTodos);
+    
+            // Bloqueia alteração se já estiver concluída
+            if ($statusAnterior === 'concluida' && $statusAtual !== 'concluida') {
+                Yii::$app->session->setFlash('error', 'Instalações concluídas não podem ser modificadas.');
+                return $this->redirect(['update', 'id' => $model->id_instalacao]);
+            }
+    
+            // Impede voltar de 'agendada' para 'pendente'
+            if ($statusAnterior === 'agendada' && $statusAtual === 'pendente') {
+                Yii::$app->session->setFlash('error', 'Não é permitido voltar de "Agendada" para "Pendente".');
+                return $this->redirect(['update', 'id' => $model->id_instalacao]);
+            }
+    
+            // Validação obrigatória de data se for agendada
+            if ($statusAtual === 'agendada' && empty($model->data_agendada)) {
+                Yii::$app->session->setFlash('error', 'A data de instalação é obrigatória ao agendar.');
+                return $this->redirect(['update', 'id' => $model->id_instalacao]);
+            }
+    
+            // Define se a transição é válida
+            $transicaoValida = false;
+            if ($statusAtual === 'cancelada') {
+                $transicaoValida = true;
+            } elseif ($statusAnterior === 'cancelada' && $statusAtual === 'pendente') {
+                $transicaoValida = true;
+            } elseif ($idxAtual >= $idxAnterior && ($idxAtual - $idxAnterior <= 1)) {
+                $transicaoValida = true;
+            }
+    
+            if (!$transicaoValida) {
+                Yii::$app->session->setFlash('error', 'Transição de status inválida.');
+                return $this->redirect(['update', 'id' => $model->id_instalacao]);
+            }
+    
+            // Atualiza campo concluida baseado no status
+            $model->concluida = $statusAtual === 'concluida' ? 1 : 0;
+    
+            if ($model->save()) {
+                // Enviar notificação e e-mail se status mudou
+                if ($statusAtual !== $statusAnterior) {
+                    $cliente = $model->pedido->cliente ?? null;
+    
+                    if ($cliente) {
+                        // Criar notificação no sistema
+                        $notificacao = new \app\models\Notificacao();
+                        $notificacao->titulo = 'Atualização da Instalação';
+                        $notificacao->mensagem = "Sua instalação foi marcada como '{$statusAtual}'.";
+                        $notificacao->tipo = 'instalacao';
+                        $notificacao->data_envio = date('Y-m-d H:i:s');
+                        $notificacao->id_cliente = $cliente->id_cliente;
+                        $notificacao->id_funcionario = Yii::$app->user->identity->id_funcionario ?? null;
+                        $notificacao->id_referencia = $model->id_instalacao;
+                        $notificacao->save(false);
+    
+                        // Enviar e-mail ao cliente
+                        try {
+                            $body = "Olá {$cliente->nome},\n\n";
+    
+                            switch ($statusAtual) {
+                                case 'pendente':
+                                    $body .= "Sua instalação está pendente. Em breve será agendada.";
+                                    break;
+                                case 'agendada':
+                                    $body .= "Sua instalação foi agendada para o dia {$model->data_agendada} às {$model->hora}.";
+                                    break;
+                                case 'concluida':
+                                    $body .= "Sua instalação foi concluída com sucesso. Obrigado por confiar na Meganor!";
+                                    break;
+                                case 'cancelada':
+                                    $body .= "Sua instalação foi cancelada. Se tiver dúvidas, entre em contato.";
+                                    break;
+                                default:
+                                    $body .= "O status da sua instalação foi atualizado para: {$statusAtual}.";
+                            }
+    
+                            $body .= "\n\nAtenciosamente,\nMeganor";
+    
+                            Yii::$app->mailer->compose()
+                                ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
+                                ->setTo($cliente->email)
+                                ->setSubject("Meganor - Atualização da Instalação")
+                                ->setTextBody($body)
+                                ->send();
+                        } catch (\Exception $e) {
+                            Yii::error("Erro ao enviar email: " . $e->getMessage());
+                        }
+                    }
+                }
+    
+                Yii::$app->session->setFlash('success', 'Instalação atualizada com sucesso.');
+                return $this->redirect(['view', 'id' => $model->id_instalacao]);
+            }
         }
-
+    
         return $this->render('update', ['model' => $model]);
-    }
+    }    
+
 
     public function actionDelete($id)
     {

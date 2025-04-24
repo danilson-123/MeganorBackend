@@ -93,6 +93,66 @@ class Pedido extends \yii\db\ActiveRecord
     return true;
 }
 
+public function afterSave($insert, $changedAttributes)
+{
+    parent::afterSave($insert, $changedAttributes);
+    if ($insert) {
+        foreach ($this->itempedidos as $item) {
+            $variacao = $item->variacaoproduto;
+    
+            if ($variacao) {
+                $variacao->stock -= $item->quantidade;
+                $variacao->save(false);
+    
+                // Verifica se precisa alertar sobre stock baixo
+                if ($variacao->stock <= 5) {
+                    $this->notificarStockBaixo($variacao);
+                }
+            }
+        }
+    }    
+
+    if ($insert) {
+        $funcionarios = \app\models\Funcionario::find()
+            ->where(['perfil' => ['secretario', 'gerente']])
+            ->andWhere(['ativo' => 1])
+            ->all();
+
+        foreach ($funcionarios as $funcionario) {
+            try {
+                $cliente = $this->cliente;
+
+                $mensagem = "Um novo pedido foi realizado por {$cliente->nome} (ID Cliente: {$cliente->id_cliente}).";
+                $mensagem .= "\nPedido #{$this->id_pedido} no valor de €{$this->total}, efetuado em {$this->data_pedido}.";
+
+                // Notificação no banco de dados
+                $notificacao = new \app\models\Notificacao();
+                $notificacao->titulo = 'Nova Encomenda';
+                $notificacao->mensagem = $mensagem;
+                $notificacao->tipo = 'encomenda';
+                $notificacao->data_envio = date('Y-m-d H:i:s');
+                $notificacao->id_funcionario = $funcionario->id_funcionario;
+                $notificacao->id_referencia = $this->id_pedido;
+                $notificacao->lida = 0;
+                $notificacao->save(false);
+
+                // E-mail
+                $emailTexto = "Olá {$funcionario->nome},\n\n{$mensagem}\n\nAcesse o painel da Meganor para mais detalhes.\n\nAtenciosamente,\nMeganor";
+
+                Yii::$app->mailer->compose()
+                    ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
+                    ->setTo($funcionario->email)
+                    ->setSubject("Nova Encomenda - Pedido #{$this->id_pedido}")
+                    ->setTextBody($emailTexto)
+                    ->send();
+
+            } catch (\Exception $e) {
+                Yii::error("Erro ao notificar funcionário (ID {$funcionario->id_funcionario}): " . $e->getMessage());
+            }
+        }
+    }
+}
+
     /**
      * {@inheritdoc}
      */
@@ -113,6 +173,71 @@ class Pedido extends \yii\db\ActiveRecord
             'updated_at' => 'Updated At',
         ];
     }
+    public static function getStatusList($statusAtual = null)
+    {
+        $todos = ['Pendente', 'Confirmado', 'Enviado', 'Entregue', 'Cancelado'];
+    
+        if ($statusAtual === null) {
+            return array_combine($todos, $todos);
+        }
+    
+        // Corrigir capitalização se vier do banco diferente
+        $statusAtual = ucfirst(strtolower(trim($statusAtual)));
+    
+        $indexAtual = array_search($statusAtual, $todos);
+    
+        if ($indexAtual === false || $indexAtual >= count($todos) - 1) {
+            return [$statusAtual => $statusAtual];
+        }
+    
+        // Se status atual for 'Enviado', permitir 'Entregue' e 'Cancelado'
+        if ($statusAtual === 'Enviado') {
+            $opcoesValidas = ['Enviado', 'Entregue', 'Cancelado'];
+        } else {
+            $opcoesValidas = array_slice($todos, $indexAtual, 2);
+        }
+    
+        return array_combine($opcoesValidas, $opcoesValidas);
+    }
+    private function notificarStockBaixo($variacao)
+{
+    $produto = $variacao->produto;
+    $nomeProduto = $produto ? $produto->nome : 'Produto Desconhecido';
+
+    $mensagem = "⚠️ O produto '{$nomeProduto}' está com stock crítico: {$variacao->stock} unidades.";
+
+    $funcionarios = \app\models\Funcionario::find()
+        ->where(['perfil' => ['gerente', 'secretario']])
+        ->andWhere(['ativo' => 1])
+        ->all();
+
+    foreach ($funcionarios as $func) {
+        // Evita duplicação: não notifica de novo se já existir
+        $existe = \app\models\Notificacao::find()
+            ->where(['id_funcionario' => $func->id_funcionario, 'id_referencia' => $variacao->id_variacaoproduto, 'tipo' => 'stock', 'lida' => 0])
+            ->exists();
+
+        if (!$existe) {
+            $notificacao = new \app\models\Notificacao();
+            $notificacao->titulo = '⚠️ Stock Baixo';
+            $notificacao->mensagem = $mensagem;
+            $notificacao->tipo = 'stock';
+            $notificacao->id_funcionario = $func->id_funcionario;
+            $notificacao->id_referencia = $variacao->id_variacaoproduto;
+            $notificacao->data_envio = date('Y-m-d H:i:s');
+            $notificacao->lida = 0;
+            $notificacao->save(false);
+        }
+
+        // E-mail
+        Yii::$app->mailer->compose()
+            ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
+            ->setTo($func->email)
+            ->setSubject("⚠️ Estoque baixo: {$nomeProduto}")
+            ->setTextBody("Olá {$func->nome},\n\n{$mensagem}\n\nAcesse o sistema para mais detalhes.")
+            ->send();
+    }
+}
 
     /**
      * Gets query for [[Cliente]].

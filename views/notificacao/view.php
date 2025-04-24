@@ -1,5 +1,6 @@
 <?php
 use yii\helpers\Html;
+use app\models\mensagem;
 use yii\widgets\DetailView;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
@@ -26,17 +27,33 @@ $this->params['breadcrumbs'][] = $this->title;
         </p>
     <?php endif; ?>
 
-    <?= DetailView::widget([
-        'model' => $model,
-        'attributes' => [
-            'id_notificacao',
-            'titulo',
-            'mensagem:ntext',
-            'tipo',
-            'data_envio',
-            'lida:boolean',
-            'id_cliente',
-            'id_funcionario',
+    <?php
+// Verifica se é uma notificação de resposta de mensagem
+$isMensagem = $model->tipo === 'mensagem' && $model->id_referencia && $perfil === 'cliente';
+
+// Busca a mensagem se aplicável
+$respostaMensagem = null;
+if ($isMensagem) {
+    $respostaMensagem = Mensagem::findOne($model->id_referencia);
+}
+?>
+
+<?= DetailView::widget([
+    'model' => $model,
+    'attributes' => [
+        //'id_notificacao',
+        'titulo',
+        [
+            'label' => $isMensagem ? 'Resposta do Funcionário' : 'Mensagem',
+            'format' => 'ntext',
+            'value' => $isMensagem && $respostaMensagem ? $respostaMensagem->resposta : $model->mensagem,
         ],
-    ]) ?>
+        'tipo',
+        'data_envio',
+        'lida:boolean',
+        //'id_cliente',
+        //'id_funcionario',
+    ],
+]) ?>
+
 </div>

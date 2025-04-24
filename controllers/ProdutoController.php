@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use Yii;
+use app\components\Auditoria;
 use app\models\Produto;
 use app\models\search\ProdutoSearch;
 use yii\web\Controller;

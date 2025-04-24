@@ -11,6 +11,8 @@ use app\models\Notificacao;
  */
 class NotificacaoSearch extends Notificacao
 {
+    public $excludeFuncionario;
+
     /**
      * {@inheritdoc}
      */
@@ -57,6 +59,9 @@ class NotificacaoSearch extends Notificacao
         if (!$this->validate()) {
             return $dataProvider;
         }
+        if (!empty($this->excludeFuncionario)) {
+            $query->andWhere(['<>', 'id_funcionario', $this->excludeFuncionario]);
+        }        
     
         $query->andFilterWhere([
             'id_notificacao' => $this->id_notificacao,

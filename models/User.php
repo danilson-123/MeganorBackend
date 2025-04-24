@@ -109,4 +109,21 @@ public function getId()
     {
         return $this->perfil;
     }
+  
+    public function getNome()
+{
+    if ($this->perfil === 'cliente') {
+        $cliente = \app\models\Cliente::findOne(['id_cliente' => $this->id]);
+        return $cliente->nome ?? 'Cliente';
+    }
+
+    if (in_array($this->perfil, ['secretario', 'gerente'])) {
+        $func = \app\models\Funcionario::findOne(['id_funcionario' => $this->id]);
+        return $func->nome ?? ucfirst($this->perfil);
+    }
+
+    return 'Usuário';
+}
+
+
 }  

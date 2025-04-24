@@ -56,6 +56,44 @@ public function validateNomeUnico($attribute, $params)
     }
 }
 
+public function afterSave($insert, $changedAttributes)
+{
+    parent::afterSave($insert, $changedAttributes);
+
+    if (strtolower($this->nome) === 'promoções') {
+        $temProdutos = $this->getProdutos()->exists();
+
+        if ($temProdutos) {
+            $this->enviarNotificacaoPromocao();
+        }
+    }
+}
+
+public function enviarNotificacaoPromocao()
+{
+    $clientes = \app\models\Cliente::find()->where(['ativo' => 1])->all();
+    $linkPromocoes = Yii::$app->urlManager->createAbsoluteUrl(['/site/promocoes']); // ou a rota da página real
+
+    foreach ($clientes as $cliente) {
+        // Notificação interna
+        $notificacao = new \app\models\Notificacao();
+        $notificacao->id_cliente = $cliente->id_cliente;
+        $notificacao->titulo = 'Novas Promoções!';
+        $notificacao->mensagem = 'Foram lançadas novas promoções! Clique para ver os produtos com desconto.';
+        $notificacao->tipo = 'promoção';
+        $notificacao->data_envio = date('Y-m-d H:i:s');
+        $notificacao->lida = 0;
+        $notificacao->save(false);
+
+        // E-mail
+        Yii::$app->mailer->compose()
+            ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
+            ->setTo($cliente->email)
+            ->setSubject('📢 Novas Promoções no ar!')
+            ->setTextBody("Olá {$cliente->nome},\n\nTemos novidades! Produtos em promoção estão disponíveis agora.\nAcesse diretamente aqui: $linkcategoria\n\nBoas compras!\nMeganor")
+            ->send();
+    }
+}
 
 /**
  * Impede remoção se houver produtos vinculados

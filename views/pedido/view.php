@@ -29,7 +29,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     <?= DetailView::widget([
         'model' => $model,
         'attributes' => [
-            'id_pedido',
+            //'id_pedido',
             'id_cliente',
             'data_pedido',
             'status',

@@ -22,9 +22,23 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
             'titulo',
-            'mensagem:ntext',
+            //'mensagem:ntext',
             'tipo',
             'data_envio',
+            [
+                'attribute' => 'mensagem',
+                'format' => 'ntext',
+                'value' => function ($model) {
+                    // Se a notificação é do tipo mensagem e tem referência válida
+                    if ($model->tipo === 'mensagem' && $model->id_referencia) {
+                        $mensagem = \app\models\Mensagem::findOne($model->id_referencia);
+                        return $mensagem ? $mensagem->resposta : '(mensagem não encontrada)';
+                    }
+            
+                    return $model->mensagem; // fallback para os outros tipos
+                }
+            ],
+            
             [
                 'class' => ActionColumn::class,
                 'template' => '{view} {update} {delete}',
