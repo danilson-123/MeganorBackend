@@ -86,7 +86,14 @@ $config = [
                 '<controller:\w+>/<action:\w+>/<id:\d+>' => '<controller>/<action>',
                 '<controller:\w+>/<action:\w+>' => '<controller>/<action>',
             ]
+            
         ],
+
+        'formatter' => [
+        'class' => 'yii\i18n\Formatter',
+        'currencyCode' => 'EUR', // <- Isto força o uso do €
+        'locale' => 'pt_PT', // ou 'pt_BR', 'en_US', etc, dependendo da formatação desejada
+    ],
         
     ],
     'params' => $params,

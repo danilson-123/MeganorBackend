@@ -10,7 +10,7 @@ use Yii;
  * @property int $id_permissao
  * @property int|null $id_funcionario
  * @property string|null $descricao
- *
+ *  @property string|null $created_at
  * @property Funcionario $funcionario
  */
 class Permissao extends \yii\db\ActiveRecord
@@ -56,6 +56,18 @@ public function validatePermissaoUnica($attribute, $params)
         }
     }
 }
+
+public function beforeSave($insert)
+{
+    if (parent::beforeSave($insert)) {
+        if ($insert) {
+            $this->created_at = date('Y-m-d H:i:s');
+        }
+        return true;
+    }
+    return false;
+}
+
 public function beforeDelete()
 {
     if (!parent::beforeDelete()) {

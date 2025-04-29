@@ -5,6 +5,7 @@ namespace app\controllers;
 use Yii;
 use app\components\Auditoria;
 use app\models\Categoria;
+use app\models\Produto;
 use app\models\search\CategoriaSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -17,28 +18,67 @@ class CategoriaController extends Controller
     public function behaviors()
     {
         return [
-            'access' => [
-                'class' => AccessControl::class,
-                'only' => ['index', 'view', 'create', 'update', 'delete'],
-                'rules' => [
-                    [
-                        'allow' => true,
-                        'actions' => ['index', 'view', 'create', 'update', 'delete'],
-                        'roles' => ['secretario', 'gerente'],
-                    ],
-                ],
-                'denyCallback' => function () {
-                    throw new ForbiddenHttpException('Não tem permissão para aceder a esta página.');
-                },
-            ],
-            'verbs' => [
-                'class' => VerbFilter::class,
-                'actions' => [
-                    'delete' => ['POST'],
-                ],
-            ],
+           'access' => [
+    'class' => AccessControl::class,
+    'only' => ['index', 'view', 'create', 'update', 'delete', 'publica'], // incluímos a actionPublica aqui
+    'rules' => [
+        [
+            'allow' => true,
+            'actions' => ['index', 'view', 'create', 'update', 'delete'],
+            'roles' => ['secretario', 'gerente'],
+        ],
+        [
+            'allow' => true,
+            'actions' => ['publica'],
+            'roles' => ['@'], // qualquer usuário autenticado
+            'matchCallback' => function ($rule, $action) {
+                return Yii::$app->user->identity->perfil === 'cliente';
+            },
+        ],
+    ],
+        'denyCallback' => function () {
+         throw new ForbiddenHttpException('Não tem permissão para aceder a esta página.');
+      },
+    ],
+
         ];
+}
+
+    public function actionPublica()
+    {
+        if (Yii::$app->user->isGuest || Yii::$app->user->identity->perfil !== 'cliente') {
+            throw new \yii\web\ForbiddenHttpException('Acesso negado.');
+        }
+    
+        $categorias = Categoria::find()->all();
+    
+        return $this->render('publica', [
+            'categorias' => $categorias,
+        ]);
     }
+    
+
+    public function actionProdutosPorCategoria($id)
+    {
+        $categoria = Categoria::findOne($id);
+        
+        if (!$categoria) {
+            throw new NotFoundHttpException('Categoria não encontrada.');
+        }
+    
+        // Atualiza o campo de views ao clicar
+        $categoria->updateCounters(['views' => 1]);
+    
+        $produtos = Produto::find()
+            ->where(['id_categoria' => $id])
+            ->all();
+    
+        return $this->render('produtos-por-categoria', [
+            'categoria' => $categoria,
+            'produtos' => $produtos,
+        ]);
+    }
+    
 
     public function actionIndex()
     {
@@ -113,7 +153,6 @@ class CategoriaController extends Controller
         return $this->redirect(['index']);
     }
     
-
     protected function findModel($id)
     {
         if (($model = Categoria::findOne(['id_categoria' => $id])) !== null) {

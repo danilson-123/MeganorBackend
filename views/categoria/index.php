@@ -1,11 +1,11 @@
 <?php
 
-
 use app\models\Categoria;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use yii\grid\GridView;
+use yii\widgets\ActiveForm;
 
 /** @var yii\web\View $this */
 /** @var app\models\search\CategoriaSearch $searchModel */
@@ -21,6 +21,7 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
     return;
 }
 ?>
+
 <div class="categoria-index">
     <h1><?= Html::encode($this->title) ?></h1>
 
@@ -28,12 +29,40 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
         <?= Html::a('Criar Categoria', ['create'], ['class' => 'btn btn-success']) ?>
     </p>
 
+    <?php $form = ActiveForm::begin([
+    'method' => 'get',
+    'action' => ['index'],
+]); ?>
+
+<div class="row">
+    <div class="col-md-4">
+    <?= $form->field($searchModel, 'filtroAvancado')->dropDownList([
+    'maisProcuradas' => 'Mais Procuradas',
+    'stockBaixo' => 'Stock < 5',
+    'comProdutos' => 'Com Produtos',
+    'semProdutos' => 'Sem Produtos',
+], ['prompt' => 'Todas as Categorias']) ?>
+
+    <div class="col-md-2" style="padding-top: 24px;">
+        <?= Html::submitButton('Filtrar', ['class' => 'btn btn-primary']) ?>
+    </div>
+</div>
+
+<?php ActiveForm::end(); ?>
+
+
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
-            'nome',
+            [
+                'attribute' => 'nome',
+                'format' => 'raw',
+                'value' => function ($model) {
+                    return Html::a(Html::encode($model->nome), ['produtos-por-categoria', 'id' => $model->id_categoria]);
+                }
+            ],
             'descricao:ntext',
             [
                 'class' => ActionColumn::class,

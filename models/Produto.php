@@ -38,11 +38,12 @@ class Produto extends \yii\db\ActiveRecord
     {
         return [
             [['nome', 'descricao', 'preco', 'stock', 'id_categoria'], 'default', 'value' => null],
+            [['nome', 'descricao', 'preco', 'stock', 'id_categoria'], 'required'], 
             [['descricao'], 'string'],
             [['preco'], 'number'],
             [['stock', 'id_categoria'], 'integer'],
             [['created_at', 'updated_at'], 'safe'],
-            [['nome'], 'string', 'max' => 100],
+            [['nome', 'marca'], 'string', 'max' => 100],
             [['id_categoria'], 'exist', 'skipOnError' => true, 'targetClass' => Categoria::class, 'targetAttribute' => ['id_categoria' => 'id_categoria']],
         ];
     }
@@ -53,9 +54,9 @@ class Produto extends \yii\db\ActiveRecord
     public function attributeLabels()
     {
         return [
-            [['nome', 'descricao', 'preco', 'stock', 'id_categoria'], 'required'], 
             'id_produto' => 'Id Produto',
             'nome' => 'Nome',
+            'marca' => 'Marca',
             'descricao' => 'Descricao',
             'preco' => 'Preco',
             'stock' => 'Stock',

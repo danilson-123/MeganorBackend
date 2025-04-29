@@ -11,6 +11,7 @@ use app\models\Pedido;
  */
 class PedidoSearch extends Pedido
 {
+    public $filtro_geral;
     /**
      * {@inheritdoc}
      */
@@ -18,7 +19,7 @@ class PedidoSearch extends Pedido
     {
         return [
             [['id_pedido', 'id_cliente', 'id_endereco', 'id_metodo', 'id_envio', 'pagamento_confirmado'], 'integer'],
-            [['data_pedido', 'status', 'data_confirmacao_pagamento', 'created_at', 'updated_at'], 'safe'],
+            [['data_pedido', 'status', 'data_confirmacao_pagamento', 'created_at', 'updated_at', 'filtro_geral'], 'safe'],
             [['total'], 'number'],
         ];
     }
@@ -75,6 +76,27 @@ class PedidoSearch extends Pedido
     
         $query->andFilterWhere(['like', 'status', $this->status]);
     
+        if ($this->filtro_geral) {
+            switch ($this->filtro_geral) {
+                case 'hoje':
+                    $query->andWhere(['between', 'data_pedido', date('Y-m-d 00:00:00'), date('Y-m-d 23:59:59')]);
+                    break;
+                case 'ultimos_7':
+                    $query->andWhere(['>=', 'data_pedido', date('Y-m-d', strtotime('-7 days'))]);
+                    break;
+                case 'ultimos_30':
+                    $query->andWhere(['>=', 'data_pedido', date('Y-m-d', strtotime('-30 days'))]);
+                    break;
+                case 'Pendente':
+                case 'Confirmado':
+                case 'Enviado':
+                case 'Entregue':
+                case 'Cancelado':
+                    $query->andWhere(['status' => $this->filtro_geral]);
+                    break;
+            }
+        }
+        
         return $dataProvider;
     }
     

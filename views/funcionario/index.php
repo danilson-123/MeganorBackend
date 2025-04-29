@@ -5,6 +5,9 @@ use yii\grid\GridView;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use app\models\Funcionario;
+use yii\widgets\ActiveForm;
+
+$perfisLista = Funcionario::optsPerfil();
 
 $this->title = 'Funcionários';
 $this->params['breadcrumbs'][] = $this->title;
@@ -18,6 +21,48 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     <?php if ($perfil === 'gerente'): ?>
         <p><?= Html::a('Criar Funcionário', ['create'], ['class' => 'btn btn-success']) ?></p>
     <?php endif; ?>
+
+    <?php $form = ActiveForm::begin([
+        'method' => 'get',
+        'action' => ['index'],
+    ]); ?>
+
+    <div class="row">
+        <div class="col-md-3">
+            <?= $form->field($searchModel, 'filtroStatus')->dropDownList([
+                '' => 'Todos',
+                '1' => 'Ativos',
+                '0' => 'Inativos',
+            ]) ?>
+        </div>
+
+        <div class="col-md-3">
+            <?= $form->field($searchModel, 'filtroPerfil')->dropDownList(
+                ['' => 'Todos'] + $perfisLista
+            ) ?>
+        </div>
+
+        <div class="col-md-3">
+            <?= $form->field($searchModel, 'nome')->textInput(['placeholder' => 'Nome']) ?>
+        </div>
+
+        <div class="col-md-3">
+            <?= $form->field($searchModel, 'email')->textInput(['placeholder' => 'Email']) ?>
+        </div>
+    </div>
+
+    <div class="row" style="padding-top: 10px;">
+        <div class="col-md-2">
+            <?= Html::submitButton('Filtrar', ['class' => 'btn btn-primary']) ?>
+        </div>
+        <div class="col-md-2">
+            <?= Html::a('Limpar Filtros', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
+        </div>
+    </div>
+
+    <?php ActiveForm::end(); ?>
+
+    <br>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,

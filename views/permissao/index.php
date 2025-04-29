@@ -18,6 +18,30 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
         <p><?= Html::a('Nova Permissão', ['create'], ['class' => 'btn btn-success']) ?></p>
     <?php endif; ?>
 
+    <div class="card card-body mb-3">
+    <?php $form = \yii\widgets\ActiveForm::begin([
+        'method' => 'get',
+        'action' => ['index'],
+    ]); ?>
+
+    <?= $form->field($searchModel, 'filtro_geral')->dropDownList([
+        '' => 'Todas as Permissões',
+        'atribuidas' => 'Somente Permissões Atribuídas',
+        'livres' => 'Somente Permissões Livres',
+        'gerir_produtos' => 'Permissões: Gerir Produtos',
+        'gerir_encomendas' => 'Permissões: Gerir Encomendas',
+        'ultimos_7' => 'Criadas nos Últimos 7 Dias',
+        'ultimos_30' => 'Criadas nos Últimos 30 Dias',
+    ], ['prompt' => 'Escolha um filtro'])->label('Filtro Geral') ?>
+
+    <div class="form-group mt-2">
+        <?= \yii\helpers\Html::submitButton('Aplicar Filtro', ['class' => 'btn btn-primary']) ?>
+        <?= \yii\helpers\Html::a('Resetar', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
+    </div>
+
+    <?php \yii\widgets\ActiveForm::end(); ?>
+</div>
+
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,

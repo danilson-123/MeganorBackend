@@ -12,6 +12,8 @@ use app\models\Funcionario;
  */
 class FuncionarioSearch extends Funcionario
 {
+    public $filtroStatus;  
+    public $filtroPerfil;
     /**
      * {@inheritdoc}
      */
@@ -19,7 +21,7 @@ class FuncionarioSearch extends Funcionario
     {
         return [
             [['id_funcionario', 'ativo'], 'integer'],
-            [['nome', 'email', 'senha', 'perfil'], 'safe'],
+            [['nome', 'email', 'senha', 'perfil', 'filtroStatus', 'filtroPerfil'], 'safe'],
         ];
     }
 
@@ -66,8 +68,17 @@ class FuncionarioSearch extends Funcionario
 
         $query->andFilterWhere(['like', 'nome', $this->nome])
             ->andFilterWhere(['like', 'email', $this->email])
-            ->andFilterWhere(['like', 'senha', $this->senha])
             ->andFilterWhere(['like', 'perfil', $this->perfil]);
+
+            // Filtro adicional: ativo/inativo
+        if ($this->filtroStatus !== null && $this->filtroStatus !== '') {
+            $query->andWhere(['ativo' => $this->filtroStatus]);
+        }
+
+        // Filtro adicional: perfil
+        if ($this->filtroPerfil !== null && $this->filtroPerfil !== '') {
+            $query->andWhere(['perfil' => $this->filtroPerfil]);
+        }
 
         return $dataProvider;
     }

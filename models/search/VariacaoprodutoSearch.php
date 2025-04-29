@@ -12,6 +12,12 @@ use app\models\Variacaoproduto;
  */
 class VariacaoprodutoSearch extends Variacaoproduto
 {
+    public $nome_produto;
+    public $marca_produto;
+    public $categoria_nome;
+    public $estoque_baixo;
+    
+    public $clienteMode = false;
     /**
      * {@inheritdoc}
      */
@@ -19,7 +25,8 @@ class VariacaoprodutoSearch extends Variacaoproduto
     {
         return [
             [['id_variacao', 'id_produto'], 'integer'],
-            [['cor', 'tamanho', 'motor'], 'safe'],
+            [['cor', 'tamanho', 'motor', 'nome_produto', 'marca_produto', 'categoria_nome'], 'safe'],
+            [['estoque_baixo'], 'boolean'],
         ];
     }
 
@@ -42,7 +49,7 @@ class VariacaoprodutoSearch extends Variacaoproduto
      */
     public function search($params, $formName = null)
     {
-        $query = Variacaoproduto::find();
+        $query = Variacaoproduto::find()->joinWith(['produto.categoria']);
     
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -60,9 +67,17 @@ class VariacaoprodutoSearch extends Variacaoproduto
         ]);
     
         $query->andFilterWhere(['like', 'cor', $this->cor])
-              ->andFilterWhere(['like', 'tamanho', $this->tamanho])
-              ->andFilterWhere(['like', 'motor', $this->motor]);
+        ->andFilterWhere(['like', 'tamanho', $this->tamanho])
+        ->andFilterWhere(['like', 'motor', $this->motor])
+        ->andFilterWhere(['like', 'produto.nome', $this->nome_produto])
+        ->andFilterWhere(['like', 'produto.marca', $this->marca_produto])
+        ->andFilterWhere(['like', 'categoria.nome', $this->categoria_nome]);
     
+           
+        if ($this->estoque_baixo !== null && $this->estoque_baixo !== '') {
+            $query->andWhere($this->estoque_baixo ? ['<=', 'produto.stock', 3] : ['>', 'produto.stock', 3]);
+        }
+
         return $dataProvider;
     }
     

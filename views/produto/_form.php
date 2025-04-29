@@ -19,6 +19,7 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
         </div>
     <?php endif; ?>
     <?= $form->field($model, 'nome')->textInput(['maxlength' => true]) ?>
+    <?= $form->field($model, 'marca')->textInput(['maxlength' => true]) ?>
     <?= $form->field($model, 'descricao')->textarea(['rows' => 6]) ?>
     <?= $form->field($model, 'preco')->textInput(['maxlength' => true]) ?>
     <?= $form->field($model, 'stock')->textInput() ?>

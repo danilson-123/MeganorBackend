@@ -33,6 +33,12 @@ if (!in_array($perfil, ['cliente', 'secretario', 'gerente'])) {
 
     <?= $form->field($model, 'comentario') ?>
     <?= $form->field($model, 'nota') ?>
+    <?= $form->field($model, 'data_inicio')->input('date') ?>
+<?= $form->field($model, 'data_fim')->input('date') ?>
+
+<?= $form->field($model, 'cliente_nome') ?>
+<?= $form->field($model, 'produto_nome') ?>
+
     <?php // echo $form->field($model, 'data_avaliacao') ?>
 
     <div class="form-group">

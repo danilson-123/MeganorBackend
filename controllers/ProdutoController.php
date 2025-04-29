@@ -50,6 +50,13 @@ class ProdutoController extends Controller
         $searchModel = new ProdutoSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
 
+         // Detecta perfil
+    if (Yii::$app->user->identity->perfil === 'cliente') {
+        $searchModel->clienteMode = true;
+    }
+
+    $dataProvider = $searchModel->search($this->request->queryParams);
+    
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,

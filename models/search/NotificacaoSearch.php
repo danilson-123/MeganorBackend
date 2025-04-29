@@ -11,6 +11,7 @@ use app\models\Notificacao;
  */
 class NotificacaoSearch extends Notificacao
 {
+    public $filtro_geral;
     public $excludeFuncionario;
 
     /**
@@ -20,7 +21,7 @@ class NotificacaoSearch extends Notificacao
     {
         return [
             [['id_notificacao', 'lida', 'id_cliente', 'id_funcionario'], 'integer'],
-            [['titulo', 'mensagem', 'tipo', 'data_envio'], 'safe'],
+            [['titulo', 'mensagem', 'tipo', 'data_envio', 'filtro_geral'], 'safe'],
         ];
     }
 
@@ -75,6 +76,30 @@ class NotificacaoSearch extends Notificacao
               ->andFilterWhere(['like', 'mensagem', $this->mensagem])
               ->andFilterWhere(['like', 'tipo', $this->tipo]);
     
+              if ($this->filtro_geral) {
+                switch ($this->filtro_geral) {
+                    case 'lidas':
+                        $query->andWhere(['lida' => 1]);
+                        break;
+                    case 'nao_lidas':
+                        $query->andWhere(['lida' => 0]);
+                        break;
+                    case 'hoje':
+                        $query->andWhere(['between', 'data_envio', date('Y-m-d 00:00:00'), date('Y-m-d 23:59:59')]);
+                        break;
+                    case 'ultimos_7':
+                        $query->andWhere(['>=', 'data_envio', date('Y-m-d', strtotime('-7 days'))]);
+                        break;
+                    case 'ultimos_30':
+                        $query->andWhere(['>=', 'data_envio', date('Y-m-d', strtotime('-30 days'))]);
+                        break;
+                    case 'promocao':
+                    case 'encomenda':
+                    case 'sistema':
+                    case 'mensagem':
+                        $query->andWhere(['tipo' => $this->filtro_geral]);
+                        break;
+                  }  }
         return $dataProvider;
     }
     

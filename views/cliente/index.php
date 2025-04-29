@@ -4,6 +4,7 @@ use yii\grid\GridView;
 use yii\helpers\Url;
 use app\models\Cliente;
 use yii\grid\ActionColumn;
+use yii\widgets\ActiveForm;
 
 $this->title = 'Clientes';
 $this->params['breadcrumbs'][] = $this->title;
@@ -19,6 +20,43 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
             <?= Html::a('Criar Cliente', ['create'], ['class' => 'btn btn-success']) ?>
         </p>
     <?php endif; ?>
+
+    <?php $form = ActiveForm::begin([
+    'method' => 'get',
+    'action' => ['index'],
+]); ?>
+
+<div class="row">
+    <div class="col-md-4">
+        <?= $form->field($searchModel, 'filtroAvancado')->dropDownList([
+            '' => 'Todos os Clientes',
+            'ativos' => 'Clientes Ativos',
+            'inativos' => 'Clientes Inativos',
+            'mais_compras' => 'Clientes com Mais Compras',
+            'enviaram_mensagem' => 'Clientes que Enviaram Mensagem',
+        ]) ?>
+    </div>
+
+    <div class="col-md-3">
+        <?= $form->field($searchModel, 'data_registo_inicio')->input('date')->label('Registo De:') ?>
+    </div>
+    <div class="col-md-3">
+        <?= $form->field($searchModel, 'data_registo_fim')->input('date')->label('Registo Até:') ?>
+    </div>
+
+    <div class="col-md-3">
+        <?= $form->field($searchModel, 'ultimo_acesso_inicio')->input('date')->label('Último Acesso De:') ?>
+    </div>
+    <div class="col-md-3">
+        <?= $form->field($searchModel, 'ultimo_acesso_fim')->input('date')->label('Último Acesso Até:') ?>
+    </div>
+
+    <div class="col-md-2" style="padding-top: 24px;">
+        <?= Html::submitButton('Filtrar', ['class' => 'btn btn-primary']) ?>
+    </div>
+</div>
+
+<?php ActiveForm::end(); ?>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,

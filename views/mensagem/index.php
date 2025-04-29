@@ -5,6 +5,7 @@ use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use yii\grid\GridView;
+use yii\widgets\ActiveForm;
 
 /** @var yii\web\View $this */
 /** @var yii\data\ActiveDataProvider $dataProvider */
@@ -23,6 +24,34 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
             <?= Html::a('Nova Mensagem', ['create'], ['class' => 'btn btn-success']) ?>
         </p>
     <?php endif; ?>
+
+    <div class="filtros-adicionais">
+    <?php $form = ActiveForm::begin([
+        'method' => 'get',
+        'action' => ['index'],
+    ]); ?>
+
+    <?= $form->field($searchModel, 'filtroGeral')->dropDownList([
+        '' => '--- Todos ---',
+        'respondidas' => 'Mensagens Respondidas',
+        'nao_respondidas' => 'Mensagens Não Respondidas',
+        'hoje' => 'Mensagens de Hoje',
+        'ultimos_7_dias' => 'Mensagens dos Últimos 7 Dias',
+        'este_mes' => 'Mensagens deste Mês',
+    ]) ?>
+
+    <?= $form->field($searchModel, 'assunto_search')->textInput(['placeholder' => 'Pesquisar por Assunto']) ?>
+
+    <?= $form->field($searchModel, 'data_inicio')->input('date') ?>
+    <?= $form->field($searchModel, 'data_fim')->input('date') ?>
+
+    <div class="form-group">
+        <?= Html::submitButton('Filtrar', ['class' => 'btn btn-primary']) ?>
+        <?= Html::a('Resetar', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
+    </div>
+
+    <?php ActiveForm::end(); ?>
+</div>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,

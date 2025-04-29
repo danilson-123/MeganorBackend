@@ -11,6 +11,10 @@ use app\models\Mensagem;
  */
 class MensagemSearch extends Mensagem
 {
+    public $filtroGeral;
+    public $assunto_search;
+    public $data_inicio;
+    public $data_fim;
     /**
      * {@inheritdoc}
      */
@@ -18,7 +22,7 @@ class MensagemSearch extends Mensagem
     {
         return [
             [['id_mensagem', 'id_cliente', 'respondido'], 'integer'],
-            [['assunto', 'conteudo', 'data_envio'], 'safe'],
+            [['assunto', 'conteudo', 'data_envio', 'filtroGeral', 'assunto_search', 'data_inicio', 'data_fim'], 'safe'],
         ];
     }
 
@@ -67,6 +71,36 @@ class MensagemSearch extends Mensagem
     
         $query->andFilterWhere(['like', 'assunto', $this->assunto])
               ->andFilterWhere(['like', 'conteudo', $this->conteudo]);
+
+              if ($this->assunto_search) {
+                $query->andWhere(['like', 'assunto', $this->assunto_search]);
+            }
+    
+            if ($this->data_inicio) {
+                $query->andWhere(['>=', 'data_envio', $this->data_inicio]);
+            }
+    
+            if ($this->data_fim) {
+                $query->andWhere(['<=', 'data_envio', $this->data_fim]);
+            }
+
+            switch ($this->filtroGeral) {
+                case 'respondidas':
+                    $query->andWhere(['respondido' => 1]);
+                    break;
+                case 'nao_respondidas':
+                    $query->andWhere(['respondido' => 0]);
+                    break;
+                case 'hoje':
+                    $query->andWhere(['between', 'data_envio', date('Y-m-d 00:00:00'), date('Y-m-d 23:59:59')]);
+                    break;
+                case 'ultimos_7_dias':
+                    $query->andWhere(['>=', 'data_envio', date('Y-m-d', strtotime('-7 days'))]);
+                    break;
+                case 'este_mes':
+                    $query->andWhere(['between', 'data_envio', date('Y-m-01'), date('Y-m-t')]);
+                    break;
+            }
     
         return $dataProvider;
     }

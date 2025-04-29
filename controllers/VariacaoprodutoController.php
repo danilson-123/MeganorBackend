@@ -46,6 +46,12 @@ class VariacaoprodutoController extends Controller
         $searchModel = new VariacaoprodutoSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
 
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $searchModel->clienteMode = true;
+        }
+    
+        $dataProvider = $searchModel->search($this->request->queryParams);
+    
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,

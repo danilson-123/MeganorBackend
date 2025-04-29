@@ -12,6 +12,10 @@ use app\models\Endereco;
  */
 class EnderecoSearch extends Endereco
 {
+
+    public $filtroAvancado;
+    public $cliente_nome;
+
     /**
      * {@inheritdoc}
      */
@@ -19,7 +23,7 @@ class EnderecoSearch extends Endereco
     {
         return [
             [['id_endereco', 'id_cliente'], 'integer'],
-            [['rua', 'cidade', 'codigo_postal', 'pais'], 'safe'],
+            [['rua', 'cidade', 'codigo_postal', 'pais', 'cliente_nome', 'filtroAvancado'], 'safe'],
         ];
     }
 
@@ -43,6 +47,7 @@ class EnderecoSearch extends Endereco
     public function search($params, $formName = null)
     {
         $query = Endereco::find();
+        $query->joinWith('cliente'); 
     
         // Filtra para cliente autenticado
         if (Yii::$app->user->identity->perfil === 'cliente') {
@@ -68,6 +73,28 @@ class EnderecoSearch extends Endereco
             ->andFilterWhere(['like', 'cidade', $this->cidade])
             ->andFilterWhere(['like', 'codigo_postal', $this->codigo_postal])
             ->andFilterWhere(['like', 'pais', $this->pais]);
+
+            if ($this->cliente_nome) {
+                $query->andFilterWhere(['like', 'cliente.nome', $this->cliente_nome]);
+             }
+
+            //Filtro dropdown avançado
+        if ($this->filtroAvancado) {
+            switch ($this->filtroAvancado) {
+                case 'portugal':
+                    $query->andWhere(['pais' => 'Portugal']);
+                    break;
+                case 'espanha':
+                    $query->andWhere(['pais' => 'Espanha']);
+                    break;
+                case 'franca':
+                        $query->andWhere(['pais' => 'França']);
+                    break;
+                case 'outros':
+                    $query->andWhere(['NOT IN', 'pais', ['Portugal', 'Espanha', 'França']]);
+                    break;
+            }
+        }
     
         return $dataProvider;
     }

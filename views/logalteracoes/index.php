@@ -5,6 +5,7 @@ use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\grid\GridView;
 use yii\grid\ActionColumn;
+use yii\widgets\ActiveForm;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
@@ -18,6 +19,29 @@ $this->params['breadcrumbs'][] = $this->title;
     <?php if ($perfil === 'gerente'): ?>
         <p><?= Html::a('Criar Log', ['create'], ['class' => 'btn btn-success']) ?></p>
     <?php endif; ?>
+
+    <div class="filtros-adicionais">
+        <?php $form = ActiveForm::begin([
+            'method' => 'get',
+            'action' => ['index'],
+        ]); ?>
+
+        <?= $form->field($searchModel, 'filtroGeral')->dropDownList([
+            '' => 'Todos',
+            'entidade_produto' => 'Alterações de Produtos',
+            'entidade_cliente' => 'Alterações de Clientes',
+            'descricao_stock' => 'Alterações de Stock',
+            'descricao_estado' => 'Alterações de Estado',
+            'hoje' => 'Alterações de Hoje',
+        ], ['prompt' => 'Selecione um filtro']) ?>
+
+        <div class="form-group">
+            <?= Html::submitButton('Filtrar', ['class' => 'btn btn-primary']) ?>
+            <?= Html::a('Resetar', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
+        </div>
+
+        <?php ActiveForm::end(); ?>
+    </div>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,

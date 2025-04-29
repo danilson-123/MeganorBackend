@@ -51,6 +51,11 @@ echo Nav::widget([
         Yii::$app->user->can('carrinho/index') ? ['label' => 'Carrinho', 'url' => ['/carrinho']] : false,
         Yii::$app->user->can('itempedido/index') ? ['label' => 'Itens do Pedido', 'url' => ['/itempedido']] : false,
         Yii::$app->user->can('endereco/index') ? ['label' => 'Endereços', 'url' => ['/endereco']] : false,
+        !Yii::$app->user->isGuest && Yii::$app->user->identity->perfil === 'cliente'
+        ? ['label' => 'Categorias Públicas', 'url' => ['/categoria/publica']]
+        : false,
+    
+
 
         // Administrativos
         Yii::$app->user->can('cliente/index') ? ['label' => 'Clientes', 'url' => ['/cliente']] : false,

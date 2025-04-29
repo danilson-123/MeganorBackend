@@ -60,6 +60,9 @@ class RbacController extends Controller
             'itemcarrinho/index', 'itemcarrinho/create', 'itemcarrinho/update', 'itemcarrinho/delete', 'itemcarrinho/view',
             'itempedido/index', 'itempedido/view',
             'variacaoproduto/index', 'variacaoproduto/view',
+            'categoria/publica',
+            'categoria/produtos-por-categoria',
+
         ], $auth, $role);
     }
 

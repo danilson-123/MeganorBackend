@@ -29,6 +29,7 @@ $this->params['breadcrumbs'][] = $this->title;
         'attributes' => [
             'id_produto',
             'nome',
+            'marca',
             'descricao:ntext',
             'preco',
             'stock',

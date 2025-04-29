@@ -11,6 +11,7 @@ use app\models\Logalteracoes;
  */
 class LogalteracoesSearch extends Logalteracoes
 {
+    public $filtroGeral;
     /**
      * {@inheritdoc}
      */
@@ -19,6 +20,7 @@ class LogalteracoesSearch extends Logalteracoes
         return [
             [['id_log', 'id_funcionario'], 'integer'],
             [['entidade', 'descricao', 'data'], 'safe'],
+            [['filtroGeral'], 'safe'],
         ];
     }
 
@@ -67,7 +69,31 @@ class LogalteracoesSearch extends Logalteracoes
         $query->andFilterWhere(['like', 'entidade', $this->entidade])
             ->andFilterWhere(['like', 'descricao', $this->descricao]);
     
+            if ($this->filtroGeral) {
+                switch ($this->filtroGeral) {
+                    case 'entidade_produto':
+                        $query->andWhere(['like', 'entidade', 'produto']);
+                        break;
+                    case 'entidade_cliente':
+                        $query->andWhere(['like', 'entidade', 'cliente']);
+                        break;
+                    case 'descricao_stock':
+                        $query->andWhere(['like', 'descricao', 'stock']);
+                        break;
+                    case 'descricao_estado':
+                        $query->andWhere(['like', 'descricao', 'estado']);
+                        break;
+                        case 'hoje':
+                            $hojeInicio = date('Y-m-d 00:00:00');
+                            $hojeFim = date('Y-m-d 23:59:59');
+                            $query->andWhere(['between', 'data', $hojeInicio, $hojeFim]);
+                            break;
+            }
+       }
+    
         return $dataProvider;
-    }
+     }
     
 }
+    
+

@@ -3,6 +3,7 @@ use yii\helpers\Html;
 use yii\grid\GridView;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
+use yii\widgets\ActiveForm;
 
 $this->title = 'Itens do Pedido';
 $this->params['breadcrumbs'][] = $this->title;
@@ -16,6 +17,34 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     <?php if ($perfil !== 'cliente'): ?>
         <p><?= Html::a('Criar Item', ['create'], ['class' => 'btn btn-success']) ?></p>
     <?php endif; ?>
+
+    <div class="filtros-adicionais">
+        <?php $form = ActiveForm::begin([
+            'method' => 'get',
+            'action' => ['index'],
+        ]); ?>
+
+        <?= $form->field($searchModel, 'filtroGeral')->dropDownList([
+            '' => 'Todos',
+            'estoque_baixo' => 'Itens com estoque baixo (stock <= 5)',
+            'estoque_normal' => 'Itens com estoque normal (stock > 5)',
+            'poucos_itens' => 'Itens com poucos itens (quantidade <= 5)',
+            'muitos_itens' => 'Itens com muitos itens (quantidade > 5)',
+            'preco_baixo' => 'Itens com preço baixo (≤ 10€)',
+            'preco_alto' => 'Itens com preço alto (> 10€)',
+        ], ['prompt' => 'Selecione o filtro geral']) ?>
+
+        <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
+            <?= $form->field($searchModel, 'cliente_nome')->textInput(['placeholder' => 'Nome do Cliente']) ?>
+        <?php endif; ?>
+
+        <div class="form-group">
+            <?= Html::submitButton('Filtrar', ['class' => 'btn btn-primary']) ?>
+            <?= Html::a('Resetar', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
+        </div>
+
+        <?php ActiveForm::end(); ?>
+    </div>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,

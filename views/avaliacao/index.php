@@ -35,9 +35,37 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
            // 'id_avaliacao',
            // 'id_cliente',
             //'id_variacao',
-            'comentario:ntext',
             'nota',
-            'data_avaliacao',
+
+            [
+                'attribute' => 'cliente_nome',
+                'label' => 'Cliente',
+                'value' => function ($model) {
+                    return $model->cliente->nome ?? '(anônimo)';
+                },
+            ],
+            
+            [
+                'attribute' => 'produto_nome',
+                'label' => 'Produto',
+                'value' => function($model) {
+                    return $model->variacao && $model->variacao->produto
+                        ? $model->variacao->produto->nome
+                        : '(desconhecido)';
+                },
+                'filter' => Html::input('text', 'AvaliacaoSearch[produto_nome]', $searchModel->produto_nome, ['class' => 'form-control']),
+            ],
+            
+
+            [
+                'attribute' => 'data_avaliacao_range',
+                'label' => 'Data Avaliacao',
+                'value' => 'data_avaliacao', // ou usa uma função se precisa de formatar
+                'filter' => Html::input('text', 'AvaliacaoSearch[data_avaliacao_range]', $searchModel->data_avaliacao_range, ['class' => 'form-control', 'placeholder' => 'YYYY-MM-DD até YYYY-MM-DD']),
+            ],
+            
+            'comentario',
+            
 
             [
                 'class' => ActionColumn::class,

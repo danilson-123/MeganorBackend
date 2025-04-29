@@ -12,14 +12,21 @@ use app\models\Instalacao;
  */
 class InstalacaoSearch extends Instalacao
 {
+    public $filtroStatus;
+    public $filtroConclusao;
+    public $pedido_id;
+    public $data_agendada_inicio;
+public $data_agendada_fim;
+
+
     /**
      * {@inheritdoc}
      */
     public function rules()
     {
         return [
-            [['id_instalacao', 'id_pedido', 'concluida'], 'integer'],
-            [['data_agendada', 'status'], 'safe'],
+            [['id_instalacao', 'id_pedido', 'concluida', 'pedido_id'], 'integer'],
+            [['data_agendada', 'status', 'filtroStatus', 'filtroConclusao', 'data_agendada_inicio', 'data_agendada_fim'], 'safe'],
         ];
     }
 
@@ -67,7 +74,29 @@ class InstalacaoSearch extends Instalacao
             'concluida' => $this->concluida,
         ]);
     
-        $query->andFilterWhere(['like', 'status', $this->status]);
+        $query->andFilterWhere(['like', 'instalacao.status', $this->status]);
+
+
+        if ($this->filtroStatus) {
+            $query->andWhere(['instalacao.status' => $this->filtroStatus]);
+        }
+
+        if ($this->filtroConclusao !== null && $this->filtroConclusao !== '') {
+            $query->andWhere(['instalacao.concluida' => $this->filtroConclusao]);
+        }
+
+        if ($this->pedido_id) {
+            $query->andWhere(['instalacao.id_pedido' => $this->pedido_id]);
+        }
+        if ($this->data_agendada_inicio && $this->data_agendada_fim) {
+            $query->andFilterWhere(['between', 'data_agendada', $this->data_agendada_inicio, $this->data_agendada_fim]);
+        } elseif ($this->data_agendada_inicio) {
+            $query->andFilterWhere(['>=', 'data_agendada', $this->data_agendada_inicio]);
+        } elseif ($this->data_agendada_fim) {
+            $query->andFilterWhere(['<=', 'data_agendada', $this->data_agendada_fim]);
+        }
+        
+        
     
         return $dataProvider;
     }    

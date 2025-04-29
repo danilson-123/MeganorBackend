@@ -12,6 +12,12 @@ use app\models\Avaliacao;
  */
 class AvaliacaoSearch extends Avaliacao
 {
+    public $data_inicio;
+    public $data_fim;
+    public $produto_nome;
+    public $cliente_nome;
+    public $data_avaliacao_range;
+
     /**
      * {@inheritdoc}
      */
@@ -19,7 +25,7 @@ class AvaliacaoSearch extends Avaliacao
     {
         return [
             [['id_avaliacao', 'id_cliente', 'id_variacao', 'nota'], 'integer'],
-            [['comentario', 'data_avaliacao'], 'safe'],
+            [['comentario', 'data_avaliacao', 'data_inicio', 'data_fim', 'produto_nome', 'cliente_nome', 'data_avaliacao_range'], 'safe'],
         ];
     }
 
@@ -42,11 +48,14 @@ class AvaliacaoSearch extends Avaliacao
      */
     public function search($params, $formName = null)
     {
-        $query = Avaliacao::find();
+        $query = Avaliacao::find()
+        ->alias('a') // importante para alias do model principal
+        ->joinWith(['cliente c']) // adiciona join com alias 'c'
+        ->joinWith(['variacao.produto p']); // adiciona join com alias 'p'
     
         // Restringe resultados para o cliente autenticado
         if (Yii::$app->user->identity->perfil === 'cliente') {
-            $query->andWhere(['id_cliente' => Yii::$app->user->identity->id]);
+            $query->andWhere(['a.id_cliente' => Yii::$app->user->identity->id]);
         }
     
         $dataProvider = new ActiveDataProvider([
@@ -61,16 +70,27 @@ class AvaliacaoSearch extends Avaliacao
     
         // Filtros padrão
         $query->andFilterWhere([
-            'id_avaliacao' => $this->id_avaliacao,
-            'id_cliente' => $this->id_cliente,
-            'id_variacao' => $this->id_variacao,
-            'nota' => $this->nota,
-            'data_avaliacao' => $this->data_avaliacao,
+            'a.id_avaliacao' => $this->id_avaliacao,
+            'a.id_cliente' => $this->id_cliente,
+            'a.id_variacao' => $this->id_variacao,
+            'a.nota' => $this->nota,
+            'a.data_avaliacao' => $this->data_avaliacao,
         ]);
     
-        $query->andFilterWhere(['like', 'comentario', $this->comentario]);
+        $query->andFilterWhere(['like', 'a.comentario', $this->comentario])
+            ->andFilterWhere(['like', 'c.nome', $this->cliente_nome])
+            ->andFilterWhere(['like', 'p.nome', $this->produto_nome]);
+    
+            if (!empty($this->data_avaliacao_range) && strpos($this->data_avaliacao_range, 'até') !== false) {
+                [$start, $end] = array_map('trim', explode('até', $this->data_avaliacao_range));
+                if ($start && $end) {
+                    $query->andWhere(['between', 'a.data_avaliacao', $start, $end]);
+                }
+            }
+            
     
         return $dataProvider;
     }
+    
     
 }

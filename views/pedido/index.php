@@ -4,6 +4,7 @@ use yii\helpers\Html;
 use yii\grid\GridView;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
+use yii\widgets\ActiveForm;
 
 $this->title = 'Pedidos';
 $this->params['breadcrumbs'][] = $this->title;
@@ -19,6 +20,32 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
             <?= Html::a('Criar Pedido', ['create'], ['class' => 'btn btn-success']) ?>
         </p>
     <?php endif; ?>
+
+    <div class="card card-body mb-3">
+    <?php $form = ActiveForm::begin([
+        'method' => 'get',
+        'action' => ['index'],
+    ]); ?>
+
+    <?= $form->field($searchModel, 'filtro_geral')->dropDownList([
+        '' => 'Todos',
+        'hoje' => 'Data de Hoje',
+        'ultimos_7' => 'Últimos 7 dias',
+        'ultimos_30' => 'Últimos 30 dias',
+        'Pendente' => 'Status: Pendente',
+        'Confirmado' => 'Status: Confirmado',
+        'Enviado' => 'Status: Enviado',
+        'Entregue' => 'Status: Entregue',
+        'Cancelado' => 'Status: Cancelado',
+    ], ['prompt' => 'Escolha'])->label('Filtro Geral') ?>
+
+    <div class="form-group mt-2">
+        <?= Html::submitButton('Aplicar Filtro', ['class' => 'btn btn-primary']) ?>
+        <?= Html::a('Resetar', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
+    </div>
+
+    <?php ActiveForm::end(); ?>
+</div>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,

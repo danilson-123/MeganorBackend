@@ -12,6 +12,12 @@ use app\models\Itemcarrinho;
  */
 class ItemcarrinhoSearch extends Itemcarrinho
 {
+    public $quantidade_min;
+    public $quantidade_max;
+    public $estoque_baixo; 
+    public $cliente_nome; 
+    public $filtroGeral;
+
     /**
      * {@inheritdoc}
      */
@@ -19,6 +25,11 @@ class ItemcarrinhoSearch extends Itemcarrinho
     {
         return [
             [['id_item', 'id_carrinho', 'id_variacao', 'quantidade'], 'integer'],
+            [['quantidade_min', 'quantidade_max'], 'integer'],
+            [['cliente_nome'], 'safe'],
+            [['estoque_baixo'], 'boolean'],
+            [['filtroGeral'], 'safe'],
+
         ];
     }
 
@@ -64,7 +75,37 @@ class ItemcarrinhoSearch extends Itemcarrinho
             'itemcarrinho.id_variacao' => $this->id_variacao,
             'itemcarrinho.quantidade' => $this->quantidade,
         ]);
-    
+    // Filtros adicionais baseados no dropdown "filtroGeral"
+switch ($this->filtroGeral) {
+    case 'estoque_baixo':
+        $query->joinWith('variacao.produto p');
+        $query->andWhere(['<=', 'p.stock', 5]);
+        break;
+
+    case 'estoque_normal':
+        $query->joinWith('variacao.produto p');
+        $query->andWhere(['>', 'p.stock', 5]);
+        break;
+
+    case 'poucos_itens':
+        $query->andWhere(['<', 'itemcarrinho.quantidade', 10]);
+        break;
+
+    case 'muitos_itens':
+        $query->andWhere(['>=', 'itemcarrinho.quantidade', 10]);
+        break;
+}
+// Se Secretário ou Gerente, permitir filtrar por nome do cliente
+if (Yii::$app->user->identity->perfil === 'secretario' || Yii::$app->user->identity->perfil === 'gerente') {
+    if ($this->cliente_nome) {
+        $query->joinWith(['carrinho.cliente cl']);
+        $query->andWhere(['like', 'cl.nome', $this->cliente_nome]);
+    }
+} else {
+    // Se for cliente, restringir pelo seu próprio id
+    $query->andWhere(['carrinho.id_cliente' => Yii::$app->user->identity->id]);
+}
+
         return $dataProvider;
     }
     

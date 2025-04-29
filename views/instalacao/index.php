@@ -4,6 +4,7 @@ use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use yii\grid\GridView;
+use yii\widgets\ActiveForm;
 
 $this->title = 'Instalações';
 $this->params['breadcrumbs'][] = $this->title;
@@ -16,6 +17,53 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
         <p><?= Html::a('Criar Instalação', ['create'], ['class' => 'btn btn-success']) ?></p>
     <?php endif; ?>
+
+    <?php $form = ActiveForm::begin([
+    'method' => 'get',
+    'action' => ['index'],
+]); ?>
+
+<div class="row">
+    <div class="col-md-3">
+        <?= $form->field($searchModel, 'filtroStatus')->dropDownList([
+            '' => 'Todos os Status',
+            'pendente' => 'Pendente',
+            'agendada' => 'Agendada',
+            'concluida' => 'Concluída',
+            'cancelada' => 'Cancelada',
+        ]) ?>
+    </div>
+
+    <div class="col-md-3">
+        <?= $form->field($searchModel, 'filtroConclusao')->dropDownList([
+            '' => 'Todas',
+            '1' => 'Concluídas',
+            '0' => 'Não Concluídas',
+        ]) ?>
+    </div>
+
+    <div class="col-md-3">
+        <?= $form->field($searchModel, 'pedido_id')->textInput(['placeholder' => 'ID do Pedido']) ?>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-3">
+        <?= $form->field($searchModel, 'data_agendada_inicio')->input('date') ?>
+    </div>
+
+    <div class="col-md-3">
+        <?= $form->field($searchModel, 'data_agendada_fim')->input('date') ?>
+    </div>
+
+    <div class="col-md-3" style="padding-top: 24px;">
+        <?= Html::submitButton('Filtrar', ['class' => 'btn btn-primary']) ?>
+        <?= Html::a('Limpar Filtros', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
+    </div>
+</div>
+
+
+<?php ActiveForm::end(); ?>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
