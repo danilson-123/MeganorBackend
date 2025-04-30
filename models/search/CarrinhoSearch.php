@@ -42,7 +42,8 @@ class CarrinhoSearch extends Carrinho
      */
     public function search($params, $formName = null)
     {
-        $query = Carrinho::find();
+        $query = Carrinho::find()
+        ->with(['cliente', 'itemcarrinhos.variacao.produto']); // Relações carregadas
     
         // Restrição para clientes: só vêem os próprios carrinhos
         if (Yii::$app->user->identity->perfil === 'cliente') {

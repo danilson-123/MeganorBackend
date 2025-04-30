@@ -45,6 +45,8 @@ class CarrinhoController extends Controller
         $searchModel->id_cliente = Yii::$app->user->identity->id;
 
         $dataProvider = $searchModel->search($this->request->queryParams);
+        $dataProvider->query->with(['cliente', 'itemcarrinhos.variacao.produto']);
+
 
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -120,10 +122,21 @@ class CarrinhoController extends Controller
     return $this->redirect(['index']);
 }
 
-
+/**
+ * Finds the Carrinho model based on its primary key value.
+ *
+ * @param int $id Id Carrinho
+ * @return Carrinho the loaded model
+ * @throws NotFoundHttpException if the model cannot be found
+ */
     protected function findModel($id)
     {
-        $model = Carrinho::findOne($id);
+           /** @var Carrinho|null $model */
+    $model = Carrinho::find()
+    ->with(['cliente', 'itemcarrinhos.variacao.produto']) // Eager loading de relações necessárias
+    ->where(['id_carrinho' => $id])
+    ->one();
+
     
         if ($model === null) {
             throw new NotFoundHttpException('Carrinho não encontrado.');

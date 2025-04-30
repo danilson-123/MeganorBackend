@@ -80,4 +80,23 @@ class Metodoenvio extends \yii\db\ActiveRecord
         return $this->hasMany(Pedido::class, ['id_envio' => 'id_envio']);
     }
 
+    /**
+ * Retorna a contagem de pedidos associados a este método de envio.
+ * @return int
+ */
+public function getTotalPedidos()
+{
+    return $this->getPedidos()->count();
+}
+
+/**
+ * Retorna o ID do primeiro pedido associado, ou null se não existir.
+ * @return int|null
+ */
+public function getPrimeiroPedidoId()
+{
+    return $this->pedidos[0]->id_pedido ?? null;
+}
+
+
 }

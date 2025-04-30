@@ -30,15 +30,40 @@ $this->params['breadcrumbs'][] = $this->title;
     <?php endif; ?>
 
     <?= DetailView::widget([
-        'model' => $model,
-        'attributes' => [
-            'id_cliente',
-            'nome',
-            'email:email',
-            'telefone',
-            'data_registo',
-            'ativo:boolean',
-            'ultimo_acesso',
+    'model' => $model,
+    'attributes' => [
+        'id_cliente',
+        'nome',
+        'email:email',
+        'telefone',
+        'data_registo',
+        'ativo:boolean',
+        'ultimo_acesso',
+        [
+            'label' => 'Número de Avaliações',
+            'value' => count($model->avaliacaos),
         ],
-    ]) ?>
+        [
+            'label' => 'Número de Carrinhos',
+            'value' => count($model->carrinhos),
+        ],
+        [
+            'label' => 'Número de Endereços',
+            'value' => count($model->enderecos),
+        ],
+        [
+            'label' => 'Número de Mensagens',
+            'value' => count($model->mensagems),
+        ],
+        [
+            'label' => 'Número de Notificações',
+            'value' => count($model->notificacaos),
+        ],
+        [
+            'label' => 'Número de Pedidos',
+            'value' => count($model->pedidos),
+        ],
+    ],
+]) ?>
+
 </div>

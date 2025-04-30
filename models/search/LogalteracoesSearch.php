@@ -12,6 +12,8 @@ use app\models\Logalteracoes;
 class LogalteracoesSearch extends Logalteracoes
 {
     public $filtroGeral;
+    public $nome_funcionario;
+
     /**
      * {@inheritdoc}
      */
@@ -20,7 +22,7 @@ class LogalteracoesSearch extends Logalteracoes
         return [
             [['id_log', 'id_funcionario'], 'integer'],
             [['entidade', 'descricao', 'data'], 'safe'],
-            [['filtroGeral'], 'safe'],
+            [['nome_funcionario', 'filtroGeral'], 'safe'],
         ];
     }
 
@@ -43,12 +45,12 @@ class LogalteracoesSearch extends Logalteracoes
      */
     public function search($params, $formName = null)
     {
-        $query = Logalteracoes::find();
+        $query = Logalteracoes::find()->joinWith('funcionario');
     
         // Se for secretário, restringe aos próprios logs
-        if (Yii::$app->user->identity->perfil === 'secretario') {
-            $query->andWhere(['id_funcionario' => Yii::$app->user->identity->id]);
-        }
+        if ($this->nome_funcionario) {
+            $query->andWhere(['like', 'funcionario.nome', $this->nome_funcionario]);
+        }        
     
         $dataProvider = new ActiveDataProvider([
             'query' => $query,

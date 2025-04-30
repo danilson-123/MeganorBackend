@@ -48,7 +48,8 @@ class PermissaoController extends Controller
     {
         $searchModel = new PermissaoSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
-
+        $dataProvider->query->joinWith('funcionario');
+        
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
@@ -113,7 +114,10 @@ class PermissaoController extends Controller
 
     protected function findModel($id)
     {
-        $model = Permissao::findOne(['id_permissao' => $id]);
+        $model = Permissao::find()
+        ->with('funcionario')
+        ->where(['id_permissao' => $id])
+        ->one();
     
         if ($model === null) {
             throw new NotFoundHttpException('Permissão não encontrada.');

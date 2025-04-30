@@ -50,8 +50,10 @@ class CategoriaSearch extends Categoria
      */
     public function search($params, $formName = null)
     {
-        $query = Categoria::find()->alias('c');
-        $joinProdutos = false;
+        $query = Categoria::find()
+    ->alias('c')
+    ->with(['produtos']); // Eager loading produtos
+
 
         // add conditions that should always apply here
 

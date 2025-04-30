@@ -54,6 +54,10 @@ class NotificacaoController extends Controller
     $searchModel = new NotificacaoSearch();
     $user = Yii::$app->user->identity;
 
+    $dataProvider = $searchModel->search($this->request->queryParams);
+$dataProvider->query->with(['cliente', 'funcionario']); 
+
+
     // Cliente vê apenas suas notificações
     if ($user->perfil === 'cliente') {
         $searchModel->id_cliente = $user->id;
@@ -141,7 +145,11 @@ class NotificacaoController extends Controller
 
     protected function findModel($id)
 {
-    $model = Notificacao::findOne(['id_notificacao' => $id]);
+   
+    $model = Notificacao::find()
+        ->with(['cliente', 'funcionario'])
+        ->where(['id_notificacao' => $id])
+        ->one();
 
     if ($model === null) {
         throw new NotFoundHttpException('A notificação não foi encontrada.');

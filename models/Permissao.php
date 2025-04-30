@@ -109,4 +109,14 @@ public function beforeDelete()
         return $this->hasOne(Funcionario::class, ['id_funcionario' => 'id_funcionario']);
     }
 
+    /**
+     * Retorna o nome do funcionário ou '---'
+     *
+     * @return string
+     */
+    public function getNomeFuncionario()
+    {
+        return $this->funcionario->nome ?? '---';
+    }
+
 }

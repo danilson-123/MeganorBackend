@@ -41,7 +41,7 @@ class MetodoenvioSearch extends Metodoenvio
      */
     public function search($params, $formName = null)
 {
-    $query = Metodoenvio::find();
+    $query = Metodoenvio::find()->joinWith('pedidos');
 
     $dataProvider = new ActiveDataProvider([
         'query' => $query,

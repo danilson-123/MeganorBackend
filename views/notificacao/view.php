@@ -53,6 +53,15 @@ if ($isMensagem) {
         'lida:boolean',
         //'id_cliente',
         //'id_funcionario',
+        [
+            'label' => 'Cliente',
+            'value' => $model->nomeCliente ?? '---',
+        ],
+        [
+            'label' => 'Funcionário',
+            'value' => $model->nomeFuncionario ?? '---',
+        ],
+        
     ],
 ]) ?>
 

@@ -48,6 +48,14 @@ class ClienteController extends Controller
 
     $searchModel = new ClienteSearch();
     $dataProvider = $searchModel->search($this->request->queryParams);
+    $dataProvider->query->with([
+        'avaliacaos',
+        'carrinhos',
+        'enderecos',
+        'mensagems',
+        'notificacaos',
+        'pedidos'
+    ]);
 
     return $this->render('index', [
         'searchModel' => $searchModel,
@@ -115,10 +123,27 @@ class ClienteController extends Controller
         return $this->redirect(['index']);
     }
     
-
+    /**
+    * Finds the Cliente model based on its primary key value.
+    *
+    * @param int $id Id Cliente
+    * @return Cliente the loaded model
+    * @throws NotFoundHttpException if the model cannot be found
+    */
     protected function findModel($id)
     {
-        $model = Cliente::findOne(['id_cliente' => $id]);
+          /** @var Cliente|null $model */
+    $model = Cliente::find()
+    ->with([
+        'avaliacaos',
+        'carrinhos',
+        'enderecos',
+        'mensagems',
+        'notificacaos',
+        'pedidos'
+    ]) // Carrega todas as relações principais
+    ->where(['id_cliente' => $id])
+    ->one();
     
         if ($model === null) {
             throw new NotFoundHttpException('O cliente solicitado não foi encontrado.');

@@ -20,11 +20,26 @@ $this->params['breadcrumbs'][] = $this->title;
         ]) ?>
     </p>
     <?= DetailView::widget([
-        'model' => $model,
-        'attributes' => [
-            'id_categoria',
-            'nome',
-            'descricao:ntext',
+    'model' => $model,
+    'attributes' => [
+        'id_categoria',
+        'nome',
+        'descricao:ntext',
+        [
+            'label' => 'Produtos da Categoria',
+            'format' => 'raw',
+            'value' => function($model) {
+                if (empty($model->produtos)) {
+                    return '(Nenhum produto cadastrado)';
+                }
+                $lista = '';
+                foreach ($model->produtos as $produto) {
+                    $lista .= Html::encode($produto->nome) . '<br>';
+                }
+                return $lista;
+            },
         ],
-    ]) ?>
+    ],
+]) ?>
+
 </div>

@@ -43,7 +43,8 @@ class LogalteracoesController extends Controller
     {
         $searchModel = new LogalteracoesSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
-
+        $dataProvider->query->with('funcionario');
+        
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
@@ -107,7 +108,10 @@ class LogalteracoesController extends Controller
 
     protected function findModel($id)
     {
-        $model = Logalteracoes::findOne(['id_log' => $id]);
+        $model = Logalteracoes::find()
+        ->with('funcionario')
+        ->where(['id_log' => $id])
+        ->one();
     
         if ($model === null) {
             throw new NotFoundHttpException('O log de alteração não foi encontrado.');

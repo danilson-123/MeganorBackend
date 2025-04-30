@@ -27,7 +27,10 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
         'model' => $model,
         'attributes' => [
             'id_permissao',
-            'id_funcionario',
+            [
+                'label' => 'Funcionário',
+                'value' => $model->nomeFuncionario,
+            ],
             'descricao',
         ],
     ]) ?>

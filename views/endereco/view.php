@@ -29,13 +29,34 @@ $this->params['breadcrumbs'][] = $this->title;
     </p>
 
     <?= DetailView::widget([
-        'model' => $model,
-        'attributes' => [
-            'id_endereco',
-            'rua',
-            'cidade',
-            'codigo_postal',
-            'pais',
+    'model' => $model,
+    'attributes' => [
+        'id_endereco',
+        [
+            'label' => 'Cliente',
+            'value' => function($model) {
+                return $model->cliente->nome ?? '(Cliente não informado)';
+            },
         ],
-    ]) ?>
+        'rua',
+        'cidade',
+        'codigo_postal',
+        'pais',
+        [
+            'label' => 'Pedidos ligados a este endereço',
+            'format' => 'raw',
+            'value' => function($model) {
+                if (empty($model->pedidos)) {
+                    return '(Nenhum pedido associado)';
+                }
+                $lista = '';
+                foreach ($model->pedidos as $pedido) {
+                    $lista .= 'Pedido #' . Html::encode($pedido->id_pedido) . '<br>';
+                }
+                return $lista;
+            },
+        ],
+    ],
+]) ?>
+
 </div>

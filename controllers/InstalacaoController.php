@@ -59,7 +59,8 @@ class InstalacaoController extends Controller
         }
     
         $dataProvider = $searchModel->search($params);
-    
+        $dataProvider->query->with(['pedido.cliente']);
+
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
@@ -231,10 +232,20 @@ class InstalacaoController extends Controller
         return $this->redirect(['index']);
     }
     
-
+/**
+ * Encontra o modelo de Instalação com relações carregadas.
+ *
+ * @param integer $id
+ * @return Instalacao o modelo carregado
+ * @throws NotFoundHttpException se o modelo não for encontrado
+ */
     protected function findModel($id)
 {
-    $model = Instalacao::findOne(['id_instalacao' => $id]);
+   
+    $model = Instalacao::find()
+        ->where(['id_instalacao' => $id])
+        ->with(['pedido.cliente']) // Carregamento antecipado das relações
+        ->one();
 
     if ($model === null) {
         throw new NotFoundHttpException('Instalação não encontrada.');

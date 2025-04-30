@@ -80,4 +80,14 @@ class Logalteracoes extends \yii\db\ActiveRecord
         return $this->hasOne(Funcionario::class, ['id_funcionario' => 'id_funcionario']);
     }
 
+    /**
+ * Nome do funcionário responsável (atalho).
+ * @return string|null
+ */
+public function getNomeFuncionario()
+{
+    return $this->funcionario->nome ?? null;
+}
+
+
 }

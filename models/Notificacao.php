@@ -117,4 +117,22 @@ public function beforeDelete()
         return $this->hasOne(Funcionario::class, ['id_funcionario' => 'id_funcionario']);
     }
 
+    /**
+ * Nome do cliente associado à notificação.
+ * @return string|null
+ */
+public function getNomeCliente()
+{
+    return $this->cliente->nome ?? null;
+}
+
+/**
+ * Nome do funcionário associado à notificação.
+ * @return string|null
+ */
+public function getNomeFuncionario()
+{
+    return $this->funcionario->nome ?? null;
+}
+
 }

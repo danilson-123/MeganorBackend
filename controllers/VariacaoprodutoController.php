@@ -51,7 +51,8 @@ class VariacaoprodutoController extends Controller
         }
     
         $dataProvider = $searchModel->search($this->request->queryParams);
-    
+        $dataProvider->query->with(['produto.categoria']);
+        
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
@@ -117,7 +118,10 @@ class VariacaoprodutoController extends Controller
 
     protected function findModel($id)
     {
-        $model = Variacaoproduto::findOne(['id_variacao' => $id]);
+        $model = Variacaoproduto::find()
+        ->with(['produto.categoria']) // eager loading para evitar N+1
+        ->where(['id_variacao' => $id])
+        ->one();
     
         if ($model === null) {
             throw new NotFoundHttpException('A variação solicitada não existe.');

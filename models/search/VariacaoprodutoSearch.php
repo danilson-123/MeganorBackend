@@ -49,7 +49,11 @@ class VariacaoprodutoSearch extends Variacaoproduto
      */
     public function search($params, $formName = null)
     {
-        $query = Variacaoproduto::find()->joinWith(['produto.categoria']);
+        $query = Variacaoproduto::find()
+        ->joinWith(['produto categoria' => function($q) {
+            $q->joinWith('categoria');
+        }]);
+    
     
         $dataProvider = new ActiveDataProvider([
             'query' => $query,

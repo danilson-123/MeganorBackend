@@ -56,6 +56,7 @@ class ProdutoController extends Controller
     }
 
     $dataProvider = $searchModel->search($this->request->queryParams);
+    $dataProvider->query->with(['categoria']);
     
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -122,7 +123,10 @@ class ProdutoController extends Controller
 
     protected function findModel($id)
     {
-        $model = Produto::findOne(['id_produto' => $id]);
+        $model = Produto::find()
+        ->with(['categoria']) // Pré-carregamento da relação
+        ->where(['id_produto' => $id])
+        ->one();
     
         if ($model === null) {
             throw new NotFoundHttpException('O produto solicitado não existe.');

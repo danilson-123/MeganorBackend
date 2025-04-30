@@ -55,6 +55,7 @@ class EnderecoController extends Controller
         }
 
         $dataProvider = $searchModel->search($this->request->queryParams);
+        $dataProvider->query->with(['cliente']);
 
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -113,7 +114,11 @@ class EnderecoController extends Controller
 
     protected function findModel($id)
 {
-    $model = Endereco::findOne(['id_endereco' => $id]);
+    $model = Endereco::find()
+    ->with(['cliente', 'pedidos'])
+    ->where(['id_endereco' => $id])
+    ->one();
+
 
     if ($model === null) {
         throw new NotFoundHttpException('Endereço não encontrado.');
@@ -128,11 +133,21 @@ class EnderecoController extends Controller
     return $model;
 }
 
+/**
+ * Finds the Endereco model based on its primary key value.
+ *
+ * @param int $id Id Endereco
+ * @return Endereco the loaded model
+ * @throws NotFoundHttpException if the model cannot be found
+ */
 
     protected function verificarPermissao($model)
     {
-        $perfil = Yii::$app->user->identity->perfil;
-        $userId = Yii::$app->user->identity->id;
+         /** @var Endereco|null $model */
+
+    $perfil = Yii::$app->user->identity->perfil;
+    $userId = Yii::$app->user->identity->id;
+
 
         if ($perfil === 'cliente' && $model->id_cliente !== $userId) {
             throw new ForbiddenHttpException('Você não tem permissão para acessar este endereço.');

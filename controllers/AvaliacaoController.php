@@ -71,6 +71,9 @@ class AvaliacaoController extends Controller
         }
     
         $dataProvider = $searchModel->search($this->request->queryParams);
+
+        $dataProvider->query->with(['cliente', 'variacao.produto']); // <-- força o carregamento otimizado
+
     
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -199,8 +202,12 @@ class AvaliacaoController extends Controller
 
      protected function findModel($id)
      {
-         $model = Avaliacao::findOne(['id_avaliacao' => $id]);
-     
+           /** @var Avaliacao|null $model */
+           $model = Avaliacao::find()
+           ->with(['cliente', 'variacao.produto'])
+           ->where(['id_avaliacao' => $id])
+           ->one();
+       
          if ($model === null) {
              throw new NotFoundHttpException('A avaliação não foi encontrada.');
          }

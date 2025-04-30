@@ -30,12 +30,23 @@ $this->params['breadcrumbs'][] = $this->title;
     </p>
 
     <?= DetailView::widget([
-        'model' => $model,
-        'attributes' => [
-            'id_item',
-            'id_carrinho',
-            'id_variacao',
-            'quantidade',
+    'model' => $model,
+    'attributes' => [
+        'id_item',
+        [
+            'label' => 'Cliente',
+            'value' => $model->carrinho->cliente->nome ?? 'Não encontrado',
         ],
-    ]) ?>
+        [
+            'label' => 'Produto',
+            'value' => $model->variacao->produto->nome ?? 'Não encontrado',
+        ],
+        [
+            'label' => 'Variação',
+            'value' => $model->variacao->descricao ?? 'Não encontrado',
+        ],
+        'quantidade',
+    ],
+]) ?>
+
 </div>

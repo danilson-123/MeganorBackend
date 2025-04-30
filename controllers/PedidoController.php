@@ -202,16 +202,28 @@ class PedidoController extends Controller
     return $this->redirect(['index']);
 }
 
-
-    protected function findModel($id)
+/**
+ * Busca segura do modelo Pedido pelo ID.
+ * Protege acesso conforme o perfil do usuário autenticado.
+ *
+ * @param integer $id
+ * @return Pedido
+ * @throws NotFoundHttpException se o modelo não for encontrado
+ * @throws ForbiddenHttpException se o usuário não tiver permissão
+ */
+protected function findModel($id)
 {
-    $model = Pedido::findOne(['id_pedido' => $id]);
+    // Otimiza com relações carregadas – evita N+1
+    $model = Pedido::find()
+        ->with(['cliente', 'metodo', 'envio', 'endereco'])
+        ->where(['id_pedido' => $id])
+        ->one();
 
     if ($model === null) {
-        throw new NotFoundHttpException('O pedido solicitado não existe.');
+        throw new NotFoundHttpException('O pedido solicitado não foi encontrado.');
     }
 
-    // Restringe acesso para clientes apenas aos seus próprios pedidos
+    // Restringe acesso para clientes: só podem ver seus próprios pedidos
     if (Yii::$app->user->identity->perfil === 'cliente' &&
         $model->id_cliente !== Yii::$app->user->identity->id) {
         throw new ForbiddenHttpException('Você não tem permissão para visualizar este pedido.');
@@ -219,6 +231,7 @@ class PedidoController extends Controller
 
     return $model;
 }
+
 
 protected function enviarNotificacaoStatus(Pedido $pedido)
 {

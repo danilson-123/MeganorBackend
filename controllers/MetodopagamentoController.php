@@ -47,6 +47,7 @@ class MetodopagamentoController extends Controller
     {
         $searchModel = new MetodopagamentoSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
+        $dataProvider->query->with('pedidos');
 
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -117,7 +118,10 @@ class MetodopagamentoController extends Controller
 
     protected function findModel($id)
     {
-        $model = Metodopagamento::findOne(['id_metodo' => $id]);
+        $model = Metodopagamento::find()
+        ->with('pedidos') 
+        ->where(['id_metodo' => $id])
+        ->one();
     
         if ($model === null) {
             throw new NotFoundHttpException('Método de pagamento não encontrado.');

@@ -24,13 +24,23 @@ $this->params['breadcrumbs'][] = $this->title;
     </p>
 
     <?= DetailView::widget([
-        'model' => $model,
-        'attributes' => [
-            'id_instalacao',
-            'id_pedido',
-            'data_agendada',
-            'status',
-            'concluida',
+    'model' => $model,
+    'attributes' => [
+        'id_instalacao',
+        'data_agendada',
+        'status',
+        'concluida:boolean',
+
+        // Propriedade de navegação avançada
+        [
+            'label' => 'Nome do Cliente',
+            'value' => $model->pedido->cliente->nome ?? 'Não disponível',
         ],
-    ]) ?>
+        [
+            'label' => 'Email do Cliente',
+            'value' => $model->pedido->cliente->email ?? 'Não disponível',
+        ],
+    ],
+]) ?>
+
 </div>

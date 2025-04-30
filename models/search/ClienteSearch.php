@@ -48,7 +48,15 @@ class ClienteSearch extends Cliente
      */
     public function search($params, $formName = null)
     {
-        $query = Cliente::find();
+        $query = Cliente::find()
+        ->with([
+            'avaliacaos',
+            'carrinhos',
+            'enderecos',
+            'mensagems',
+            'notificacaos',
+            'pedidos'
+        ]);
     
         // Se for cliente, restringe à própria conta
         if (Yii::$app->user->identity->perfil === 'cliente') {

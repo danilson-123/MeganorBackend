@@ -86,4 +86,13 @@ class Mensagem extends \yii\db\ActiveRecord
         return $this->hasOne(Cliente::class, ['id_cliente' => 'id_cliente']);
     }
 
+    /**
+ * Nome do cliente (atalho com tratamento de null).
+ * @return string|null
+ */
+public function getNomeCliente()
+{
+    return $this->cliente->nome ?? null;
+}
+
 }

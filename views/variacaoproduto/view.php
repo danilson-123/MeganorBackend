@@ -27,7 +27,19 @@ $this->params['breadcrumbs'][] = $this->title;
         'model' => $model,
         'attributes' => [
             'id_variacao',
-            'id_produto',
+            [
+                'label' => 'Produto',
+                'value' => function($model) {
+                    return $model->produto ? $model->produto->nome : '(Não definido)';
+                },
+            ],
+            [
+                'label' => 'Categoria',
+                'value' => function($model) {
+                    return $model->produto && $model->produto->categoria ? $model->produto->categoria->nome : '(Não definida)';
+                },
+            ],
+            
             'cor',
             'tamanho',
             'motor',

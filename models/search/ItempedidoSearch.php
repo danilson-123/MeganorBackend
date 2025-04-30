@@ -53,7 +53,10 @@ class ItempedidoSearch extends Itempedido
     
      public function search($params)
      {
-         $query = Itempedido::find()->joinWith(['pedido', 'variacao.produto']);
+        $query = Itempedido::find()
+    ->joinWith(['pedido.cliente', 'variacao.produto'])
+    ->with(['pedido', 'variacao']);
+
      
          // Restringir para clientes: só ver itens dos seus pedidos
          if (Yii::$app->user->identity->perfil === 'cliente') {

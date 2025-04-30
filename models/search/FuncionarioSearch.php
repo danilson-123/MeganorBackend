@@ -44,7 +44,8 @@ class FuncionarioSearch extends Funcionario
      */
     public function search($params, $formName = null)
     {
-        $query = Funcionario::find();
+        $query = Funcionario::find()
+        ->with(['logalteracoes', 'notificacaos']); 
 
         // add conditions that should always apply here
 

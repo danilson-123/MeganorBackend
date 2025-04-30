@@ -119,4 +119,15 @@ class Variacaoproduto extends \yii\db\ActiveRecord
         return $this->hasOne(Produto::class, ['id_produto' => 'id_produto']);
     }
 
+    /**
+ * Retorna a categoria a que o produto pertence.
+ * 
+ * @return \yii\db\ActiveQuery|\app\models\Categoria
+ */
+public function getCategoria()
+{
+    return $this->hasOne(Categoria::class, ['id_categoria' => 'id_categoria']);
+}
+
+
 }

@@ -106,4 +106,20 @@ public function beforeDelete()
         return $this->hasMany(Itemcarrinho::class, ['id_carrinho' => 'id_carrinho']);
     }
 
+    /**
+ * Retorna todos os produtos presentes no carrinho, via variações.
+ * 
+ * @return Produto[]
+ */
+public function getProdutos()
+{
+    return Produto::find()
+        ->joinWith('variacaoprodutos')
+        ->where(['variacaoproduto.id_variacao' => 
+            \yii\helpers\ArrayHelper::getColumn($this->itemcarrinhos, 'id_variacao')
+        ])
+        ->all();
+}
+
+
 }

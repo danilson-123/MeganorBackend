@@ -49,7 +49,9 @@ public $data_agendada_fim;
      */
     public function search($params)
     {
-        $query = Instalacao::find()->joinWith('pedido');
+        $query = Instalacao::find()
+        ->joinWith('pedido') // Necessário para aplicar filtros relacionados
+        ->with(['pedido.cliente']); // Carregamento antecipado das relações
     
         // Se cliente, restringe aos próprios pedidos
         if (Yii::$app->user->identity->perfil === 'cliente') {

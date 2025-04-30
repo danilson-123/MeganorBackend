@@ -12,6 +12,7 @@ use app\models\Permissao;
 class PermissaoSearch extends Permissao
 {
     public $filtro_geral; 
+    public $nome_funcionario;
     /**
      * {@inheritdoc}
      */
@@ -19,7 +20,7 @@ class PermissaoSearch extends Permissao
     {
         return [
             [['id_permissao', 'id_funcionario'], 'integer'],
-            [['descricao', 'filtro_geral'], 'safe'],
+            [['descricao', 'filtro_geral', 'nome_funcionario'], 'safe'],
         ];
     }
 
@@ -42,7 +43,7 @@ class PermissaoSearch extends Permissao
      */
     public function search($params, $formName = null)
     {
-        $query = Permissao::find();
+        $query = Permissao::find()->joinWith('funcionario');
     
         // SECRETÁRIO vê apenas as suas permissões
         if (Yii::$app->user->identity->perfil === 'secretario') {
@@ -60,8 +61,8 @@ class PermissaoSearch extends Permissao
         }
     
         $query->andFilterWhere([
-            'id_permissao' => $this->id_permissao,
-            'id_funcionario' => $this->id_funcionario,
+            'permissao.id_permissao' => $this->id_permissao,
+            'permissao.id_funcionario' => $this->id_funcionario,
         ]);
     
         if ($this->filtro_geral) {
@@ -87,7 +88,8 @@ class PermissaoSearch extends Permissao
             }
         }
 
-        $query->andFilterWhere(['like', 'descricao', $this->descricao]);
+        $query->andFilterWhere(['like', 'permissao.descricao', $this->descricao])
+        ->andFilterWhere(['like', 'funcionario.nome', $this->nome_funcionario]);
     
         return $dataProvider;
     }

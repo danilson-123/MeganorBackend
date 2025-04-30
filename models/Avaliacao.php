@@ -117,10 +117,16 @@ public function beforeDelete()
         return $this->hasOne(Variacaoproduto::class, ['id_variacao' => 'id_variacao']);
     }
 
-    public function getProduto()
+  /**
+ * Retorna o produto associado via variação.
+ * 
+ * @return \yii\db\ActiveQuery|\app\models\Produto
+ */
+public function getProduto()
 {
     return $this->hasOne(Produto::class, ['id_produto' => 'id_produto'])
                 ->via('variacao');
 }
+
 
 }

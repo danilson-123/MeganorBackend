@@ -55,6 +55,8 @@ class MensagemController extends Controller
         }
 
         $dataProvider = $searchModel->search($this->request->queryParams);
+        $dataProvider->query->with('cliente');
+
         return $this->render('index', compact('searchModel', 'dataProvider'));
     }
 
@@ -208,7 +210,10 @@ $notificacao->save();
 
     protected function findModel($id)
     {
-        $model = Mensagem::findOne(['id_mensagem' => $id]);
+        $model = Mensagem::find()
+        ->with('cliente') //otimização
+        ->where(['id_mensagem' => $id])
+        ->one();
     
         if ($model === null) {
             throw new NotFoundHttpException('A mensagem não foi encontrada.');

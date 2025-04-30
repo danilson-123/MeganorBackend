@@ -37,16 +37,23 @@ $this->params['breadcrumbs'][] = $this->title;
     </p>
 
     <?= DetailView::widget([
-        'model' => $model,
-        'attributes' => [
-            'id_mensagem',
-            'id_cliente',
-            'assunto',
-            'conteudo:ntext',
-            'data_envio',
-            'respondido:boolean',
+    'model' => $model,
+    'attributes' => [
+        'id_mensagem',
+        [
+            'label' => 'Nome do Cliente',
+            'value' => $model->cliente->nome ?? 'N/D',
         ],
-    ]) ?>
+        'assunto',
+        'conteudo:ntext',
+        'data_envio',
+        [
+            'attribute' => 'respondido',
+            'value' => $model->respondido ? 'Sim' : 'Não',
+        ],
+    ],
+]) ?>
+
 
 <?php if (in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente']) && !$model->respondido): ?>
     <p><?= Html::a('Responder', ['responder', 'id' => $model->id_mensagem], ['class' => 'btn btn-success']) ?></p>

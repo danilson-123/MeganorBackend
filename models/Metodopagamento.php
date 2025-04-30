@@ -75,4 +75,14 @@ class Metodopagamento extends \yii\db\ActiveRecord
         return $this->hasMany(Pedido::class, ['id_metodo' => 'id_metodo']);
     }
 
+    /**
+ * Retorna a quantidade de pedidos associados a este método.
+ * @return int
+ */
+public function getTotalPedidos()
+{
+    return $this->getPedidos()->count();
+}
+
+
 }

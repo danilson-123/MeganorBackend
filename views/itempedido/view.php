@@ -3,6 +3,7 @@ use yii\helpers\Html;
 use yii\widgets\DetailView;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
+
 $this->title = "Item #{$model->id_item}";
 $this->params['breadcrumbs'][] = ['label' => 'Itens', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
@@ -25,10 +26,24 @@ $this->params['breadcrumbs'][] = $this->title;
         'model' => $model,
         'attributes' => [
             'id_item',
-            'id_pedido',
-            'id_variacao',
             'quantidade',
             'preco_unitario',
+            [
+                'label' => 'Cliente',
+                'value' => $model->pedido->cliente->nome ?? 'N/D',
+            ],
+            [
+                'label' => 'Produto',
+                'value' => $model->variacao->produto->nome ?? 'N/D',
+            ],
+            [
+                'label' => 'Pedido ID',
+                'value' => $model->pedido->id_pedido ?? 'N/D',
+            ],
+            [
+                'label' => 'Variação',
+                'value' => $model->variacao->id_variacao ?? 'N/D',
+            ],
         ],
     ]) ?>
 </div>

@@ -35,7 +35,11 @@ $this->params['breadcrumbs'][] = $this->title;
             'entidade',
             'descricao:ntext',
             'data',
-            'id_funcionario',
+            [
+                'label' => 'Funcionário Responsável',
+                'value' => $model->funcionario->nome ?? 'N/D',
+            ],
+            
         ],
     ]) ?>
 </div>

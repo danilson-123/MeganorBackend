@@ -151,4 +151,23 @@ public function beforeDelete()
         return $this->hasOne(Variacaoproduto::class, ['id_variacao' => 'id_variacao']);
     }
 
+    /**
+ * Atalho para acessar o cliente do pedido.
+ * @return \yii\db\ActiveQuery|null
+ */
+public function getCliente()
+{
+    return $this->pedido ? $this->pedido->getCliente() : null;
+}
+
+/**
+ * Atalho para acessar o produto da variação.
+ * @return \yii\db\ActiveQuery|null
+ */
+public function getProduto()
+{
+    return $this->variacao ? $this->variacao->getProduto() : null;
+}
+
+
 }

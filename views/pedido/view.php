@@ -41,6 +41,15 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
             'data_confirmacao_pagamento',
             'created_at',
             'updated_at',
+            [
+                'label' => 'Nome do Cliente',
+                'value' => $model->cliente->nome ?? '---',
+            ],
+            [
+                'label' => 'Método de Pagamento',
+                'value' => $model->metodo->nome ?? '---',
+            ],
+            
         ],
     ]) ?>
 </div>

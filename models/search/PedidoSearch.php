@@ -12,6 +12,9 @@ use app\models\Pedido;
 class PedidoSearch extends Pedido
 {
     public $filtro_geral;
+    public $nome_cliente;
+public $nome_metodo;
+
     /**
      * {@inheritdoc}
      */
@@ -19,7 +22,7 @@ class PedidoSearch extends Pedido
     {
         return [
             [['id_pedido', 'id_cliente', 'id_endereco', 'id_metodo', 'id_envio', 'pagamento_confirmado'], 'integer'],
-            [['data_pedido', 'status', 'data_confirmacao_pagamento', 'created_at', 'updated_at', 'filtro_geral'], 'safe'],
+            [['data_pedido', 'status', 'data_confirmacao_pagamento', 'created_at', 'updated_at', 'filtro_geral', 'nome_cliente', 'nome_metodo'], 'safe'],
             [['total'], 'number'],
         ];
     }
@@ -43,7 +46,7 @@ class PedidoSearch extends Pedido
      */
     public function search($params, $formName = null)
     {
-        $query = Pedido::find();
+        $query = Pedido::find()->joinWith(['cliente', 'metodo']);
     
         // Restringe resultados para o cliente autenticado
         if (Yii::$app->user->identity->perfil === 'cliente') {
@@ -74,7 +77,9 @@ class PedidoSearch extends Pedido
             'updated_at' => $this->updated_at,
         ]);
     
-        $query->andFilterWhere(['like', 'status', $this->status]);
+        $query->andFilterWhere(['like', 'status', $this->status])
+        ->andFilterWhere(['like', 'cliente.nome', $this->nome_cliente])
+          ->andFilterWhere(['like', 'metodopagamento.nome', $this->nome_metodo]);
     
         if ($this->filtro_geral) {
             switch ($this->filtro_geral) {

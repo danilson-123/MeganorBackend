@@ -39,6 +39,11 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                 'attribute' => 'ativo',
                 'value' => $model->ativo ? 'Sim' : 'Não',
             ],
+            [
+                'label' => 'Total de Pedidos Associados',
+                'value' => $model->totalPedidos, // usa o getter criado
+            ],
+            
         ],
     ]) ?>
 

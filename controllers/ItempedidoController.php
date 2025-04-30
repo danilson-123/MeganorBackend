@@ -57,7 +57,8 @@ class ItempedidoController extends Controller
         }
 
         $dataProvider = $searchModel->search($this->request->queryParams);
-
+        $dataProvider->query->with(['pedido.cliente', 'variacao.produto']);
+        
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
@@ -128,7 +129,10 @@ class ItempedidoController extends Controller
 
     protected function findModel($id)
     {
-        $model = Itempedido::find()->with('pedido')->where(['id_item' => $id])->one();
+        $model = Itempedido::find()
+        ->with(['pedido.cliente', 'variacao.produto'])
+        ->where(['id_item' => $id])
+        ->one();
     
         if ($model === null) {
             throw new NotFoundHttpException('O item de pedido não foi encontrado.');

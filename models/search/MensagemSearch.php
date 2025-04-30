@@ -12,9 +12,11 @@ use app\models\Mensagem;
 class MensagemSearch extends Mensagem
 {
     public $filtroGeral;
+    public $nome_cliente;
     public $assunto_search;
     public $data_inicio;
     public $data_fim;
+
     /**
      * {@inheritdoc}
      */
@@ -22,7 +24,7 @@ class MensagemSearch extends Mensagem
     {
         return [
             [['id_mensagem', 'id_cliente', 'respondido'], 'integer'],
-            [['assunto', 'conteudo', 'data_envio', 'filtroGeral', 'assunto_search', 'data_inicio', 'data_fim'], 'safe'],
+            [['nome_cliente', 'assunto', 'conteudo', 'data_envio', 'filtroGeral', 'assunto_search', 'data_inicio', 'data_fim'], 'safe'],
         ];
     }
 
@@ -45,13 +47,17 @@ class MensagemSearch extends Mensagem
      */
     public function search($params, $formName = null)
     {
-        $query = Mensagem::find();
-    
-        // Restrição para clientes: só veem suas mensagens
+        $query = Mensagem::find()->joinWith('cliente');
+
+           // Restrição para clientes: só veem suas mensagens
         if (Yii::$app->user->identity->perfil === 'cliente') {
-            $query->andWhere(['id_cliente' => Yii::$app->user->identity->id]);
+            $query->andWhere(['mensagem.id_cliente' => Yii::$app->user->identity->id]);
         }
-    
+        
+        if ($this->nome_cliente) {
+            $query->andWhere(['like', 'cliente.nome', $this->nome_cliente]);
+        }
+
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);

@@ -52,7 +52,8 @@ class ItemcarrinhoSearch extends Itemcarrinho
      */
     public function search($params, $formName = null)
     {
-        $query = Itemcarrinho::find()->joinWith('carrinho');
+        $query = Itemcarrinho::find()
+        ->joinWith(['carrinho.cliente', 'variacao.produto']);
     
         // Restrições para cliente logado
         if (Yii::$app->user->identity->perfil === 'cliente') {

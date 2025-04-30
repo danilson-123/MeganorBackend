@@ -84,6 +84,8 @@ class CategoriaController extends Controller
     {
         $searchModel = new CategoriaSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
+        $dataProvider->query->with(['produtos']);
+
 
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -153,12 +155,26 @@ class CategoriaController extends Controller
         return $this->redirect(['index']);
     }
     
-    protected function findModel($id)
-    {
-        if (($model = Categoria::findOne(['id_categoria' => $id])) !== null) {
-            return $model;
-        }
+   /**
+ * Finds the Categoria model based on its primary key value.
+ *
+ * @param int $id Id Categoria
+ * @return Categoria the loaded model
+ * @throws NotFoundHttpException if the model cannot be found
+ */
+protected function findModel($id)
+{
+    /** @var Categoria|null $model */
+    $model = Categoria::find()
+        ->with(['produtos']) // Eager loading dos produtos da categoria
+        ->where(['id_categoria' => $id])
+        ->one();
 
+    if ($model === null) {
         throw new NotFoundHttpException('A categoria solicitada não existe.');
     }
+
+    return $model;
+}
+
 }

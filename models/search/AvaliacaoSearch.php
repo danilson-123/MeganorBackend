@@ -51,7 +51,8 @@ class AvaliacaoSearch extends Avaliacao
         $query = Avaliacao::find()
         ->alias('a') // importante para alias do model principal
         ->joinWith(['cliente c']) // adiciona join com alias 'c'
-        ->joinWith(['variacao.produto p']); // adiciona join com alias 'p'
+        ->joinWith(['variacao.produto p']) // adiciona join com alias 'p'
+        ->with(['cliente', 'variacao.produto']); // <-- carregamento obrigatório
     
         // Restringe resultados para o cliente autenticado
         if (Yii::$app->user->identity->perfil === 'cliente') {

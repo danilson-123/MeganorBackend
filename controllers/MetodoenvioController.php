@@ -49,6 +49,7 @@ class MetodoenvioController extends Controller
     {
         $searchModel = new MetodoenvioSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
+        $dataProvider->query->with('pedidos');
 
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -117,7 +118,10 @@ class MetodoenvioController extends Controller
 
     protected function findModel($id)
 {
-    $model = Metodoenvio::findOne($id);
+    $model = Metodoenvio::find()
+    ->with('pedidos')
+    ->where(['id_envio' => $id])
+    ->one();
 
     if ($model === null) {
         throw new NotFoundHttpException('O método de envio solicitado não foi encontrado.');

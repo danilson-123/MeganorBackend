@@ -62,7 +62,8 @@ class ItemcarrinhoController extends Controller
         }
     
         $dataProvider = $searchModel->search($this->request->queryParams);
-    
+        $dataProvider->query->with(['carrinho', 'variacao.produto']);
+
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
@@ -146,7 +147,10 @@ class ItemcarrinhoController extends Controller
 
     protected function findModel($id)
 {
-    $model = Itemcarrinho::findOne(['id_item' => $id]);
+    $model = Itemcarrinho::find()
+    ->with(['carrinho.cliente', 'variacao.produto']) // <- otimização de navegação
+    ->where(['id_item' => $id])
+    ->one();
 
     if ($model === null) {
         throw new NotFoundHttpException('O item não foi encontrado.');

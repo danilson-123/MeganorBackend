@@ -46,10 +46,9 @@ class EnderecoSearch extends Endereco
      */
     public function search($params, $formName = null)
     {
-        $query = Endereco::find();
-        $query->joinWith('cliente'); 
+        $query = Endereco::find()
+            ->with(['cliente']); // <-- Só with(), sem joinWith
     
-        // Filtra para cliente autenticado
         if (Yii::$app->user->identity->perfil === 'cliente') {
             $query->andWhere(['id_cliente' => Yii::$app->user->identity->id]);
         }
@@ -61,6 +60,7 @@ class EnderecoSearch extends Endereco
         $this->load($params, $formName);
     
         if (!$this->validate()) {
+            $query->where('0=1');
             return $dataProvider;
         }
     
@@ -70,15 +70,11 @@ class EnderecoSearch extends Endereco
         ]);
     
         $query->andFilterWhere(['like', 'rua', $this->rua])
-            ->andFilterWhere(['like', 'cidade', $this->cidade])
-            ->andFilterWhere(['like', 'codigo_postal', $this->codigo_postal])
-            ->andFilterWhere(['like', 'pais', $this->pais]);
-
-            if ($this->cliente_nome) {
-                $query->andFilterWhere(['like', 'cliente.nome', $this->cliente_nome]);
-             }
-
-            //Filtro dropdown avançado
+              ->andFilterWhere(['like', 'cidade', $this->cidade])
+              ->andFilterWhere(['like', 'codigo_postal', $this->codigo_postal])
+              ->andFilterWhere(['like', 'pais', $this->pais]);
+    
+        // Filtro dropdown filtroAvancado
         if ($this->filtroAvancado) {
             switch ($this->filtroAvancado) {
                 case 'portugal':
@@ -88,7 +84,7 @@ class EnderecoSearch extends Endereco
                     $query->andWhere(['pais' => 'Espanha']);
                     break;
                 case 'franca':
-                        $query->andWhere(['pais' => 'França']);
+                    $query->andWhere(['pais' => 'França']);
                     break;
                 case 'outros':
                     $query->andWhere(['NOT IN', 'pais', ['Portugal', 'Espanha', 'França']]);

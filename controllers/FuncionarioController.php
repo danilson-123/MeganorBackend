@@ -42,11 +42,17 @@ class FuncionarioController extends Controller
         ];
     }
 
+    /**
+ * Lists all Funcionario models with relações carregadas.
+ *
+ * @return string
+ */
     public function actionIndex()
     {
         $searchModel = new FuncionarioSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
-
+        $dataProvider->query->with(['logalteracoes', 'notificacaos', 'permissaos']);
+        
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
@@ -108,13 +114,25 @@ class FuncionarioController extends Controller
     }
     
 
+/**
+ * Finds the Funcionario model with relações carregadas.
+ *
+ * @param int $id
+ * @return Funcionario
+ * @throws NotFoundHttpException
+ */
+protected function findModel($id)
+{
+    $model = Funcionario::find()
+        ->with(['logalteracoes', 'notificacaos', 'permissaos']) // carregar relações
+        ->where(['id_funcionario' => $id])
+        ->one();
 
-    protected function findModel($id)
-    {
-        if (($model = Funcionario::findOne(['id_funcionario' => $id])) !== null) {
-            return $model;
-        }
-
+    if ($model === null) {
         throw new NotFoundHttpException('Funcionário não encontrado.');
     }
+
+    return $model;
+}
+
 }

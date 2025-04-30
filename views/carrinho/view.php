@@ -14,16 +14,31 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <h1><?= Html::encode($this->title) ?></h1>
 
+    <h3>Itens no Carrinho:</h3>
+<ul>
+    <?php foreach ($model->itemcarrinhos as $item): ?>
+        <li>
+            <?= Html::encode($item->variacao->produto->nome ?? 'Produto indefinido') ?>
+            (<?= Html::encode($item->quantidade) ?> unidades)
+        </li>
+    <?php endforeach; ?>
+</ul>
+
+
     <!-- Nenhuma ação (update/delete) disponível -->
 
     <?= DetailView::widget([
-        'model' => $model,
-        'attributes' => [
-            'id_carrinho',
-            'id_cliente',
-            'created_at',
-            'updated_at',
+    'model' => $model,
+    'attributes' => [
+        'id_carrinho',
+        [
+            'label' => 'Cliente',
+            'value' => $model->cliente->nome ?? '(Cliente não informado)',
         ],
-    ]) ?>
+        'created_at',
+        'updated_at',
+    ],
+]) ?>
+
 
 </div>

@@ -23,15 +23,20 @@ $this->params['breadcrumbs'][] = $this->title;
     <?php endif; ?>
 
     <?= DetailView::widget([
-        'model' => $model,
-        'attributes' => [
-            'id_metodo',
-            'nome',
-            [
-                'attribute' => 'ativo',
-                'value' => $model->ativo ? 'Sim' : 'Não',
-            ],
+    'model' => $model,
+    'attributes' => [
+        'id_metodo',
+        'nome',
+        [
+            'attribute' => 'ativo',
+            'value' => $model->ativo ? 'Sim' : 'Não',
         ],
-    ]) ?>
+        [
+            'label' => 'Total de Pedidos com este Método',
+            'value' => $model->totalPedidos, // navegação ativa
+        ],
+    ],
+]) ?>
+
 
 </div>

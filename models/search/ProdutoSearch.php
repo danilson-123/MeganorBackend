@@ -51,7 +51,7 @@ class ProdutoSearch extends Produto
      */
     public function search($params, $formName = null)
     {
-        $query = Produto::find();
+         $query = Produto::find()->joinWith(['categoria']);
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);
@@ -64,15 +64,18 @@ class ProdutoSearch extends Produto
     
         // Filtros globais (comuns a todos)
         $query->andFilterWhere([
-            'id_produto' => $this->id_produto,
-            'preco' => $this->preco,
-            'stock' => $this->stock,
-            'id_categoria' => $this->id_categoria,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'produto.id_produto' => $this->id_produto,
+            'produto.preco' => $this->preco,
+            'produto.stock' => $this->stock,
+            'produto.id_categoria' => $this->id_categoria,
         ]);
     
-        $query->andFilterWhere(['like', 'nome', $this->nome]);
+        $query->andFilterWhere(['like', 'produto.nome', $this->nome]);
+
+        
+        if (!empty($this->tag)) {
+            $query->andFilterWhere(['like', 'categoria.nome', $this->tag]);
+        }
     
         // Filtros específicos para clientes
         if ($this->clienteMode) {

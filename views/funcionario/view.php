@@ -27,13 +27,34 @@ $this->params['breadcrumbs'][] = $this->title;
     </p>
 
     <?= DetailView::widget([
-        'model' => $model,
-        'attributes' => [
-            'id_funcionario',
-            'nome',
-            'email:email',
-            'perfil',
-            'ativo',
+    'model' => $model,
+    'attributes' => [
+        'id_funcionario',
+        'nome',
+        'email:email',
+        [
+            'attribute' => 'perfil',
+            'value' => function ($model) {
+                return $model->displayPerfil() ?? '(perfil indefinido)';
+            },
         ],
-    ]) ?>
+        [
+            'attribute' => 'ativo',
+            'value' => function ($model) {
+                return $model->ativo ? 'Sim' : 'Não';
+            },
+        ],
+    ],
+]) ?>
+
+<!-- Relações relacionadas -->
+<div class="mt-4">
+    <h4>Informações Relacionadas</h4>
+    <ul>
+        <li><strong>Logs de alterações:</strong> <?= count($model->logalteracoes) ?> registros</li>
+        <li><strong>Notificações:</strong> <?= count($model->notificacaos) ?> mensagens</li>
+        <li><strong>Permissões atribuídas:</strong> <?= count($model->permissaos) ?> regras</li>
+    </ul>
+</div>
+
 </div>
