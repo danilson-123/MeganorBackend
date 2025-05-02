@@ -7,6 +7,7 @@ use yii\grid\ActionColumn;
 use app\models\Endereco;
 use yii\widgets\ActiveForm;
 use app\models\Cliente; 
+use yii\widgets\Pjax;
 
 $clientesLista = Cliente::find()
     ->select(['nome', 'id_cliente'])
@@ -54,7 +55,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 </div>
 
 <?php ActiveForm::end(); ?>
-
+<?php Pjax::begin(['id' => 'pjax-endereco-grid']); ?>
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
@@ -76,4 +77,5 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
             ],
         ],
     ]); ?>
+    <?php Pjax::end(); ?>
 </div>

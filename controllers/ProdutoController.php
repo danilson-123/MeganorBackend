@@ -84,6 +84,11 @@ class ProdutoController extends Controller
             return $this->redirect(['view', 'id' => $model->id_produto]);
         }
 
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+
+
         return $this->render('create', ['model' => $model]);
     }
 
@@ -99,6 +104,11 @@ class ProdutoController extends Controller
             Auditoria::registrar('Atualização de produto', 'ID: ' . $model->id_produto);
             return $this->redirect(['view', 'id' => $model->id_produto]);
         }
+
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+
 
         return $this->render('update', ['model' => $model]);
     }

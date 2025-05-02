@@ -6,6 +6,8 @@ use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use app\models\Funcionario;
 use yii\widgets\ActiveForm;
+use yii\widgets\Pjax;
+
 
 $perfisLista = Funcionario::optsPerfil();
 
@@ -64,6 +66,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
     <br>
 
+    <?php Pjax::begin(['id' => 'pjax-funcionario-grid']); ?>
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
@@ -85,4 +88,5 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
             ],
         ],
     ]); ?>
+    <?php Pjax::end(); ?>
 </div>

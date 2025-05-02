@@ -1,6 +1,7 @@
 <?php
 
 use yii\helpers\Html;
+use yii\widgets\Pjax;
 
 /** @var yii\web\View $this */
 /** @var app\models\Mensagem $model */
@@ -18,6 +19,7 @@ $this->params['breadcrumbs'][] = ['label' => 'Mensagens', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->id_mensagem, 'url' => ['view', 'id' => $model->id_mensagem]];
 $this->params['breadcrumbs'][] = 'Atualizar';
 ?>
+<?php Pjax::begin(['id' => 'pjax-update-mensagem', 'enablePushState' => false]); ?>
 <div class="mensagem-update">
 
     <h1><?= Html::encode($this->title) ?></h1>
@@ -27,3 +29,4 @@ $this->params['breadcrumbs'][] = 'Atualizar';
     ]) ?>
 
 </div>
+<?php Pjax::end(); ?>

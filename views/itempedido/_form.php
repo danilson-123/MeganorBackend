@@ -1,6 +1,7 @@
 <?php
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
+use yii\widgets\Pjax;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
@@ -10,9 +11,11 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
 }
 ?>
 
+<?php Pjax::begin(['id' => 'pjax-itempedido-form', 'enablePushState' => false]); ?>
 <div class="itempedido-form">
-
-    <?php $form = ActiveForm::begin(); ?>
+<?php $form = ActiveForm::begin([
+        'options' => ['data-pjax' => true]
+    ]); ?>
     <?php if ($model->hasErrors()): ?>
     <div class="alert alert-danger">
         <?= $form->errorSummary($model) ?>
@@ -30,3 +33,4 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
 
     <?php ActiveForm::end(); ?>
 </div>
+<?php Pjax::end(); ?>

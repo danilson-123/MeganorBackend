@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
+use yii\widgets\Pjax;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
@@ -11,9 +12,10 @@ if ($perfil !== 'gerente') {
 }
 ?>
 
+<?php Pjax::begin(['id' => 'pjax-variacao-form', 'enablePushState' => false]); ?>
 <div class="variacaoproduto-form">
-    <?php $form = ActiveForm::begin(); ?>
 
+    <?php $form = ActiveForm::begin(['options' => ['data-pjax' => true]]); ?>
     <?= $form->field($model, 'id_produto')->textInput() ?>
     <?= $form->field($model, 'cor')->textInput(['maxlength' => true]) ?>
     <?= $form->field($model, 'tamanho')->textInput(['maxlength' => true]) ?>
@@ -25,3 +27,4 @@ if ($perfil !== 'gerente') {
 
     <?php ActiveForm::end(); ?>
 </div>
+<?php Pjax::end(); ?>

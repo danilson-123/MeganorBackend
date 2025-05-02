@@ -126,8 +126,10 @@ class Variacaoproduto extends \yii\db\ActiveRecord
  */
 public function getCategoria()
 {
-    return $this->hasOne(Categoria::class, ['id_categoria' => 'id_categoria']);
+    return $this->hasOne(Categoria::class, ['id_categoria' => 'id_categoria'])
+        ->via('produto');
 }
+
 
 
 }

@@ -98,6 +98,10 @@ class InstalacaoController extends Controller
             return $this->redirect(['view', 'id' => $model->id_instalacao]);
         }
 
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+
         return $this->render('create', ['model' => $model]);
     }
 
@@ -209,6 +213,10 @@ class InstalacaoController extends Controller
                 Yii::$app->session->setFlash('success', 'Instalação atualizada com sucesso.');
                 return $this->redirect(['view', 'id' => $model->id_instalacao]);
             }
+        }
+
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
         }
     
         return $this->render('update', ['model' => $model]);

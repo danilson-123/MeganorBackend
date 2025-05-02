@@ -1,6 +1,7 @@
 <?php
 
 use yii\helpers\Html;
+use yii\widgets\Pjax;
 
 /** @var yii\web\View $this */
 /** @var app\models\Mensagem $model */
@@ -17,6 +18,7 @@ $this->title = 'Nova Mensagem';
 $this->params['breadcrumbs'][] = ['label' => 'Mensagens', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+<?php Pjax::begin(['id' => 'pjax-create-mensagem', 'enablePushState' => false]); ?>
 <div class="mensagem-create">
 
     <h1><?= Html::encode($this->title) ?></h1>
@@ -26,3 +28,4 @@ $this->params['breadcrumbs'][] = $this->title;
     ]) ?>
 
 </div>
+<?php Pjax::end(); ?>

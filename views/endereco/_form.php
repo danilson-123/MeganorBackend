@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
+use yii\widgets\Pjax;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
@@ -11,9 +12,12 @@ if ($perfil !== 'cliente') {
 }
 ?>
 
+<?php Pjax::begin(['id' => 'pjax-endereco-form', 'enablePushState' => false]); ?>
 <div class="endereco-form">
 
-    <?php $form = ActiveForm::begin(); ?>
+<?php $form = ActiveForm::begin([
+        'options' => ['data-pjax' => true],
+    ]); ?>
     <?php if ($model->hasErrors()): ?>
     <div class="alert alert-danger">
         <?= $form->errorSummary($model) ?>
@@ -31,3 +35,4 @@ if ($perfil !== 'cliente') {
 
     <?php ActiveForm::end(); ?>
 </div>
+<?php Pjax::end(); ?>

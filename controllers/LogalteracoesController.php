@@ -72,6 +72,10 @@ class LogalteracoesController extends Controller
             return $this->redirect(['view', 'id' => $model->id_log]);
         }
 
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+
         return $this->render('create', ['model' => $model]);
     }
 
@@ -86,6 +90,11 @@ class LogalteracoesController extends Controller
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id_log]);
         }
+
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+
 
         return $this->render('update', ['model' => $model]);
     }

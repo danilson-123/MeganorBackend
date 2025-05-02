@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
+use yii\widgets\Pjax;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 if (!in_array($perfil, ['secretario', 'gerente'])) {
@@ -9,8 +10,12 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
     return;
 }
 ?>
+
+<?php Pjax::begin(['id' => 'pjax-categoria-form']); ?>
 <div class="categoria-form">
-    <?php $form = ActiveForm::begin(); ?>
+<?php $form = ActiveForm::begin([
+        'options' => ['data-pjax' => true]
+    ]); ?>
     <?php if ($model->hasErrors()): ?>
     <div class="alert alert-danger">
         <?= $form->errorSummary($model) ?>
@@ -23,4 +28,5 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
     </div>
     <?php ActiveForm::end(); ?>
 </div>
+<?php Pjax::end(); ?>
 

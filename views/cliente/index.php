@@ -5,6 +5,8 @@ use yii\helpers\Url;
 use app\models\Cliente;
 use yii\grid\ActionColumn;
 use yii\widgets\ActiveForm;
+use yii\widgets\Pjax;
+
 
 $this->title = 'Clientes';
 $this->params['breadcrumbs'][] = $this->title;
@@ -57,7 +59,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 </div>
 
 <?php ActiveForm::end(); ?>
-
+<?php Pjax::begin(['id' => 'pjax-cliente-grid']); ?>
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
@@ -82,4 +84,5 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
             ],
         ],
     ]); ?>
+    <?php Pjax::end(); ?>
 </div>

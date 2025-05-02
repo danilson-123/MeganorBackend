@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\grid\GridView;
+use yii\widgets\Pjax;
 
 /** @var yii\web\View $this */
 /** @var app\models\search\CarrinhoSearch $searchModel */
@@ -15,9 +16,13 @@ $this->params['breadcrumbs'][] = $this->title;
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-        <?= Html::a('Criar Carrinho', ['create'], ['class' => 'btn btn-success']) ?>
+    <?= Html::a('Criar Carrinho', ['create'], [
+            'class' => 'btn btn-success',
+            'data-pjax' => '0' // evita conflitos
+        ]) ?>
     </p>
 
+    <?php Pjax::begin(['id' => 'pjax-carrinho-grid', 'enablePushState' => false]); ?>
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => null, // remove filtros
@@ -32,5 +37,5 @@ $this->params['breadcrumbs'][] = $this->title;
             ],
         ],
     ]); ?>
-
+ <?php Pjax::end(); ?>
 </div>

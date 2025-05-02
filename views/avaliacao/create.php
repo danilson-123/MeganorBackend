@@ -1,6 +1,7 @@
 <?php
 
 use yii\helpers\Html;
+use yii\widgets\Pjax;
 
 /** @var yii\web\View $this */
 /** @var app\models\Avaliacao $model */
@@ -18,7 +19,8 @@ $this->title = 'Criar Avaliação';
 $this->params['breadcrumbs'][] = ['label' => 'Avaliações', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
-
+<?php Pjax::begin(['id' => 'pjax-create-avaliacao', 'enablePushState' => false]); 
+?>
 <div class="avaliacao-create">
 
     <h1><?= Html::encode($this->title) ?></h1>
@@ -28,3 +30,4 @@ $this->params['breadcrumbs'][] = $this->title;
     ]) ?>
 
 </div>
+<?php Pjax::end(); ?>

@@ -92,6 +92,10 @@ class ItempedidoController extends Controller
             return $this->redirect(['view', 'id' => $model->id_item]);
         }
 
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+
         return $this->render('create', ['model' => $model]);
     }
 
@@ -106,6 +110,10 @@ class ItempedidoController extends Controller
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id_item]);
+        }
+
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
         }
 
         return $this->render('update', ['model' => $model]);

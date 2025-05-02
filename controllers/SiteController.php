@@ -92,6 +92,11 @@ class SiteController extends Controller
             }
         }
 
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('login', ['model' => $model]);
+        }
+        
+
         return $this->goBack();
     }
 

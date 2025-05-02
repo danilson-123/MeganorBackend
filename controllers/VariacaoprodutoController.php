@@ -79,6 +79,10 @@ class VariacaoprodutoController extends Controller
             return $this->redirect(['view', 'id' => $model->id_variacao]);
         }
 
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+
         return $this->render('create', ['model' => $model]);
     }
 
@@ -94,6 +98,11 @@ class VariacaoprodutoController extends Controller
             Auditoria::registrar('Atualização de variação de produto', 'ID: ' . $model->id_variacao);
             return $this->redirect(['view', 'id' => $model->id_variacao]);
         }
+
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+
 
         return $this->render('update', ['model' => $model]);
     }

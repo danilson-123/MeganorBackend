@@ -8,6 +8,7 @@ use app\models\Variacaoproduto;
 use yii\widgets\ActiveForm;
 use yii\helpers\ArrayHelper;
 use app\models\Categoria;
+use yii\widgets\Pjax;
 
 $this->title = 'Variações de Produto';
 $this->params['breadcrumbs'][] = $this->title;
@@ -59,7 +60,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
         <?php ActiveForm::end(); ?>
     <?php endif; ?>
-
+    <?php Pjax::begin(['id' => 'pjax-variacao-grid', 'enablePushState' => false]); ?>
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
@@ -81,4 +82,5 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
             ],
         ],
     ]); ?>
+    <?php Pjax::end(); ?>
 </div>

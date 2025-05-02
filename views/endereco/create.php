@@ -1,6 +1,7 @@
 <?php
 
 use yii\helpers\Html;
+use yii\widgets\Pjax;
 
 /** @var yii\web\View $this */
 /** @var app\models\Endereco $model */
@@ -17,8 +18,10 @@ $this->params['breadcrumbs'][] = ['label' => 'Endereços', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
+<?php Pjax::begin(['id' => 'pjax-create-endereco', 'enablePushState' => false]); ?>
 <div class="endereco-create">
     <h1><?= Html::encode($this->title) ?></h1>
     <?= $this->render('_form', ['model' => $model]) ?>
 </div>
+<?php Pjax::end(); ?>
 

@@ -1,6 +1,7 @@
 <?php
 
 use yii\helpers\Html;
+use yii\widgets\Pjax;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
@@ -14,7 +15,9 @@ $this->params['breadcrumbs'][] = ['label' => 'Itens do Carrinho', 'url' => ['ind
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
+<?php Pjax::begin(['id' => 'pjax-create-itemcarrinho', 'enablePushState' => false]); ?>
 <div class="itemcarrinho-create">
     <h1><?= Html::encode($this->title) ?></h1>
     <?= $this->render('_form', ['model' => $model]) ?>
 </div>
+<?php Pjax::end(); ?>

@@ -109,6 +109,10 @@ $dataProvider->query->with(['cliente', 'funcionario']);
             return $this->redirect(['view', 'id' => $model->id_notificacao]);
         }
 
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+
         return $this->render('create', ['model' => $model]);
     }
 
@@ -122,6 +126,10 @@ $dataProvider->query->with(['cliente', 'funcionario']);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id_notificacao]);
+        }
+
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
         }
 
         return $this->render('update', ['model' => $model]);

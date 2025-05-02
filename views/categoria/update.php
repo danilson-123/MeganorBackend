@@ -1,6 +1,6 @@
 <?php
-// VIEW: views/categoria/update.php
 use yii\helpers\Html;
+use yii\widgets\Pjax;
 
 /** @var yii\web\View $this */
 /** @var app\models\Categoria $model */
@@ -16,7 +16,10 @@ $this->params['breadcrumbs'][] = ['label' => 'Categorias', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->nome, 'url' => ['view', 'id' => $model->id_categoria]];
 $this->params['breadcrumbs'][] = 'Atualizar';
 ?>
+
+<?php Pjax::begin(['id' => 'pjax-update-categoria', 'enablePushState' => false]); ?>
 <div class="categoria-update">
     <h1><?= Html::encode($this->title) ?></h1>
     <?= $this->render('_form', ['model' => $model]) ?>
 </div>
+<?php Pjax::end(); ?>

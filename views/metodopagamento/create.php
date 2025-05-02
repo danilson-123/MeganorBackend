@@ -1,5 +1,6 @@
 <?php
 use yii\helpers\Html;
+use yii\widgets\Pjax;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 if (!in_array($perfil, ['gerente', 'secretario'])) {
@@ -11,6 +12,7 @@ $this->title = 'Criar Método de Pagamento';
 $this->params['breadcrumbs'][] = ['label' => 'Métodos de Pagamento', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+<?php Pjax::begin(['id' => 'pjax-create-metodopagamento', 'enablePushState' => false]); ?>
 <div class="metodopagamento-create">
 
     <h1><?= Html::encode($this->title) ?></h1>
@@ -18,3 +20,4 @@ $this->params['breadcrumbs'][] = $this->title;
     <?= $this->render('_form', ['model' => $model]) ?>
 
 </div>
+<?php Pjax::end(); ?>

@@ -1,6 +1,7 @@
 <?php
 
 use yii\helpers\Html;
+use yii\widgets\Pjax;
 
 /** @var yii\web\View $this */
 /** @var app\models\Metodoenvio $model */
@@ -12,6 +13,7 @@ $this->title = $this->context->action->id === 'create'
 $this->params['breadcrumbs'][] = ['label' => 'Métodos de Envio', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+<?php Pjax::begin(['id' => 'pjax-create-metodoenvio', 'enablePushState' => false]); ?>
 <div class="metodoenvio-<?= $this->context->action->id ?>">
 
     <h1><?= Html::encode($this->title) ?></h1>
@@ -19,3 +21,4 @@ $this->params['breadcrumbs'][] = $this->title;
     <?= $this->render('_form', ['model' => $model]) ?>
 
 </div>
+<?php Pjax::end(); ?>

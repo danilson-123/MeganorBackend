@@ -83,6 +83,10 @@ class ClienteController extends Controller
             return $this->redirect(['view', 'id' => $model->id_cliente]);
         }
 
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+
         return $this->render('create', [
             'model' => $model,
         ]);
@@ -101,6 +105,10 @@ class ClienteController extends Controller
             return $this->redirect(['view', 'id' => $model->id_cliente]);
         }
 
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+        
         return $this->render('update', [
             'model' => $model,
         ]);

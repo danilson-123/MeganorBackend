@@ -1,6 +1,7 @@
 <?php
 
 use yii\helpers\Html;
+use yii\widgets\Pjax;
 
 /** @var yii\web\View $this */
 /** @var app\models\Produto $model */
@@ -17,7 +18,7 @@ $this->params['breadcrumbs'][] = ['label' => 'Produtos', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->id_produto, 'url' => ['view', 'id' => $model->id_produto]];
 $this->params['breadcrumbs'][] = 'Atualizar';
 ?>
-
+<?php Pjax::begin(['id' => 'pjax-update-produto', 'enablePushState' => false]); ?>
 <div class="produto-update">
 
     <h1><?= Html::encode($this->title) ?></h1>
@@ -27,3 +28,4 @@ $this->params['breadcrumbs'][] = 'Atualizar';
     ]) ?>
 
 </div>
+<?php Pjax::end(); ?>

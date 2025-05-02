@@ -1,6 +1,7 @@
 <?php
 
 use yii\helpers\Html;
+use yii\widgets\Pjax;
 
 /** @var yii\web\View $this */
 /** @var app\models\Funcionario $model */
@@ -13,8 +14,9 @@ $this->params['breadcrumbs'][] = ['label' => 'Funcionários', 'url' => ['index']
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
+<?php Pjax::begin(['id' => 'pjax-update-funcionario', 'enablePushState' => false]); ?>
 <div class="funcionario-<?= $this->context->action->id ?>">
     <h1><?= Html::encode($this->title) ?></h1>
     <?= $this->render('_form', ['model' => $model]) ?>
 </div>
-
+<?php Pjax::end(); ?>

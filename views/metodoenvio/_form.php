@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
+use yii\widgets\Pjax;
 
 /** @var yii\web\View $this */
 /** @var app\models\Metodoenvio $model */
@@ -14,9 +15,9 @@ if ($perfil !== 'gerente') {
     return;
 }
 ?>
-
+<?php Pjax::begin(['id' => 'pjax-metodoenvio-form', 'enablePushState' => false]); ?>
 <div class="metodoenvio-form">
-    <?php $form = ActiveForm::begin(); ?>
+<?php $form = ActiveForm::begin(['options' => ['data-pjax' => true]]); ?>
     <?php if ($model->hasErrors()): ?>
     <div class="alert alert-danger">
         <?= $form->errorSummary($model) ?>
@@ -33,3 +34,4 @@ if ($perfil !== 'gerente') {
     <?php ActiveForm::end(); ?>
 
 </div>
+<?php Pjax::end(); ?>

@@ -3,6 +3,7 @@ use yii\helpers\Html;
 use yii\grid\GridView;
 use yii\grid\ActionColumn;
 use app\models\Metodopagamento;
+use yii\widgets\Pjax;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
@@ -16,7 +17,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <?php if (in_array($perfil, ['gerente', 'secretario'])): ?>
         <p><?= Html::a('Criar Método de Pagamento', ['create'], ['class' => 'btn btn-success']) ?></p>
     <?php endif; ?>
-
+    <?php Pjax::begin(['id' => 'pjax-metodopagamento-grid', 'enablePushState' => false]); ?>
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => null, // sem barra de pesquisa
@@ -38,4 +39,5 @@ $this->params['breadcrumbs'][] = $this->title;
             ],
         ],
     ]) ?>
+    <?php Pjax::end(); ?>
 </div>

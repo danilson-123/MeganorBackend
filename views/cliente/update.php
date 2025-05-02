@@ -1,6 +1,7 @@
 <?php
 
 use yii\helpers\Html;
+use yii\widgets\Pjax; 
 
 /** @var yii\web\View $this */
 /** @var app\models\Cliente $model */
@@ -17,7 +18,9 @@ $this->params['breadcrumbs'][] = ['label' => $model->id_cliente, 'url' => ['view
 $this->params['breadcrumbs'][] = 'Atualizar';
 ?>
 
+<?php Pjax::begin(['id' => 'pjax-update-cliente', 'enablePushState' => false]); ?>
 <div class="cliente-update">
     <h1><?= Html::encode($this->title) ?></h1>
     <?= $this->render('_form', ['model' => $model]) ?>
 </div>
+<?php Pjax::end(); ?>

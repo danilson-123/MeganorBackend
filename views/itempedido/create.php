@@ -1,16 +1,17 @@
 <?php
 
 use yii\helpers\Html;
+use yii\widgets\Pjax;
 
 /** @var yii\web\View $this */
 /** @var app\models\Itempedido $model */
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
-$this->title = 'Atualizar Item #' . $model->id_item;
+$this->title = 'criar Item #' . $model->id_item;
 $this->params['breadcrumbs'][] = ['label' => 'Itens do Pedido', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->id_item, 'url' => ['view', 'id' => $model->id_item]];
-$this->params['breadcrumbs'][] = 'Atualizar';
+$this->params['breadcrumbs'][] = 'criar';
 
 // CLIENTE NÃO PODE ACEDER
 if ($perfil === 'cliente') {
@@ -19,10 +20,12 @@ if ($perfil === 'cliente') {
 }
 ?>
 
-<div class="itempedido-update">
+<?php Pjax::begin(['id' => 'pjax-create-itempedido', 'enablePushState' => false]); ?>
+<div class="itempedido-create">
     <h1><?= Html::encode($this->title) ?></h1>
 
     <?= $this->render('_form', [
         'model' => $model,
     ]) ?>
 </div>
+<?php Pjax::end(); ?>

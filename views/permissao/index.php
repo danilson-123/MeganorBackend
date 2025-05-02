@@ -4,6 +4,7 @@ use app\models\Permissao;
 use yii\helpers\Html;
 use yii\grid\GridView;
 use yii\helpers\Url;
+use yii\widgets\Pjax;
 
 $this->title = 'Permissões';
 $this->params['breadcrumbs'][] = $this->title;
@@ -41,7 +42,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
     <?php \yii\widgets\ActiveForm::end(); ?>
 </div>
-
+<?php Pjax::begin(['id' => 'pjax-permissao-grid', 'enablePushState' => false]); ?>
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
@@ -61,4 +62,5 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
             ],
         ],
     ]); ?>
+    <?php Pjax::end(); ?>
 </div>

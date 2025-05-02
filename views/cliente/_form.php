@@ -1,6 +1,7 @@
 <?php
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
+use yii\widgets\Pjax;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 if ($perfil !== 'gerente') {
@@ -9,9 +10,13 @@ if ($perfil !== 'gerente') {
 }
 ?>
 
+<?php Pjax::begin(['id' => 'pjax-cliente-form', 'enablePushState' => false]); ?>
 <div class="cliente-form">
 
-    <?php $form = ActiveForm::begin(); ?>
+<?php $form = ActiveForm::begin([
+        'options' => ['data-pjax' => true]
+    ]); ?>
+
     <?php if ($model->hasErrors()): ?>
         <div class="alert alert-danger">
             <?= $form->errorSummary($model) ?>
@@ -31,3 +36,4 @@ if ($perfil !== 'gerente') {
 
     <?php ActiveForm::end(); ?>
 </div>
+<?php Pjax::end(); ?>

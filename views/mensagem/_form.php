@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
+use yii\widgets\Pjax;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
@@ -11,10 +12,9 @@ if (!in_array($perfil, ['cliente', 'secretario', 'gerente'])) {
 }
 ?>
 
+<?php Pjax::begin(['id' => 'pjax-mensagem-form', 'enablePushState' => false]); ?>
 <div class="mensagem-form">
-    <?php $form = ActiveForm::begin(); ?>
-
-    <?php if ($model->hasErrors()): ?>
+<?php $form = ActiveForm::begin(['options' => ['data-pjax' => true]]); ?>    <?php if ($model->hasErrors()): ?>
     <div class="alert alert-danger">
         <?= $form->errorSummary($model) ?>
     </div>
@@ -40,3 +40,4 @@ if (!in_array($perfil, ['cliente', 'secretario', 'gerente'])) {
 
     <?php ActiveForm::end(); ?>
 </div>
+<?php Pjax::end(); ?>

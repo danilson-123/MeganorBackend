@@ -6,6 +6,7 @@ use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use yii\grid\GridView;
 use yii\widgets\ActiveForm;
+use yii\widgets\Pjax;
 
 /** @var yii\web\View $this */
 /** @var yii\data\ActiveDataProvider $dataProvider */
@@ -52,7 +53,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
     <?php ActiveForm::end(); ?>
 </div>
-
+<?php Pjax::begin(['id' => 'pjax-grid-mensagem', 'enablePushState' => false]); ?>
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'columns' => [
@@ -85,5 +86,5 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
             ],
         ],
     ]); ?>
-
+<?php Pjax::end(); ?>
 </div>

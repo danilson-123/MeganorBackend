@@ -5,6 +5,7 @@ use yii\grid\GridView;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use app\models\Metodoenvio;
+use yii\widgets\Pjax;
 
 $this->title = 'Métodos de Envio';
 $this->params['breadcrumbs'][] = $this->title;
@@ -20,7 +21,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
             <?= Html::a('Criar Método de Envio', ['create'], ['class' => 'btn btn-success']) ?>
         </p>
     <?php endif; ?>
-
+    <?php Pjax::begin(['id' => 'pjax-grid-metodoenvio', 'enablePushState' => false]); ?>
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'columns' => [
@@ -39,4 +40,5 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
             ],
         ],
     ]) ?>
+    <?php Pjax::end(); ?>
 </div>

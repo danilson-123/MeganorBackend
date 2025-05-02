@@ -6,6 +6,7 @@ use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use yii\grid\GridView;
 use yii\widgets\ActiveForm;
+use yii\widgets\Pjax;
 
 $this->title = 'Itens do Carrinho';
 $this->params['breadcrumbs'][] = $this->title;
@@ -53,6 +54,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 </div>
 
 <br>
+<?php Pjax::begin(['id' => 'pjax-itemcarrinho-grid']); ?>
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
@@ -74,4 +76,5 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
             ],
         ],
     ]); ?>
+    <?php Pjax::end(); ?>
 </div>

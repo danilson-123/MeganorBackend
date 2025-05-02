@@ -1,6 +1,8 @@
 <?php
 
 use yii\helpers\Html;
+use yii\widgets\Pjax;
+
 
 /** @var yii\web\View $this */
 /** @var app\models\Avaliacao $model */
@@ -14,6 +16,8 @@ $this->params['breadcrumbs'][] = ['label' => $model->id_avaliacao, 'url' => ['vi
 $this->params['breadcrumbs'][] = 'Atualizar';
 ?>
 
+<?php Pjax::begin(['id' => 'pjax-update-avaliacao', 'enablePushState' => false]); ?>
+
 <div class="avaliacao-update">
 
     <h1><?= Html::encode($this->title) ?></h1>
@@ -23,3 +27,4 @@ $this->params['breadcrumbs'][] = 'Atualizar';
     ]) ?>
 
 </div>
+<?php Pjax::end(); ?>

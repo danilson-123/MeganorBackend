@@ -122,6 +122,11 @@ class MensagemController extends Controller
             ->setTo($destinatarios)
             ->setSubject('Mensagem de cliente: ' . $model->assunto)
             ->send();
+
+            if (Yii::$app->request->isPjax) {
+                return $this->renderPartial('_form', ['model' => $model]);
+            }
+    
     
             return $this->redirect(['view', 'id' => $model->id_mensagem]);
         }
@@ -141,6 +146,11 @@ class MensagemController extends Controller
         if ($model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id_mensagem]);
         }
+
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+
 
         return $this->render('update', compact('model'));
     }

@@ -1,6 +1,7 @@
 <?php
 
 use yii\helpers\Html;
+use yii\widgets\Pjax;
 
 /** @var yii\web\View $this */
 /** @var app\models\Produto $model */
@@ -16,7 +17,7 @@ $this->title = 'Criar Produto';
 $this->params['breadcrumbs'][] = ['label' => 'Produtos', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
-
+<?php Pjax::begin(['id' => 'pjax-create-produto', 'enablePushState' => false]); ?>
 <div class="produto-create">
 
     <h1><?= Html::encode($this->title) ?></h1>
@@ -26,3 +27,4 @@ $this->params['breadcrumbs'][] = $this->title;
     ]) ?>
 
 </div>
+<?php Pjax::end(); ?>

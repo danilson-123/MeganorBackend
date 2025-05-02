@@ -113,6 +113,11 @@ class CategoriaController extends Controller
             return $this->redirect(['view', 'id' => $model->id_categoria]);
         }
 
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+    
+
         $model->loadDefaultValues();
 
         return $this->render('create', [
@@ -131,6 +136,10 @@ class CategoriaController extends Controller
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             Auditoria::registrar('Atualização de categoria', 'ID: ' . $model->id_categoria);
             return $this->redirect(['view', 'id' => $model->id_categoria]);
+        }
+
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
         }
 
         return $this->render('update', [

@@ -110,7 +110,21 @@ class CarrinhoController extends Controller
         return $this->render('create', ['model' => $model]);
     }
     
-
+    public function actionUpdate($id)
+    {
+        $model = $this->findModel($id);
+    
+        if (Yii::$app->request->isPost && $model->load(Yii::$app->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id_carrinho]);
+        }
+    
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+    
+        return $this->render('update', ['model' => $model]);
+    }
+    
     public function actionDelete($id)
 {
     $model = $this->findModel($id);

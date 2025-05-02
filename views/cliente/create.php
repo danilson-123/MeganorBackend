@@ -1,6 +1,7 @@
 <?php
 
 use yii\helpers\Html;
+use yii\widgets\Pjax;
 
 /** @var yii\web\View $this */
 /** @var app\models\Cliente $model */
@@ -11,12 +12,14 @@ if ($perfil !== 'gerente') {
     return;
 }
 
+
 $this->title = 'Criar Cliente';
 $this->params['breadcrumbs'][] = ['label' => 'Clientes', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
-
+<?php Pjax::begin(['id' => 'pjax-create-cliente', 'enablePushState' => false]); ?>
 <div class="cliente-create">
     <h1><?= Html::encode($this->title) ?></h1>
     <?= $this->render('_form', ['model' => $model]) ?>
 </div>
+<?php Pjax::end(); ?>

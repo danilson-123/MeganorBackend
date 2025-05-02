@@ -6,6 +6,7 @@ use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use yii\grid\GridView;
 use yii\widgets\ActiveForm;
+use yii\widgets\Pjax;
 
 /** @var yii\web\View $this */
 /** @var app\models\search\CategoriaSearch $searchModel */
@@ -26,12 +27,16 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-        <?= Html::a('Criar Categoria', ['create'], ['class' => 'btn btn-success']) ?>
+    <?= Html::a('Criar Categoria', ['create'], [
+            'class' => 'btn btn-success',
+            'data-pjax' => '0'
+        ]) ?>
     </p>
-
+    <?php Pjax::begin(['id' => 'pjax-categoria-grid', 'enablePushState' => false]); ?>
     <?php $form = ActiveForm::begin([
     'method' => 'get',
     'action' => ['index'],
+    'options' => ['data-pjax' => true], // <- permite que o filtro funcione com Pjax
 ]); ?>
 
 <div class="row">
@@ -73,4 +78,7 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
             ],
         ],
     ]); ?>
+
+<?php Pjax::end(); ?>
+
 </div>

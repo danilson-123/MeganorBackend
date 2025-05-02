@@ -5,6 +5,7 @@ use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use yii\grid\GridView;
+use yii\widgets\Pjax;
 
 /** @var yii\web\View $this */
 /** @var app\models\search\AvaliacaoSearch $searchModel */
@@ -26,6 +27,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
         </p>
     <?php endif; ?>
 
+    <?php Pjax::begin(['id' => 'pjax-avaliacao-grid']); ?>
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
@@ -93,3 +95,4 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
         ],
     ]); ?>
 </div>
+<?php Pjax::end(); ?>

@@ -76,6 +76,10 @@ class PermissaoController extends Controller
             return $this->redirect(['view', 'id' => $model->id_permissao]);
         }
 
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+
         return $this->render('create', ['model' => $model]);
     }
 
@@ -90,6 +94,10 @@ class PermissaoController extends Controller
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             Auditoria::registrar('Atualização de permissão', 'ID: ' . $model->id_permissao);
             return $this->redirect(['view', 'id' => $model->id_permissao]);
+        }
+
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
         }
 
         return $this->render('update', ['model' => $model]);

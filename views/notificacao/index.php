@@ -4,6 +4,7 @@ use yii\grid\GridView;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use yii\widgets\ActiveForm;
+use yii\widgets\Pjax;
 
 $this->title = 'Notificações';
 $this->params['breadcrumbs'][] = $this->title;
@@ -44,7 +45,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
     <?php ActiveForm::end(); ?>
 </div>
-
+<?php Pjax::begin(['id' => 'pjax-grid-notificacao', 'enablePushState' => false]); ?>
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'columns' => [
@@ -84,4 +85,5 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
             ],
         ],
     ]); ?>
+    <?php Pjax::end(); ?>
 </div>

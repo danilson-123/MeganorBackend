@@ -77,6 +77,11 @@ class MetodoenvioController extends Controller
             return $this->redirect(['view', 'id' => $model->id_envio]);
         }
 
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+
+
         return $this->render('create', [
             'model' => $model,
         ]);
@@ -93,6 +98,10 @@ class MetodoenvioController extends Controller
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             Auditoria::registrar('Atualização de metodo de envio', 'ID: ' . $model->id_envio);
             return $this->redirect(['view', 'id' => $model->id_envio]);
+        }
+
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
         }
 
         return $this->render('update', [

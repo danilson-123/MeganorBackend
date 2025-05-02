@@ -5,6 +5,8 @@ use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use yii\grid\GridView;
 use yii\widgets\ActiveForm;
+use yii\widgets\Pjax;
+
 
 $this->title = 'Instalações';
 $this->params['breadcrumbs'][] = $this->title;
@@ -65,6 +67,8 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
 <?php ActiveForm::end(); ?>
 
+
+<?php Pjax::begin(['id' => 'pjax-instalacao-grid']); ?>
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
@@ -86,4 +90,5 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
             ],
         ],
     ]); ?>
+    <?php Pjax::end(); ?>
 </div>
