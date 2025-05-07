@@ -1,11 +1,12 @@
 <?php
 use yii\helpers\Html;
 use yii\widgets\DetailView;
+use yii\helpers\Url;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
 $this->title = $model->nome;
-$this->params['breadcrumbs'][] = ['label' => 'Métodos de Pagamento', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Métodos de Pagamento', 'url' => Url::to(['metodopagamento/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="metodopagamento-view">
@@ -14,11 +15,16 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <?php if (in_array($perfil, ['gerente', 'secretario'])): ?>
         <p>
-            <?= Html::a('Atualizar', ['update', 'id' => $model->id_metodo], ['class' => 'btn btn-primary']) ?>
-            <?= Html::a('Excluir', ['delete', 'id' => $model->id_metodo], [
-                'class' => 'btn btn-danger',
-                'data' => ['confirm' => 'Tem certeza que deseja excluir?', 'method' => 'post'],
-            ]) ?>
+        <?= Html::a('Atualizar', Url::to(['metodopagamento/atualizar', 'id' => $model->id_metodo]), ['class' => 'btn btn-primary']) ?>
+
+<?= Html::a('Excluir', Url::to(['metodopagamento/remover', 'id' => $model->id_metodo]), [
+    'class' => 'btn btn-danger',
+    'data' => [
+        'confirm' => 'Tem certeza que deseja excluir?',
+        'method' => 'post',
+    ],
+]) ?>
+
         </p>
     <?php endif; ?>
 

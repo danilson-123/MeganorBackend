@@ -2,11 +2,12 @@
 
 use yii\helpers\Html;
 use yii\widgets\DetailView;
+use yii\helpers\Url;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
 $this->title = 'Variação #' . $model->id_variacao;
-$this->params['breadcrumbs'][] = ['label' => 'Variações', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Variações', 'url' => Url::to(['variacaoproduto'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
@@ -15,11 +16,11 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <p>
         <?php if ($perfil === 'gerente'): ?>
-            <?= Html::a('Atualizar', ['update', 'id' => $model->id_variacao], ['class' => 'btn btn-primary']) ?>
-            <?= Html::a('Excluir', ['delete', 'id' => $model->id_variacao], [
-                'class' => 'btn btn-danger',
-                'data' => ['confirm' => 'Tem certeza que deseja excluir esta variação?', 'method' => 'post'],
-            ]) ?>
+            <?= Html::a('Atualizar', Url::to(['variacaoproduto/atualizar', 'id' => $model->id_variacao]), ['class' => 'btn btn-primary']) ?>
+<?= Html::a('Excluir', Url::to(['variacaoproduto/remover', 'id' => $model->id_variacao]), [
+    'class' => 'btn btn-danger',
+    'data' => ['confirm' => 'Tem certeza que deseja excluir esta variação?', 'method' => 'post'],
+]) ?>
         <?php endif; ?>
     </p>
 

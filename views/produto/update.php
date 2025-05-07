@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 /** @var yii\web\View $this */
 /** @var app\models\Produto $model */
@@ -14,8 +15,8 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
 }
 
 $this->title = 'Atualizar Produto: ' . $model->id_produto;
-$this->params['breadcrumbs'][] = ['label' => 'Produtos', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->id_produto, 'url' => ['view', 'id' => $model->id_produto]];
+$this->params['breadcrumbs'][] = ['label' => 'Produtos', 'url' => Url::to(['produto'])];
+$this->params['breadcrumbs'][] = ['label' => $model->id_produto, 'url' => Url::to(['produto/' . $model->id_produto])];
 $this->params['breadcrumbs'][] = 'Atualizar';
 ?>
 <?php Pjax::begin(['id' => 'pjax-update-produto', 'enablePushState' => false]); ?>

@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\DetailView;
+use yii\helpers\Url;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 $usuarioId = Yii::$app->user->identity->id ?? null;
@@ -11,7 +12,7 @@ if ($perfil === 'cliente' && $model->id_cliente !== $usuarioId) {
 }
 
 $this->title = 'Endereço #' . $model->id_endereco;
-$this->params['breadcrumbs'][] = ['label' => 'Endereços', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Endereços', 'url' => Url::to(['endereco/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
@@ -20,11 +21,12 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <p>
         <?php if ($perfil === 'cliente' && $model->id_cliente === $usuarioId): ?>
-            <?= Html::a('Atualizar', ['update', 'id' => $model->id_endereco], ['class' => 'btn btn-primary']) ?>
-            <?= Html::a('Excluir', ['delete', 'id' => $model->id_endereco], [
-                'class' => 'btn btn-danger',
-                'data' => ['confirm' => 'Tem certeza que deseja excluir este endereço?', 'method' => 'post'],
-            ]) ?>
+            <?= Html::a('Atualizar', Url::to(['endereco/atualizar', 'id' => $model->id_endereco]), ['class' => 'btn btn-primary']) ?>
+
+<?= Html::a('Excluir', Url::to(['endereco/remover', 'id' => $model->id_endereco]), [
+    'class' => 'btn btn-danger',
+    'data' => ['confirm' => 'Tem certeza que deseja excluir este endereço?', 'method' => 'post'],
+]) ?>
         <?php endif; ?>
     </p>
 

@@ -16,7 +16,8 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     <h1><?= Html::encode($this->title) ?></h1>
 
     <?php if ($perfil === 'gerente'): ?>
-        <p><?= Html::a('Nova Permissão', ['create'], ['class' => 'btn btn-success']) ?></p>
+        <p><?= Html::a('Nova Permissão', Url::to(['permissao/criar']), ['class' => 'btn btn-success']) ?>
+        </p>
     <?php endif; ?>
 
     <div class="card card-body mb-3">
@@ -58,7 +59,16 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                     'update' => fn() => $perfil === 'gerente',
                     'delete' => fn() => $perfil === 'gerente',
                 ],
-                'urlCreator' => fn($action, $model) => Url::to([$action, 'id' => $model->id_permissao]),
+               'urlCreator' => fn($action, $model) => Url::to([
+    match ($action) {
+        'view' => "permissao/{$model->id_permissao}",
+        'update' => 'permissao/atualizar',
+        'delete' => 'permissao/remover',
+        default => $action,
+    },
+    'id' => $model->id_permissao
+]),
+
             ],
         ],
     ]); ?>

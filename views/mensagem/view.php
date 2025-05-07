@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\DetailView;
+use yii\helpers\Url;
 
 /** @var yii\web\View $this */
 /** @var app\models\Mensagem $model */
@@ -15,7 +16,7 @@ if ($perfil === 'cliente' && $model->id_cliente !== $usuarioId) {
 }
 
 $this->title = 'Mensagem #' . $model->id_mensagem;
-$this->params['breadcrumbs'][] = ['label' => 'Mensagens', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Mensagens', 'url' => Url::to(['mensagem/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
 ?>
@@ -25,14 +26,12 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <p>
         <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
-            <?= Html::a('Atualizar', ['update', 'id' => $model->id_mensagem], ['class' => 'btn btn-primary']) ?>
-            <?= Html::a('Excluir', ['delete', 'id' => $model->id_mensagem], [
-                'class' => 'btn btn-danger',
-                'data' => [
-                    'confirm' => 'Tem certeza que deseja excluir esta mensagem?',
-                    'method' => 'post',
-                ],
-            ]) ?>
+            <?= Html::a('Atualizar', Url::to(['mensagem/atualizar', 'id' => $model->id_mensagem]), ['class' => 'btn btn-primary']) ?>
+<?= Html::a('Excluir', Url::to(['mensagem/remover', 'id' => $model->id_mensagem]), [
+    'class' => 'btn btn-danger',
+    'data' => ['confirm' => 'Tem certeza que deseja excluir esta mensagem?', 'method' => 'post'],
+]) ?>
+
         <?php endif; ?>
     </p>
 
@@ -56,7 +55,8 @@ $this->params['breadcrumbs'][] = $this->title;
 
 
 <?php if (in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente']) && !$model->respondido): ?>
-    <p><?= Html::a('Responder', ['responder', 'id' => $model->id_mensagem], ['class' => 'btn btn-success']) ?></p>
+    <p><?= Html::a('Responder', Url::to(['mensagem/responder', 'id' => $model->id_mensagem]), ['class' => 'btn btn-success']) ?>
+    </p>
 <?php endif; ?>
 
 

@@ -1,9 +1,10 @@
 <?php
 use yii\helpers\Html;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 $this->title = 'Criar Categoria';
-$this->params['breadcrumbs'][] = ['label' => 'Categorias', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Categorias', 'url' => Url::to(['categoria/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;

@@ -16,7 +16,8 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     <h1><?= Html::encode($this->title) ?></h1>
 
     <?php if ($perfil !== 'cliente'): ?>
-        <p><?= Html::a('Criar Notificação', ['create'], ['class' => 'btn btn-success']) ?></p>
+        <p><?= Html::a('Criar Notificação', Url::to(['notificacao/criar']), ['class' => 'btn btn-success']) ?>
+        </p>
     <?php endif; ?>
 
     <div class="card card-body mb-3">
@@ -81,7 +82,15 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                     'update' => fn($model) => in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente']),
                     'delete' => fn($model) => in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente']),
                 ],
-                'urlCreator' => fn($action, $model) => Url::to([$action, 'id' => $model->id_notificacao]),
+                'urlCreator' => function ($action, $model) {
+    $rotas = [
+        'view' => 'notificacao/' . $model->id_notificacao,
+        'update' => 'notificacao/atualizar',
+        'delete' => 'notificacao/remover',
+    ];
+    return Url::to([$rotas[$action] ?? $action, 'id' => $model->id_notificacao]);
+},
+
             ],
         ],
     ]); ?>

@@ -18,7 +18,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <h1><?= Html::encode($this->title) ?></h1>
 
     <?php if ($perfil === 'gerente'): ?>
-        <p><?= Html::a('Criar Log', ['create'], ['class' => 'btn btn-success']) ?></p>
+        <p><?= Html::a('Criar Log', Url::to(['logalteracoes/criar']), ['class' => 'btn btn-success']) ?>        </p>
     <?php endif; ?>
 
     <div class="filtros-adicionais">
@@ -61,7 +61,15 @@ $this->params['breadcrumbs'][] = $this->title;
                     'update' => fn() => $perfil === 'gerente',
                     'delete' => fn() => $perfil === 'gerente',
                 ],
-                'urlCreator' => fn($action, $model) => Url::to([$action, 'id' => $model->id_log]),
+               'urlCreator' => function ($action, $model) {
+                $rotas = [
+               'view' => 'logalteracoes/view',
+               'update' => 'logalteracoes/atualizar',
+              'delete' => 'logalteracoes/remover',
+              ];
+               return Url::to([$rotas[$action], 'id' => $model->id_log]);
+              },
+
             ],
         ],
     ]) ?>

@@ -18,7 +18,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
     <?php if ($perfil === 'gerente'): ?>
         <p>
-            <?= Html::a('Criar Método de Envio', ['create'], ['class' => 'btn btn-success']) ?>
+        <?= Html::a('Criar Método de Envio', Url::to(['metodoenvio/criar']), ['class' => 'btn btn-success']) ?>
         </p>
     <?php endif; ?>
     <?php Pjax::begin(['id' => 'pjax-grid-metodoenvio', 'enablePushState' => false]); ?>
@@ -36,7 +36,15 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                     'update' => fn($model) => Yii::$app->user->identity->perfil === 'gerente',
                     'delete' => fn($model) => Yii::$app->user->identity->perfil === 'gerente',
                 ],
-                'urlCreator' => fn($action, $model, $key, $index) => Url::to([$action, 'id' => $model->id_envio]),
+                'urlCreator' => function ($action, Metodoenvio $model) {
+    $rotas = [
+        'view' => 'metodoenvio/view',
+        'update' => 'metodoenvio/atualizar',
+        'delete' => 'metodoenvio/remover',
+    ];
+    return Url::to([$rotas[$action], 'id' => $model->id_envio]);
+},
+
             ],
         ],
     ]) ?>

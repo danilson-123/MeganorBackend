@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
@@ -11,7 +12,7 @@ if ($perfil !== 'gerente') {
 }
 
 $this->title = 'Criar Log de Alteração';
-$this->params['breadcrumbs'][] = ['label' => 'Logs', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Logs', 'url' => Url::to(['logalteracoes/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 

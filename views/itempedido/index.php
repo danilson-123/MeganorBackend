@@ -16,10 +16,10 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     <h1><?= Html::encode($this->title) ?></h1>
 
     <?php if ($perfil !== 'cliente'): ?>
-        <?= Html::a('Criar Item', ['create'], [
-            'class' => 'btn btn-success',
-            'data-pjax' => '0' // evita conflitos
-        ]) ?>
+        <?= Html::a('Criar Item', Url::to(['itempedido/criar']), [
+    'class' => 'btn btn-success',
+    'data-pjax' => '0'
+]) ?>
     <?php endif; ?>
 
     <div class="filtros-adicionais">
@@ -69,7 +69,15 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                     'update' => fn($model) => in_array($perfil, ['secretario', 'gerente']),
                     'delete' => fn($model) => in_array($perfil, ['secretario', 'gerente']),
                 ],
-                'urlCreator' => fn($action, $model) => Url::to([$action, 'id' => $model->id_item]),
+                'urlCreator' => function ($action, $model) {
+               $rotas = [
+               'view' => 'itempedido/view',
+               'update' => 'itempedido/atualizar',
+              'delete' => 'itempedido/remover',
+               ];
+                return Url::to([$rotas[$action], 'id' => $model->id_item]);
+                },
+
             ],
         ],
     ]); ?>

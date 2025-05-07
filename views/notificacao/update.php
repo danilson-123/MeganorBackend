@@ -1,10 +1,11 @@
 <?php
 use yii\helpers\Html;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 $this->title = 'Atualizar Notificação: ' . $model->id_notificacao;
-$this->params['breadcrumbs'][] = ['label' => 'Notificações', 'url' => ['index']];
-$this->params['breadcrumbs'][] = $model->id_notificacao;
+$this->params['breadcrumbs'][] = ['label' => 'Notificações', 'url' => Url::to(['notificacao/index'])];
+$this->params['breadcrumbs'][] = ['label' => $model->id_notificacao, 'url' => Url::to(['notificacao/' . $model->id_notificacao])];
 $this->params['breadcrumbs'][] = 'Atualizar';
 ?>
 <?php Pjax::begin(['id' => 'pjax-update-notificacao', 'enablePushState' => false]); ?>

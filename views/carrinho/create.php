@@ -2,12 +2,13 @@
 
 use yii\helpers\Html;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 /** @var yii\web\View $this */
 /** @var app\models\Carrinho $model */
 
 $this->title = 'Criar Carrinho';
-$this->params['breadcrumbs'][] = ['label' => 'Carrinhos', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Carrinhos', 'url' => Url::to(['carrinho/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <?php Pjax::begin(['id' => 'pjax-carrinho-create', 'enablePushState' => false]); ?>

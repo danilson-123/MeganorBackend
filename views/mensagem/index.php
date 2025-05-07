@@ -22,7 +22,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
     <?php if ($perfil === 'cliente'): ?>
         <p>
-            <?= Html::a('Nova Mensagem', ['create'], ['class' => 'btn btn-success']) ?>
+        <?= Html::a('Nova Mensagem', Url::to(['mensagem/criar']), ['class' => 'btn btn-success']) ?>
         </p>
     <?php endif; ?>
 
@@ -81,8 +81,14 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                     },
                 ],
                 'urlCreator' => function ($action, Mensagem $model) {
-                    return Url::to([$action, 'id' => $model->id_mensagem]);
-                },
+                $rotas = [
+                'view' => 'mensagem/view',
+               'update' => 'mensagem/atualizar',
+              'delete' => 'mensagem/remover',
+               ];
+               return Url::to([$rotas[$action], 'id' => $model->id_mensagem]);
+             },
+
             ],
         ],
     ]); ?>

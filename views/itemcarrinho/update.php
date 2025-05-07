@@ -2,12 +2,13 @@
 
 use yii\helpers\Html;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
 $this->title = 'Atualizar Item: ' . $model->id_item;
-$this->params['breadcrumbs'][] = ['label' => 'Itens do Carrinho', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->id_item, 'url' => ['view', 'id' => $model->id_item]];
+$this->params['breadcrumbs'][] = ['label' => 'Itens do Carrinho', 'url' => Url::to(['itemcarrinho/index'])];
+$this->params['breadcrumbs'][] = ['label' => $model->id_item, 'url' => Url::to(['itemcarrinho/view', 'id' => $model->id_item])];
 $this->params['breadcrumbs'][] = 'Atualizar';
 ?>
 

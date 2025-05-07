@@ -4,6 +4,7 @@ use yii\grid\GridView;
 use yii\grid\ActionColumn;
 use app\models\Metodopagamento;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
@@ -15,7 +16,8 @@ $this->params['breadcrumbs'][] = $this->title;
     <h1><?= Html::encode($this->title) ?></h1>
 
     <?php if (in_array($perfil, ['gerente', 'secretario'])): ?>
-        <p><?= Html::a('Criar Método de Pagamento', ['create'], ['class' => 'btn btn-success']) ?></p>
+        <p><?= Html::a('Criar Método de Pagamento', Url::to(['metodopagamento/criar']), ['class' => 'btn btn-success']) ?>
+        </p>
     <?php endif; ?>
     <?php Pjax::begin(['id' => 'pjax-metodopagamento-grid', 'enablePushState' => false]); ?>
     <?= GridView::widget([
@@ -35,7 +37,15 @@ $this->params['breadcrumbs'][] = $this->title;
                     'update' => fn() => in_array($perfil, ['gerente', 'secretario']),
                     'delete' => fn() => in_array($perfil, ['gerente', 'secretario']),
                 ],
-                'urlCreator' => fn($action, $model) => ['metodopagamento/' . $action, 'id' => $model->id_metodo],
+                'urlCreator' => function ($action, $model) {
+               $rotas = [
+               'view' => 'metodopagamento/view',
+              'update' => 'metodopagamento/atualizar',
+              'delete' => 'metodopagamento/remover',
+              ];
+              return Url::to([$rotas[$action], 'id' => $model->id_metodo]);
+              },
+
             ],
         ],
     ]) ?>

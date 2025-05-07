@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 /** @var yii\web\View $this */
 /** @var app\models\Mensagem $model */
@@ -15,8 +16,8 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
 }
 
 $this->title = 'Atualizar Mensagem: ' . $model->id_mensagem;
-$this->params['breadcrumbs'][] = ['label' => 'Mensagens', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->id_mensagem, 'url' => ['view', 'id' => $model->id_mensagem]];
+$this->params['breadcrumbs'][] = ['label' => 'Mensagens', 'url' => Url::to(['mensagem/index'])];
+$this->params['breadcrumbs'][] = ['label' => $model->id_mensagem, 'url' => Url::to(['mensagem/view', 'id' => $model->id_mensagem])];
 $this->params['breadcrumbs'][] = 'Atualizar';
 ?>
 <?php Pjax::begin(['id' => 'pjax-update-mensagem', 'enablePushState' => false]); ?>

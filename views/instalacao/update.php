@@ -1,10 +1,10 @@
 <?php
 use yii\helpers\Html;
 use yii\widgets\Pjax;
-
+use yii\helpers\Url;
 
 $this->title = 'Atualizar Instalação: ' . $model->id_instalacao;
-$this->params['breadcrumbs'][] = ['label' => 'Instalações', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Instalações', 'url' => Url::to(['instalacao/index'])];
 $this->params['breadcrumbs'][] = ['label' => $model->id_instalacao, 'url' => ['view', 'id' => $model->id_instalacao]];
 $this->params['breadcrumbs'][] = 'Atualizar';
 ?>

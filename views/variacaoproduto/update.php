@@ -2,10 +2,11 @@
 
 use yii\helpers\Html;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 $this->title = 'Atualizar Variação: ' . $model->id_variacao;
-$this->params['breadcrumbs'][] = ['label' => 'Variações', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->id_variacao, 'url' => ['view', 'id' => $model->id_variacao]];
+$this->params['breadcrumbs'][] = ['label' => 'Variações', 'url' => Url::to(['variacaoproduto'])];
+$this->params['breadcrumbs'][] = ['label' => $model->id_variacao, 'url' => Url::to(['variacaoproduto/' . $model->id_variacao])];
 $this->params['breadcrumbs'][] = 'Atualizar';
 
 ?>

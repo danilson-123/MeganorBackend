@@ -8,6 +8,7 @@ use yii\widgets\ActiveForm;
 use yii\helpers\ArrayHelper;
 use app\models\Categoria;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
@@ -19,7 +20,8 @@ $this->params['breadcrumbs'][] = $this->title;
     <h1><?= Html::encode($this->title) ?></h1>
 
     <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
-        <p><?= Html::a('Criar Produto', ['create'], ['class' => 'btn btn-success']) ?></p>
+        <p><?= Html::a('Criar Produto', Url::to(['produto/criar']), ['class' => 'btn btn-success']) ?>
+        </p>
     <?php endif; ?>
 
     <div class="card card-body mb-3">
@@ -101,8 +103,13 @@ $this->params['breadcrumbs'][] = $this->title;
                     'update' => fn($model) => in_array($perfil, ['secretario', 'gerente']),
                     'delete' => fn($model) => in_array($perfil, ['secretario', 'gerente']),
                 ],
-                'urlCreator' => fn($action, $model, $key, $index) =>
-                    \yii\helpers\Url::to([$action, 'id' => $model->id_produto]),
+                'urlCreator' => function ($action, $model) {
+        return match ($action) {
+            'view' => Url::to(['produto/' . $model->id_produto]),
+            'update' => Url::to(['produto/atualizar', 'id' => $model->id_produto]),
+            'delete' => Url::to(['produto/remover', 'id' => $model->id_produto]),
+        };
+    },
             ],
         ],
     ]); ?>

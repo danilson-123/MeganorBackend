@@ -1,6 +1,7 @@
 <?php
 use yii\helpers\Html;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 /** @var yii\web\View $this */
 /** @var app\models\Categoria $model */
@@ -12,8 +13,8 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
 }
 
 $this->title = 'Atualizar Categoria: ' . $model->nome;
-$this->params['breadcrumbs'][] = ['label' => 'Categorias', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->nome, 'url' => ['view', 'id' => $model->id_categoria]];
+$this->params['breadcrumbs'][] = ['label' => 'Categorias', 'url' => Url::to(['categoria/index'])];
+$this->params['breadcrumbs'][] = ['label' => $model->nome, 'url' => Url::to(['categoria/view', 'id' => $model->id_categoria])];
 $this->params['breadcrumbs'][] = 'Atualizar';
 ?>
 

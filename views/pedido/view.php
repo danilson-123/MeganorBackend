@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\DetailView;
+use yii\helpers\Url;
 
 $this->title = 'Pedido #' . $model->id_pedido;
 $this->params['breadcrumbs'][] = ['label' => 'Pedidos', 'url' => ['index']];
@@ -15,14 +16,12 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
     <p>
         <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
-            <?= Html::a('Atualizar', ['update', 'id' => $model->id_pedido], ['class' => 'btn btn-primary']) ?>
-            <?= Html::a('Excluir', ['delete', 'id' => $model->id_pedido], [
-                'class' => 'btn btn-danger',
-                'data' => [
-                    'confirm' => 'Deseja excluir este pedido?',
-                    'method' => 'post',
-                ],
+            <?= Html::a('Atualizar', Url::to(['pedido/atualizar', 'id' => $model->id_pedido]), ['class' => 'btn btn-primary']) ?>
+           <?= Html::a('Excluir', Url::to(['pedido/remover', 'id' => $model->id_pedido]), [
+          'class' => 'btn btn-danger',
+           'data' => ['confirm' => 'Deseja excluir este pedido?', 'method' => 'post'],
             ]) ?>
+
         <?php endif; ?>
     </p>
 

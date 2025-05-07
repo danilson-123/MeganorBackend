@@ -1,10 +1,11 @@
 <?php
 use yii\helpers\Html;
 use yii\widgets\DetailView;
+use yii\helpers\Url;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 $this->title = 'Instalação #' . $model->id_instalacao;
-$this->params['breadcrumbs'][] = ['label' => 'Instalações', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Instalações', 'url' => Url::to(['instalacao/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
@@ -13,10 +14,10 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <p>
         <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
-            <?= Html::a('Atualizar', ['update', 'id' => $model->id_instalacao], ['class' => 'btn btn-primary']) ?>
+            <?= Html::a('Atualizar', Url::to(['instalacao/atualizar', 'id' => $model->id_instalacao]), ['class' => 'btn btn-primary']) ?>
         <?php endif; ?>
         <?php if ($perfil === 'gerente'): ?>
-            <?= Html::a('Excluir', ['delete', 'id' => $model->id_instalacao], [
+            <?= Html::a('Excluir', Url::to(['instalacao/remover', 'id' => $model->id_instalacao]),[
                 'class' => 'btn btn-danger',
                 'data' => ['confirm' => 'Tem certeza que deseja excluir esta instalação?', 'method' => 'post'],
             ]) ?>

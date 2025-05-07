@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 /** @var yii\web\View $this */
 /** @var app\models\Itempedido $model */
@@ -9,7 +10,7 @@ use yii\widgets\Pjax;
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
 $this->title = 'criar Item #' . $model->id_item;
-$this->params['breadcrumbs'][] = ['label' => 'Itens do Pedido', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Itens do Pedido', 'url' => Url::to(['itempedido/index'])];
 $this->params['breadcrumbs'][] = ['label' => $model->id_item, 'url' => ['view', 'id' => $model->id_item]];
 $this->params['breadcrumbs'][] = 'criar';
 

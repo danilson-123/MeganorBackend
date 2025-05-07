@@ -2,6 +2,8 @@
 
 use yii\helpers\Html;
 use yii\widgets\DetailView;
+use yii\helpers\Url;
+
 
 /** @var yii\web\View $this */
 /** @var app\models\Avaliacao $model */
@@ -16,7 +18,7 @@ if ($perfil === 'cliente' && $model->id_cliente !== $usuarioId) {
 }
 
 $this->title = 'Avaliação #' . $model->id_avaliacao;
-$this->params['breadcrumbs'][] = ['label' => 'Avaliações', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Avaliações', 'url' => Url::to(['avaliacao/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
 ?>
@@ -30,14 +32,11 @@ $this->params['breadcrumbs'][] = $this->title;
         // BOTÕES CONDICIONAIS
         if (in_array($perfil, ['secretario', 'gerente'])):
         ?>
-            <?= Html::a('Atualizar', ['update', 'id' => $model->id_avaliacao], ['class' => 'btn btn-primary']) ?>
-            <?= Html::a('Excluir', ['delete', 'id' => $model->id_avaliacao], [
-                'class' => 'btn btn-danger',
-                'data' => [
-                    'confirm' => 'Tem certeza que deseja excluir esta avaliação?',
-                    'method' => 'post',
-                ],
-            ]) ?>
+            <?= Html::a('Atualizar', Url::to(['avaliacao/update', 'id' => $model->id_avaliacao]), ['class' => 'btn btn-primary'])?>
+            <?= Html::a('Excluir', Url::to(['avaliacao/delete', 'id' => $model->id_avaliacao]), [
+    'class' => 'btn btn-danger',
+    'data' => ['confirm' => 'Tem certeza que deseja excluir esta avaliação?', 'method' => 'post'],
+]) ?>
         <?php endif; ?>
     </p>
 

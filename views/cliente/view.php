@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\DetailView;
+use yii\helpers\Url;
 
 /** @var yii\web\View $this */
 /** @var app\models\Cliente $model */
@@ -9,7 +10,7 @@ use yii\widgets\DetailView;
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
 $this->title = 'Cliente #' . $model->id_cliente;
-$this->params['breadcrumbs'][] = ['label' => 'Clientes', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Clientes', 'url' => Url::to(['cliente/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
@@ -18,14 +19,16 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <?php if ($perfil === 'gerente'): ?>
         <p>
-            <?= Html::a('Atualizar', ['update', 'id' => $model->id_cliente], ['class' => 'btn btn-primary']) ?>
-            <?= Html::a('Excluir', ['delete', 'id' => $model->id_cliente], [
-                'class' => 'btn btn-danger',
-                'data' => [
-                    'confirm' => 'Tem certeza que deseja excluir este cliente?',
-                    'method' => 'post',
-                ],
-            ]) ?>
+        <?= Html::a('Atualizar', Url::to(['cliente/atualizar', 'id' => $model->id_cliente]), ['class' => 'btn btn-primary']) ?>
+
+<?= Html::a('Excluir', Url::to(['cliente/remover', 'id' => $model->id_cliente]), [
+    'class' => 'btn btn-danger',
+    'data' => [
+        'confirm' => 'Tem certeza que deseja excluir este cliente?',
+        'method' => 'post',
+    ],
+]) ?>
+
         </p>
     <?php endif; ?>
 

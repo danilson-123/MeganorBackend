@@ -21,7 +21,8 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     <h1><?= Html::encode($this->title) ?></h1>
 
     <?php if ($perfil === 'gerente'): ?>
-        <p><?= Html::a('Criar Funcionário', ['create'], ['class' => 'btn btn-success']) ?></p>
+        <p><?= Html::a('Criar Funcionário', Url::to(['funcionario/criar']), ['class' => 'btn btn-success']) ?>
+        </p>
     <?php endif; ?>
 
     <?php $form = ActiveForm::begin([
@@ -84,7 +85,14 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                     'update' => fn($model) => $perfil === 'gerente',
                     'delete' => fn($model) => $perfil === 'gerente',
                 ],
-                'urlCreator' => fn($action, Funcionario $model) => Url::to([$action, 'id' => $model->id_funcionario]),
+               'urlCreator' => function ($action, Funcionario $model) {
+                 $rotas = [
+                  'view' => 'funcionario/view',
+                  'update' => 'funcionario/atualizar',
+                   'delete' => 'funcionario/remover',
+                   ];
+                  return Url::to([$rotas[$action], 'id' => $model->id_funcionario]);
+               },
             ],
         ],
     ]); ?>

@@ -2,9 +2,10 @@
 
 use yii\helpers\Html;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 $this->title = $this->context->action->id === 'create' ? 'Criar Permissão' : 'Atualizar Permissão: ' . $model->id_permissao;
-$this->params['breadcrumbs'][] = ['label' => 'Permissões', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Permissões', 'url' =>Url::to(['permissao'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <?php Pjax::begin(['id' => 'pjax-create-permissao', 'enablePushState' => false]); ?>

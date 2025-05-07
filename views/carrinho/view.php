@@ -2,12 +2,13 @@
 
 use yii\helpers\Html;
 use yii\widgets\DetailView;
+use yii\helpers\Url;
 
 /** @var yii\web\View $this */
 /** @var app\models\Carrinho $model */
 
 $this->title = 'Carrinho #' . $model->id_carrinho;
-$this->params['breadcrumbs'][] = ['label' => 'Carrinhos', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Carrinhos', 'url' => Url::to(['carrinho/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="carrinho-view">

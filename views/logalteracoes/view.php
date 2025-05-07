@@ -2,11 +2,12 @@
 
 use yii\helpers\Html;
 use yii\widgets\DetailView;
+use yii\helpers\Url;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
 $this->title = 'Log #' . $model->id_log;
-$this->params['breadcrumbs'][] = ['label' => 'Logs', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Logs', 'url' => Url::to(['logalteracoes/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 
 \yii\web\YiiAsset::register($this);
@@ -17,14 +18,12 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <p>
         <?php if ($perfil === 'gerente'): ?>
-            <?= Html::a('Atualizar', ['update', 'id' => $model->id_log], ['class' => 'btn btn-primary']) ?>
-            <?= Html::a('Excluir', ['delete', 'id' => $model->id_log], [
-                'class' => 'btn btn-danger',
-                'data' => [
-                    'confirm' => 'Deseja excluir este log?',
-                    'method' => 'post',
-                ],
-            ]) ?>
+            <?= Html::a('Atualizar', Url::to(['logalteracoes/atualizar', 'id' => $model->id_log]), ['class' => 'btn btn-primary']) ?>
+<?= Html::a('Excluir', Url::to(['logalteracoes/remover', 'id' => $model->id_log]), [
+    'class' => 'btn btn-danger',
+    'data' => ['confirm' => 'Deseja excluir este log?', 'method' => 'post'],
+]) ?>
+
         <?php endif; ?>
     </p>
 

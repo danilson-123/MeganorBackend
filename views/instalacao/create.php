@@ -1,10 +1,10 @@
 <?php
 use yii\helpers\Html;
 use yii\widgets\Pjax;
-
+use yii\helpers\Url;
 
 $this->title = 'Criar Instalação';
-$this->params['breadcrumbs'][] = ['label' => 'Instalações', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Instalações', 'url' => Url::to(['instalacao/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 

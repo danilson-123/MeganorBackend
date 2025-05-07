@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\DetailView;
+use yii\helpers\Url;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
@@ -11,7 +12,7 @@ if ($perfil !== 'cliente') {
 }
 
 $this->title = 'Item #' . $model->id_item;
-$this->params['breadcrumbs'][] = ['label' => 'Itens do Carrinho', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Itens do Carrinho', 'url' => Url::to(['itemcarrinho/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
@@ -19,14 +20,15 @@ $this->params['breadcrumbs'][] = $this->title;
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-        <?= Html::a('Atualizar', ['update', 'id' => $model->id_item], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Remover', ['delete', 'id' => $model->id_item], [
-            'class' => 'btn btn-danger',
-            'data' => [
-                'confirm' => 'Tem certeza que deseja remover este item do carrinho?',
-                'method' => 'post',
-            ],
-        ]) ?>
+    <?= Html::a('Atualizar', Url::to(['itemcarrinho/atualizar', 'id' => $model->id_item]), ['class' => 'btn btn-primary']) ?>
+
+<?= Html::a('Remover', Url::to(['itemcarrinho/remover', 'id' => $model->id_item]), [
+    'class' => 'btn btn-danger',
+    'data' => [
+        'confirm' => 'Tem certeza que deseja remover este item do carrinho?',
+        'method' => 'post',
+    ],
+]) ?>
     </p>
 
     <?= DetailView::widget([

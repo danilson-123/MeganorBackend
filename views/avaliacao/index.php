@@ -23,7 +23,8 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
     <?php if ($perfil === 'cliente'): ?>
         <p>
-            <?= Html::a('Criar Avaliação', ['create'], ['class' => 'btn btn-success']) ?>
+            <?= Html::a('Criar Avaliação', Url::to(['avaliacao/create']), ['class' => 'btn btn-success'])
+?>
         </p>
     <?php endif; ?>
 
@@ -88,8 +89,8 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                         return in_array($perfil, ['secretario', 'gerente']);
                     },
                 ],
-                'urlCreator' => function ($action, $model, $key, $index) {
-                    return Url::to([$action, 'id' => $model->id_avaliacao]);
+                'urlCreator' => function ($action, $model) {
+                 return Url::to(["avaliacao/{$action}", 'id' => $model->id_avaliacao]);
                 },
             ],
         ],

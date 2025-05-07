@@ -1,11 +1,12 @@
 <?php
 use yii\helpers\Html;
 use yii\widgets\DetailView;
+use yii\helpers\Url;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
 $this->title = "Item #{$model->id_item}";
-$this->params['breadcrumbs'][] = ['label' => 'Itens', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Itens', 'url' => Url::to(['itempedido/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
@@ -14,11 +15,12 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <p>
         <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
-            <?= Html::a('Atualizar', ['update', 'id' => $model->id_item], ['class' => 'btn btn-primary']) ?>
-            <?= Html::a('Excluir', ['delete', 'id' => $model->id_item], [
-                'class' => 'btn btn-danger',
-                'data' => ['confirm' => 'Deseja excluir este item?', 'method' => 'post'],
-            ]) ?>
+            <?= Html::a('Atualizar', Url::to(['itempedido/atualizar', 'id' => $model->id_item]), ['class' => 'btn btn-primary']) ?>
+       <?= Html::a('Excluir', Url::to(['itempedido/remover', 'id' => $model->id_item]), [
+     'class' => 'btn btn-danger',
+     'data' => ['confirm' => 'Deseja excluir este item?', 'method' => 'post'],
+     ]) ?>
+
         <?php endif; ?>
     </p>
 

@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\DetailView;
+use yii\helpers\Url;
 
 $this->title = 'Permissão #' . $model->id_permissao;
 $this->params['breadcrumbs'][] = ['label' => 'Permissões', 'url' => ['index']];
@@ -15,11 +16,14 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
     <p>
         <?php if ($perfil === 'gerente'): ?>
-            <?= Html::a('Atualizar', ['update', 'id' => $model->id_permissao], ['class' => 'btn btn-primary']) ?>
-            <?= Html::a('Excluir', ['delete', 'id' => $model->id_permissao], [
-                'class' => 'btn btn-danger',
-                'data' => ['confirm' => 'Tem certeza que deseja excluir esta permissão?', 'method' => 'post'],
-            ]) ?>
+            <?= Html::a('Atualizar', Url::to(['permissao/atualizar', 'id' => $model->id_permissao]), ['class' => 'btn btn-primary']) ?>
+<?= Html::a('Excluir', Url::to(['permissao/remover', 'id' => $model->id_permissao]), [
+    'class' => 'btn btn-danger',
+    'data' => [
+        'confirm' => 'Tem certeza que deseja excluir esta permissão?',
+        'method' => 'post',
+    ],
+]) ?>
         <?php endif; ?>
     </p>
 

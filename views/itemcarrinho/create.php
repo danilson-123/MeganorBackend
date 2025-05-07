@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
@@ -11,7 +12,7 @@ if ($perfil !== 'cliente') {
 }
 
 $this->title = 'Adicionar Item ao Carrinho';
-$this->params['breadcrumbs'][] = ['label' => 'Itens do Carrinho', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Itens do Carrinho', 'url' => Url::to(['itemcarrinho/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 

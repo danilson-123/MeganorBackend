@@ -2,9 +2,10 @@
 
 use yii\helpers\Html;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 $this->title = 'Criar Variação de Produto';
-$this->params['breadcrumbs'][] = ['label' => 'Variações', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Variações', 'url' => Url::to(['variacaoproduto'])];
 $this->params['breadcrumbs'][] = $this->title;
 
 ?>

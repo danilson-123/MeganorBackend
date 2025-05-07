@@ -26,7 +26,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     <h1><?= Html::encode($this->title) ?></h1>
 
     <?php if ($perfil === 'cliente'): ?>
-        <p><?= Html::a('Criar Endereço', ['create'], ['class' => 'btn btn-success']) ?></p>
+        <p><?= Html::a('Criar Endereço', Url::to(['endereco/criar']), ['class' => 'btn btn-success']) ?><p>
     <?php endif; ?>
 
     <?php $form = ActiveForm::begin([
@@ -73,7 +73,14 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                     'update' => fn($model) => Yii::$app->user->identity->perfil === 'cliente' && $model->id_cliente === Yii::$app->user->identity->id,
                     'delete' => fn($model) => Yii::$app->user->identity->perfil === 'cliente' && $model->id_cliente === Yii::$app->user->identity->id,
                 ],
-                'urlCreator' => fn($action, $model) => Url::to([$action, 'id' => $model->id_endereco]),
+              'urlCreator' => function ($action, $model) {
+               $rotas = [
+                'view' => 'endereco/view',
+                'update' => 'endereco/atualizar',
+               'delete' => 'endereco/remover',
+                ];
+                return Url::to([$rotas[$action], 'id' => $model->id_endereco]);
+                },
             ],
         ],
     ]); ?>

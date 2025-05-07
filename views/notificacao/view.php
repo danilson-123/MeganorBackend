@@ -2,12 +2,13 @@
 use yii\helpers\Html;
 use app\models\mensagem;
 use yii\widgets\DetailView;
+use yii\helpers\Url;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 $userId = Yii::$app->user->identity->id ?? null;
 
 $this->title = 'Notificação #' . $model->id_notificacao;
-$this->params['breadcrumbs'][] = ['label' => 'Notificações', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Notificações', 'url' => Url::to(['notificacao/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
@@ -16,14 +17,12 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
         <p>
-            <?= Html::a('Atualizar', ['update', 'id' => $model->id_notificacao], ['class' => 'btn btn-primary']) ?>
-            <?= Html::a('Excluir', ['delete', 'id' => $model->id_notificacao], [
-                'class' => 'btn btn-danger',
-                'data' => [
-                    'confirm' => 'Tem certeza que deseja excluir esta notificação?',
-                    'method' => 'post',
-                ],
-            ]) ?>
+        <?= Html::a('Atualizar', Url::to(['notificacao/atualizar', 'id' => $model->id_notificacao]), ['class' => 'btn btn-primary']) ?>
+<?= Html::a('Excluir', Url::to(['notificacao/remover', 'id' => $model->id_notificacao]), [
+    'class' => 'btn btn-danger',
+    'data' => ['confirm' => 'Tem certeza que deseja excluir esta notificação?', 'method' => 'post'],
+]) ?>
+
         </p>
     <?php endif; ?>
 

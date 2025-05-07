@@ -3,22 +3,23 @@
 use yii\helpers\Html;
 use yii\grid\GridView;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 /** @var yii\web\View $this */
 /** @var app\models\search\CarrinhoSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 
 $this->title = 'Carrinhos';
-$this->params['breadcrumbs'][] = $this->title;
+$this->params['breadcrumbs'][] = ['label' => 'Carrinhos', 'url' => Url::to(['carrinho/index'])];
 ?>
 <div class="carrinho-index">
 
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-    <?= Html::a('Criar Carrinho', ['create'], [
+    <?= Html::a('Criar Carrinho', Url::to(['carrinho/create']), [
             'class' => 'btn btn-success',
-            'data-pjax' => '0' // evita conflitos
+            'data-pjax' => '0'
         ]) ?>
     </p>
 
@@ -34,6 +35,9 @@ $this->params['breadcrumbs'][] = $this->title;
             [
                 'class' => 'yii\grid\ActionColumn',
                 'template' => '{view}', // SOMENTE visualizar
+                'urlCreator' => function ($action, $model) {
+                    return Url::to(["carrinho/{$action}", 'id' => $model->id_carrinho]);
+                },
             ],
         ],
     ]); ?>

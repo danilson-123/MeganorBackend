@@ -2,11 +2,12 @@
 
 use yii\helpers\Html;
 use yii\widgets\DetailView;
+use yii\helpers\Url;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
 $this->title = 'Funcionário #' . $model->id_funcionario;
-$this->params['breadcrumbs'][] = ['label' => 'Funcionários', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Funcionários', 'url' => Url::to(['funcionario/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
@@ -15,14 +16,13 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <p>
         <?php if ($perfil === 'gerente'): ?>
-            <?= Html::a('Atualizar', ['update', 'id' => $model->id_funcionario], ['class' => 'btn btn-primary']) ?>
-            <?= Html::a('Excluir', ['delete', 'id' => $model->id_funcionario], [
-                'class' => 'btn btn-danger',
-                'data' => [
-                    'confirm' => 'Tem certeza que deseja excluir este funcionário?',
-                    'method' => 'post',
-                ],
-            ]) ?>
+            <?= Html::a('Atualizar', Url::to(['funcionario/atualizar', 'id' => $model->id_funcionario]), ['class' => 'btn btn-primary']) ?>
+
+           <?= Html::a('Excluir', Url::to(['funcionario/remover', 'id' => $model->id_funcionario]), [
+             'class' => 'btn btn-danger',
+              'data' => ['confirm' => 'Tem certeza que deseja excluir este funcionário?', 'method' => 'post'],
+              ]) ?>
+
         <?php endif; ?>
     </p>
 

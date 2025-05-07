@@ -19,7 +19,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
     <?php if ($perfil === 'gerente'): ?>
         <p>
-            <?= Html::a('Criar Cliente', ['create'], ['class' => 'btn btn-success']) ?>
+        <?= Html::a('Criar Cliente', Url::to(['cliente/criar']), ['class' => 'btn btn-success']) ?>
         </p>
     <?php endif; ?>
 
@@ -78,9 +78,15 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                     'update' => $perfil === 'gerente',
                     'delete' => $perfil === 'gerente',
                 ],
-                'urlCreator' => function ($action, Cliente $model, $key, $index, $column) {
-                    return Url::to([$action, 'id' => $model->id_cliente]);
-                },
+               'urlCreator' => function ($action, Cliente $model) {
+    $rotas = [
+        'view' => 'cliente/view',
+        'update' => 'cliente/atualizar',
+        'delete' => 'cliente/remover',
+    ];
+    return Url::to([$rotas[$action], 'id' => $model->id_cliente]);
+},
+
             ],
         ],
     ]); ?>

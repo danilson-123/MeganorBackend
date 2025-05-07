@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\Pjax; 
+use yii\helpers\Url;
 
 /** @var yii\web\View $this */
 /** @var app\models\Cliente $model */
@@ -13,8 +14,8 @@ if ($perfil !== 'gerente') {
 }
 
 $this->title = 'Atualizar Cliente: ' . $model->id_cliente;
-$this->params['breadcrumbs'][] = ['label' => 'Clientes', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->id_cliente, 'url' => ['view', 'id' => $model->id_cliente]];
+$this->params['breadcrumbs'][] = ['label' => 'Clientes', 'url' => Url::to(['cliente/index'])];
+$this->params['breadcrumbs'][] = ['label' => $model->id_cliente, 'url' => Url::to(['cliente/view', 'id' => $model->id_cliente])];
 $this->params['breadcrumbs'][] = 'Atualizar';
 ?>
 

@@ -1,9 +1,10 @@
 <?php
 use yii\helpers\Html;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 $this->title = 'Criar Notificação';
-$this->params['breadcrumbs'][] = ['label' => 'Notificações', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Notificações', 'url' => Url::to(['notificacao/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <?php Pjax::begin(['id' => 'pjax-create-notificacao', 'enablePushState' => false]); ?>

@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 /** @var yii\web\View $this */
 /** @var app\models\Endereco $model */
@@ -14,7 +15,7 @@ if ($perfil !== 'cliente') {
 }
 
 $this->title = 'Criar Endereço';
-$this->params['breadcrumbs'][] = ['label' => 'Endereços', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Endereços', 'url' => Url::to(['endereco/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 

@@ -2,6 +2,8 @@
 
 use yii\helpers\Html;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
+
 
 /** @var yii\web\View $this */
 /** @var app\models\Avaliacao $model */
@@ -16,7 +18,7 @@ if ($perfil !== 'cliente') {
 }
 
 $this->title = 'Criar Avaliação';
-$this->params['breadcrumbs'][] = ['label' => 'Avaliações', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Avaliações', 'url' => Url::to(['avaliacao/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <?php Pjax::begin(['id' => 'pjax-create-avaliacao', 'enablePushState' => false]); 

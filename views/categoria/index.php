@@ -27,7 +27,7 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-    <?= Html::a('Criar Categoria', ['create'], [
+    <?= Html::a('Criar Categoria', \yii\helpers\Url::to(['categoria/criar']), [
             'class' => 'btn btn-success',
             'data-pjax' => '0'
         ]) ?>
@@ -73,8 +73,14 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
                 'class' => ActionColumn::class,
                 'template' => '{view} {update} {delete}',
                 'urlCreator' => function ($action, Categoria $model) {
-                    return Url::to([$action, 'id' => $model->id_categoria]);
-                }
+    $rotas = [
+        'view' => 'categoria/view',
+        'update' => 'categoria/atualizar',
+        'delete' => 'categoria/eliminar',
+    ];
+    return Url::to([$rotas[$action], 'id' => $model->id_categoria]);
+}
+
             ],
         ],
     ]); ?>

@@ -21,7 +21,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
     <?php if ($perfil === 'gerente'): ?>
         <p>
-            <?= Html::a('Criar Variação', ['create'], ['class' => 'btn btn-success']) ?>
+        <?= Html::a('Criar Variação', Url::to(['variacaoproduto/criar']), ['class' => 'btn btn-success']) ?>
         </p>
     <?php endif; ?>
 
@@ -78,7 +78,13 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                     'update' => fn() => $perfil === 'gerente',
                     'delete' => fn() => $perfil === 'gerente',
                 ],
-                'urlCreator' => fn($action, $model) => Url::to([$action, 'id' => $model->id_variacao]),
+                'urlCreator' => function ($action, $model) {
+                    return match ($action) {
+                        'view' => Url::to(['variacaoproduto/' . $model->id_variacao]),
+                        'update' => Url::to(['variacaoproduto/atualizar', 'id' => $model->id_variacao]),
+                        'delete' => Url::to(['variacaoproduto/remover', 'id' => $model->id_variacao]),
+                    };
+                },
             ],
         ],
     ]); ?>

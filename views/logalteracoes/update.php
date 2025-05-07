@@ -1,6 +1,7 @@
 <?php
 
 use yii\helpers\Html;
+use yii\helpers\Url;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
@@ -10,8 +11,8 @@ if ($perfil !== 'gerente') {
 }
 
 $this->title = 'Atualizar Log: ' . $model->id_log;
-$this->params['breadcrumbs'][] = ['label' => 'Logs', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->id_log, 'url' => ['view', 'id' => $model->id_log]];
+$this->params['breadcrumbs'][] = ['label' => 'Logs', 'url' => Url::to(['logalteracoes/index'])];
+$this->params['breadcrumbs'][] = ['label' => $model->id_log, 'url' => Url::to(['logalteracoes/view', 'id' => $model->id_log])];
 $this->params['breadcrumbs'][] = 'Atualizar';
 ?>
 <?php Pjax::begin(['id' => 'pjax-update-logalteracoes', 'enablePushState' => false]); ?>

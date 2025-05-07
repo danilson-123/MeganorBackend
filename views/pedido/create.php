@@ -2,9 +2,10 @@
 
 use yii\helpers\Html;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 $this->title = 'Criar Pedido';
-$this->params['breadcrumbs'][] = ['label' => 'Pedidos', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Pedidos', 'url' => Url::to(['pedido'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <?php Pjax::begin(['id' => 'pjax-create-pedido', 'enablePushState' => false]); ?>

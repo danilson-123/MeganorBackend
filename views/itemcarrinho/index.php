@@ -18,7 +18,8 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     <h1><?= Html::encode($this->title) ?></h1>
 
     <?php if ($perfil === 'cliente'): ?>
-        <p><?= Html::a('Adicionar Item', ['create'], ['class' => 'btn btn-success']) ?></p>
+        <p><?= Html::a('Adicionar Item', Url::to(['itemcarrinho/criar']), ['class' => 'btn btn-success']) ?>
+        </p>
     <?php endif; ?>
     <div class="itemcarrinho-filtro">
     <?php $form = ActiveForm::begin([
@@ -72,7 +73,15 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                     'update' => fn($model) => Yii::$app->user->identity->perfil === 'cliente',
                     'delete' => fn($model) => Yii::$app->user->identity->perfil === 'cliente',
                 ],
-                'urlCreator' => fn($action, $model, $key, $index) => Url::to([$action, 'id' => $model->id_item]),
+                'urlCreator' => function ($action, $model) {
+                $rotas = [
+                'view' => 'itemcarrinho/view',
+                'update' => 'itemcarrinho/atualizar',
+                'delete' => 'itemcarrinho/remover',
+               ];
+               return Url::to([$rotas[$action], 'id' => $model->id_item]);
+               },
+
             ],
         ],
     ]); ?>

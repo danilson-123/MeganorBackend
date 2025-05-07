@@ -2,10 +2,11 @@
 
 use yii\helpers\Html;
 use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 $this->title = 'Atualizar Pedido: ' . $model->id_pedido;
-$this->params['breadcrumbs'][] = ['label' => 'Pedidos', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->id_pedido, 'url' => ['view', 'id' => $model->id_pedido]];
+$this->params['breadcrumbs'][] = ['label' => 'Pedidos', 'url' => Url::to(['pedido'])];
+$this->params['breadcrumbs'][] = ['label' => $model->id_pedido, 'url' => Url::to(['pedido/' . $model->id_pedido])];
 $this->params['breadcrumbs'][] = 'Atualizar';
 ?>
 <?php Pjax::begin(['id' => 'pjax-update-pedido', 'enablePushState' => false]); ?>

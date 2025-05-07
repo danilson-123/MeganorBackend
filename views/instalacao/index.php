@@ -14,12 +14,12 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 ?>
 
 <div class="instalacao-index">
-    <h1><?= Html::encode($this->title) ?></h1>
+    <h1><?= Html::a('Criar Instalação', Url::to(['instalacao/criar']), ['class' => 'btn btn-success']) ?>
+    </h1>
 
     <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
         <p><?= Html::a('Criar Instalação', ['create'], ['class' => 'btn btn-success']) ?></p>
     <?php endif; ?>
-
     <?php $form = ActiveForm::begin([
     'method' => 'get',
     'action' => ['index'],
@@ -86,7 +86,15 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                     'update' => fn() => in_array($perfil, ['secretario', 'gerente']),
                     'delete' => fn() => $perfil === 'gerente',
                 ],
-                'urlCreator' => fn($action, Instalacao $model) => Url::to([$action, 'id' => $model->id_instalacao]),
+                'urlCreator' => function ($action, Instalacao $model) {
+                $rotas = [
+                'view' => 'instalacao/view',
+                'update' => 'instalacao/atualizar',
+                'delete' => 'instalacao/remover',
+                ];
+                return Url::to([$rotas[$action], 'id' => $model->id_instalacao]);
+                },
+
             ],
         ],
     ]); ?>
