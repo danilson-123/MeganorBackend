@@ -18,7 +18,7 @@ use Yii;
 class Instalacao extends \yii\db\ActiveRecord
 {
 
-
+    public $uploadFicheiro;
     /**
      * {@inheritdoc}
      */
@@ -40,8 +40,44 @@ class Instalacao extends \yii\db\ActiveRecord
             [['status'], 'string', 'max' => 50],
             [['id_pedido'], 'exist', 'skipOnError' => true, 'targetClass' => Pedido::class, 'targetAttribute' => ['id_pedido' => 'id_pedido']],
             [['id_pedido'], 'validateInstalacaoDuplicada'],
+            [['imagem'], 'string', 'max' => 255],
+            [['uploadFicheiro'], 'file', 'skipOnEmpty' => true, 'extensions' => 'jpg, jpeg, png', 'maxSize' => 1024 * 1024 * 2],
         ];
     }
+
+    public function saveWebpImage($upload)
+{
+    $ext = strtolower($upload->extension);
+    $nomeBase = 'instalacao_' . uniqid();
+    $webpDir = Yii::getAlias('@webroot/uploads/instalacao');
+
+    if (!is_dir($webpDir)) {
+        mkdir($webpDir, 0775, true);
+    }
+
+    $webpPath = $webpDir . '/' . $nomeBase . '.webp';
+
+    switch ($ext) {
+        case 'jpg':
+        case 'jpeg':
+            $image = imagecreatefromjpeg($upload->tempName);
+            break;
+        case 'png':
+            $image = imagecreatefrompng($upload->tempName);
+            imagepalettetotruecolor($image);
+            imagealphablending($image, true);
+            imagesavealpha($image, true);
+            break;
+        default:
+            return false;
+    }
+
+    imagewebp($image, $webpPath, 85);
+    imagedestroy($image);
+
+    return 'uploads/instalacao/' . $nomeBase . '.webp';
+}
+
 /**
  * Regra de negócio: um pedido só pode ter **uma** instalação associada
  */

@@ -158,6 +158,21 @@ class InstalacaoController extends Controller
             // Atualiza campo concluida baseado no status
             $model->concluida = $statusAtual === 'concluida' ? 1 : 0;
     
+            // UPLOAD DE IMAGEM APENAS QUANDO FOR CONCLUÍDA
+            $model->uploadFicheiro = \yii\web\UploadedFile::getInstance($model, 'uploadFicheiro');
+            if ($model->uploadFicheiro && $statusAtual === 'concluida' && $model->validate()) {
+                // Remove imagem anterior se existir
+                if ($model->imagem && file_exists(Yii::getAlias('@webroot/' . $model->imagem))) {
+                    unlink(Yii::getAlias('@webroot/' . $model->imagem));
+                }
+    
+                $webpPath = $model->saveWebpImage($model->uploadFicheiro);
+                if ($webpPath) {
+                    $model->imagem = $webpPath;
+                    \app\components\Auditoria::registrar('Upload de imagem da instalação', 'Instalação ID: ' . $model->id_instalacao . ' | Ficheiro: ' . $model->imagem);
+                }
+            }
+    
             if ($model->save()) {
                 // Enviar notificação e e-mail se status mudou
                 if ($statusAtual !== $statusAnterior) {
@@ -198,12 +213,18 @@ class InstalacaoController extends Controller
     
                             $body .= "\n\nAtenciosamente,\nMeganor";
     
-                            Yii::$app->mailer->compose()
+                            $mail = Yii::$app->mailer->compose()
                                 ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
                                 ->setTo($cliente->email)
                                 ->setSubject("Meganor - Atualização da Instalação")
-                                ->setTextBody($body)
-                                ->send();
+                                ->setTextBody($body);
+    
+                            if ($model->imagem && file_exists(Yii::getAlias('@webroot/' . $model->imagem))) {
+                                $mail->attach(Yii::getAlias('@webroot/' . $model->imagem));
+                            }
+    
+                            $mail->send();
+    
                         } catch (\Exception $e) {
                             Yii::error("Erro ao enviar email: " . $e->getMessage());
                         }
@@ -214,13 +235,14 @@ class InstalacaoController extends Controller
                 return $this->redirect(['view', 'id' => $model->id_instalacao]);
             }
         }
-
+    
         if (Yii::$app->request->isPjax) {
             return $this->renderPartial('_form', ['model' => $model]);
         }
     
         return $this->render('update', ['model' => $model]);
-    }    
+    }
+    
 
 
     public function actionDelete($id)
