@@ -15,7 +15,9 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
 <?php Pjax::begin(['id' => 'pjax-produto-form', 'enablePushState' => false]); ?>
 <div class="produto-form">
 
-    <?php $form = ActiveForm::begin(['options' => ['data-pjax' => true]]); ?>
+<?php $form = ActiveForm::begin([
+    'options' => ['data-pjax' => true, 'enctype' => 'multipart/form-data'],
+]); ?>
     <?php if ($model->hasErrors()): ?>
         <div class="alert alert-danger">
             <?= $form->errorSummary($model) ?>
@@ -27,6 +29,12 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
     <?= $form->field($model, 'preco')->textInput(['maxlength' => true]) ?>
     <?= $form->field($model, 'stock')->textInput() ?>
     <?= $form->field($model, 'id_categoria')->textInput() ?>
+    <?php if (!$model->isNewRecord && $model->imagem): ?>
+    <div>
+        <img src="<?= Yii::getAlias('@web') . '/' . $model->imagem ?>" style="max-width: 200px;">
+    </div>
+<?php endif; ?>
+    <?= $form->field($model, 'uploadFicheiro')->fileInput() ?>
     <?= $form->field($model, 'created_at')->textInput() ?>
     <?= $form->field($model, 'updated_at')->textInput() ?>
 

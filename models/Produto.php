@@ -21,7 +21,7 @@ use Yii;
  */
 class Produto extends \yii\db\ActiveRecord
 {
-
+    public $uploadFicheiro;
 
     /**
      * {@inheritdoc}
@@ -45,6 +45,7 @@ class Produto extends \yii\db\ActiveRecord
             [['created_at', 'updated_at'], 'safe'],
             [['nome', 'marca'], 'string', 'max' => 100],
             [['id_categoria'], 'exist', 'skipOnError' => true, 'targetClass' => Categoria::class, 'targetAttribute' => ['id_categoria' => 'id_categoria']],
+            [['uploadFicheiro'], 'file', 'skipOnEmpty' => false, 'extensions' => 'jpg, jpeg, png', 'maxSize' => 1024*1024*2],
         ];
     }
 
@@ -65,6 +66,40 @@ class Produto extends \yii\db\ActiveRecord
             'updated_at' => 'Updated At',
         ];
     }
+
+    public function saveWebpImage($upload)
+{
+    $ext = strtolower($upload->extension);
+    $nomeBase = 'produto_' . uniqid();
+    $webpDir = Yii::getAlias('@webroot/uploads/produto');
+
+    if (!is_dir($webpDir)) {
+        mkdir($webpDir, 0775, true);
+    }
+
+    $webpPath = $webpDir . '/' . $nomeBase . '.webp';
+
+    switch ($ext) {
+        case 'jpg':
+        case 'jpeg':
+            $image = imagecreatefromjpeg($upload->tempName);
+            break;
+        case 'png':
+            $image = imagecreatefrompng($upload->tempName);
+            imagepalettetotruecolor($image);
+            imagealphablending($image, true);
+            imagesavealpha($image, true);
+            break;
+        default:
+            return false;
+    }
+
+    imagewebp($image, $webpPath, 85);
+    imagedestroy($image);
+
+    return 'uploads/produto/' . $nomeBase . '.webp';
+}
+
     public function beforeDelete()
     {
         if (!parent::beforeDelete()) {

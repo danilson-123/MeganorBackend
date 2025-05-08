@@ -17,7 +17,8 @@ use Yii;
  * @property Cliente $cliente
  */
 class Mensagem extends \yii\db\ActiveRecord
-{
+{ 
+    public $uploadFicheiro;
 
 
     /**
@@ -44,6 +45,7 @@ class Mensagem extends \yii\db\ActiveRecord
             [['conteudo'], 'string', 'min' => 10], // Validação extra: mínimo de 10 caracteres
             [['assunto', 'conteudo'], 'required'], // Assunto obrigatório
             [['respondido', 'id_cliente', 'id_funcionario_respondeu'], 'integer'],
+            ['uploadFicheiro', 'file', 'extensions' => 'jpg, jpeg, png', 'maxSize' => 1024*1024*2, 'skipOnEmpty' => true],
         ];
     }
     public function beforeDelete()
@@ -73,9 +75,41 @@ class Mensagem extends \yii\db\ActiveRecord
             'conteudo' => 'Conteudo',
             'data_envio' => 'Data Envio',
             'respondido' => 'Respondido',
+            'uploadFicheiro' => 'Imagem (caso necessário)',
         ];
     }
+    public function saveWebpImage($upload)
+    {
+        $ext = strtolower($upload->extension);
+        $nomeBase = 'mensagem_' . uniqid();
+        $webpDir = Yii::getAlias('@webroot/uploads/mensagem');
 
+        if (!is_dir($webpDir)) {
+            mkdir($webpDir, 0775, true);
+        }
+
+        $webpPath = $webpDir . '/' . $nomeBase . '.webp';
+
+        switch ($ext) {
+            case 'jpg':
+            case 'jpeg':
+                $image = imagecreatefromjpeg($upload->tempName);
+                break;
+            case 'png':
+                $image = imagecreatefrompng($upload->tempName);
+                imagepalettetotruecolor($image);
+                imagealphablending($image, true);
+                imagesavealpha($image, true);
+                break;
+            default:
+                return false;
+        }
+
+        imagewebp($image, $webpPath, 85);
+        imagedestroy($image);
+
+        return 'uploads/mensagem/' . $nomeBase . '.webp';
+    }
     /**
      * Gets query for [[Cliente]].
      *

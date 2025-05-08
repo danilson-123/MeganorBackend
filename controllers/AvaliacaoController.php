@@ -114,30 +114,37 @@ class AvaliacaoController extends Controller
     {
         $model = new Avaliacao();
     
-        // Apenas cliente pode criar
         if (Yii::$app->user->identity->perfil !== 'cliente') {
             throw new ForbiddenHttpException('Apenas clientes podem criar avaliações.');
         }
     
-        // Atribui cliente e data automaticamente
         $model->id_cliente = Yii::$app->user->identity->id;
         $model->data_avaliacao = date('Y-m-d');
     
-        if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
+        if (Yii::$app->request->isPost && $model->load(Yii::$app->request->post())) {
+            $model->uploadFicheiro = \yii\web\UploadedFile::getInstance($model, 'uploadFicheiro');
+    
+            if ($model->uploadFicheiro && $model->validate()) {
+                $webpPath = $model->saveWebpImage($model->uploadFicheiro);
+                if ($webpPath) {
+                    $model->imagem = $webpPath;
+                }
+            }
+    
+            if ($model->save(false)) {
+                \app\components\Auditoria::registrar('Avaliação criada', 'Cliente ID: ' . $model->id_cliente);
                 return $this->redirect(['view', 'id' => $model->id_avaliacao]);
             }
         } else {
             $model->loadDefaultValues();
         }
+    
+        // Renderização correta, SEM depender do POST
         if (Yii::$app->request->isPjax) {
             return $this->renderPartial('_form', ['model' => $model]);
         }
-        
     
-        return $this->render('create', [
-            'model' => $model,
-        ]);
+        return $this->render('create', ['model' => $model]);
     }
     
 

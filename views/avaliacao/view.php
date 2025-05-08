@@ -24,6 +24,11 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 
 <div class="avaliacao-view">
+<?php if ($model->imagem): ?>
+    <div style="margin-bottom: 20px;">
+        <img src="<?= Yii::getAlias('@web') . '/' . $model->imagem ?>" alt="Imagem da avaliação" style="max-width: 300px; border-radius: 10px;">
+    </div>
+<?php endif; ?>
 
     <h1><?= Html::encode($this->title) ?></h1>
 

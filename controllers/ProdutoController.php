@@ -79,10 +79,23 @@ class ProdutoController extends Controller
 
         $model = new Produto();
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            Auditoria::registrar('Criação de produto', 'ID: ' . $model->id_produto);
-            return $this->redirect(['view', 'id' => $model->id_produto]);
+        if ($this->request->isPost && $model->load($this->request->post())) {
+            $model->uploadFicheiro = \yii\web\UploadedFile::getInstance($model, 'uploadFicheiro');
+        
+            if ($model->uploadFicheiro && $model->validate()) {
+                $webpPath = $model->saveWebpImage($model->uploadFicheiro);
+                if ($webpPath) {
+                    $model->imagem = $webpPath;
+                    Auditoria::registrar('Upload de imagem do produto', 'Produto ID: ' . $model->id_produto . ' | Ficheiro: ' . $model->imagem);
+                }
+            }
+        
+            if ($model->save(false)) {
+                Auditoria::registrar($this->action->id === 'create' ? 'Criação de produto' : 'Atualização de produto', 'ID: ' . $model->id_produto);
+                return $this->redirect(['view', 'id' => $model->id_produto]);
+            }
         }
+        
 
         if (Yii::$app->request->isPjax) {
             return $this->renderPartial('_form', ['model' => $model]);
@@ -99,11 +112,26 @@ class ProdutoController extends Controller
         }
 
         $model = $this->findModel($id);
-
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            Auditoria::registrar('Atualização de produto', 'ID: ' . $model->id_produto);
-            return $this->redirect(['view', 'id' => $model->id_produto]);
+        if ($this->request->isPost && $model->load($this->request->post())) {
+            $model->uploadFicheiro = \yii\web\UploadedFile::getInstance($model, 'uploadFicheiro');
+        
+            if ($model->uploadFicheiro && $model->validate()) {
+                if ($model->imagem && file_exists(Yii::getAlias('@webroot/' . $model->imagem))) {
+                    unlink(Yii::getAlias('@webroot/' . $model->imagem));
+                }
+                $webpPath = $model->saveWebpImage($model->uploadFicheiro);
+                if ($webpPath) {
+                    $model->imagem = $webpPath;
+                    Auditoria::registrar('Upload de imagem do produto', 'Produto ID: ' . $model->id_produto . ' | Ficheiro: ' . $model->imagem);
+                }
+            }
+        
+            if ($model->save(false)) {
+                Auditoria::registrar($this->action->id === 'create' ? 'Criação de produto' : 'Atualização de produto', 'ID: ' . $model->id_produto);
+                return $this->redirect(['view', 'id' => $model->id_produto]);
+            }
         }
+        
 
         if (Yii::$app->request->isPjax) {
             return $this->renderPartial('_form', ['model' => $model]);

@@ -14,30 +14,64 @@ if (!in_array($perfil, ['cliente', 'secretario', 'gerente'])) {
 
 <?php Pjax::begin(['id' => 'pjax-mensagem-form', 'enablePushState' => false]); ?>
 <div class="mensagem-form">
-<?php $form = ActiveForm::begin(['options' => ['data-pjax' => true]]); ?>    <?php if ($model->hasErrors()): ?>
+
+<?php $form = ActiveForm::begin([
+    'options' => ['data-pjax' => true, 'enctype' => 'multipart/form-data'], // necessário para upload
+]); ?>
+
+<?php if ($model->hasErrors()): ?>
     <div class="alert alert-danger">
         <?= $form->errorSummary($model) ?>
     </div>
 <?php endif; ?>
-    <?php
-    if ($perfil === 'cliente') {
-        echo $form->field($model, 'assunto')->textInput(['maxlength' => true]);
-        echo $form->field($model, 'conteudo')->textarea(['rows' => 6]);
-    }
 
-    if (in_array($perfil, ['secretario', 'gerente'])) {
-        echo $form->field($model, 'id_cliente')->textInput();
-        echo $form->field($model, 'assunto')->textInput(['maxlength' => true]);
-        echo $form->field($model, 'conteudo')->textarea(['rows' => 6]);
-        echo $form->field($model, 'data_envio')->textInput(['type' => 'date']);
-        echo $form->field($model, 'respondido')->dropDownList([0 => 'Não', 1 => 'Sim']);
-    }
-    ?>
+<?php
+if ($perfil === 'cliente') {
+    echo $form->field($model, 'assunto')->dropDownList([
+        'Pedido de Apoio ao Cliente' => 'Pedido de Apoio ao Cliente',
+        'Pedido de Orçamento' => 'Pedido de Orçamento',
+        'Pedido de Instalação' => 'Pedido de Instalação',
+    ], ['prompt' => 'Selecione o assunto', 'id' => 'assunto-select']);
 
-    <div class="form-group">
-        <?= Html::submitButton('Salvar', ['class' => 'btn btn-success']) ?>
-    </div>
+    echo $form->field($model, 'conteudo')->textarea(['rows' => 6]);
 
-    <?php ActiveForm::end(); ?>
+    echo '<div id="upload-container" style="display:none">';
+    echo $form->field($model, 'uploadFicheiro')->fileInput();
+    echo '</div>';
+}
+
+if (in_array($perfil, ['secretario', 'gerente'])) {
+    echo $form->field($model, 'id_cliente')->textInput();
+    echo $form->field($model, 'assunto')->textInput(['maxlength' => true]);
+    echo $form->field($model, 'conteudo')->textarea(['rows' => 6]);
+    echo $form->field($model, 'data_envio')->textInput(['type' => 'date']);
+    echo $form->field($model, 'respondido')->dropDownList([0 => 'Não', 1 => 'Sim']);
+}
+?>
+
+<div class="form-group">
+    <?= Html::submitButton('Salvar', ['class' => 'btn btn-success']) ?>
+</div>
+
+<?php ActiveForm::end(); ?>
 </div>
 <?php Pjax::end(); ?>
+
+<?php
+// JS condicional para mostrar campo de upload
+$js = <<<JS
+function toggleUploadField() {
+    var assunto = document.getElementById('assunto-select')?.value;
+    var container = document.getElementById('upload-container');
+    if (assunto === 'Pedido de Apoio ao Cliente') {
+        container.style.display = 'block';
+    } else {
+        container.style.display = 'none';
+    }
+}
+document.getElementById('assunto-select')?.addEventListener('change', toggleUploadField);
+toggleUploadField(); // chamada inicial
+JS;
+
+$this->registerJs($js);
+?>

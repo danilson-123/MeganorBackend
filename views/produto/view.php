@@ -13,6 +13,13 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="produto-view">
 
+<?php if ($model->imagem): ?>
+    <div>
+        <img src="<?= Yii::getAlias('@web') . '/' . $model->imagem ?>" alt="Imagem do Produto" style="max-width: 300px;">
+    </div>
+<?php endif; ?>
+
+
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>

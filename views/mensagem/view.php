@@ -21,6 +21,11 @@ $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
 ?>
 <div class="mensagem-view">
+<?php if ($model->imagem): ?>
+        <div style="margin-bottom: 20px;">
+            <img src="<?= Yii::getAlias('@web') . '/' . $model->imagem ?>" alt="Imagem da mensagem" style="max-width: 300px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        </div>
+    <?php endif; ?>
 
     <h1><?= Html::encode($this->title) ?></h1>
 

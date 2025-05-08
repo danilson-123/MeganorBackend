@@ -19,6 +19,7 @@ use Yii;
  */
 class Avaliacao extends \yii\db\ActiveRecord
 {
+    public $uploadFicheiro;
 
 
     /**
@@ -43,6 +44,8 @@ class Avaliacao extends \yii\db\ActiveRecord
         [['id_cliente'], 'exist', 'skipOnError' => true, 'targetClass' => Cliente::class, 'targetAttribute' => ['id_cliente' => 'id_cliente']],
         [['id_variacao'], 'exist', 'skipOnError' => true, 'targetClass' => Variacaoproduto::class, 'targetAttribute' => ['id_variacao' => 'id_variacao']],
         [['id_variacao'], 'validateProdutoComprado'], // VALIDAÇÃO DE NEGÓCIO
+        [['imagem'], 'string', 'max' => 255],
+        [['uploadFicheiro'], 'file', 'skipOnEmpty' => true, 'extensions' => 'jpg, jpeg, png', 'maxSize' => 1024 * 1024 * 2],
     ];
 }
 
@@ -96,6 +99,40 @@ public function beforeDelete()
 
     return true;
 }
+
+public function saveWebpImage($upload)
+{
+    $ext = strtolower($upload->extension);
+    $nomeBase = 'avaliacao_' . uniqid();
+    $webpDir = Yii::getAlias('@webroot/uploads/avaliacao');
+
+    if (!is_dir($webpDir)) {
+        mkdir($webpDir, 0775, true);
+    }
+
+    $webpPath = $webpDir . '/' . $nomeBase . '.webp';
+
+    switch ($ext) {
+        case 'jpg':
+        case 'jpeg':
+            $image = imagecreatefromjpeg($upload->tempName);
+            break;
+        case 'png':
+            $image = imagecreatefrompng($upload->tempName);
+            imagepalettetotruecolor($image);
+            imagealphablending($image, true);
+            imagesavealpha($image, true);
+            break;
+        default:
+            return false;
+    }
+
+    imagewebp($image, $webpPath, 85);
+    imagedestroy($image);
+
+    return 'uploads/avaliacao/' . $nomeBase . '.webp';
+}
+
 
     /**
      * Gets query for [[Cliente]].

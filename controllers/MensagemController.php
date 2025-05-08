@@ -86,53 +86,68 @@ class MensagemController extends Controller
         $model->data_envio = date('Y-m-d');
         $model->respondido = 0;
     
-        // Se salvar com sucesso...
-        if ($model->load($this->request->post()) && $model->save()) {
-            // ✅ Busca o cliente pelo ID correto da tabela
-            $userId = Yii::$app->user->id;
-
-            if (is_string($userId) && str_starts_with($userId, 'cliente_')) {
-                $userId = (int) str_replace('cliente_', '', $userId);
-            }
-            
-            $cliente = \app\models\Cliente::findOne(['id_cliente' => $userId]);
-            
-            if ($cliente === null) {
-                throw new \yii\web\ServerErrorHttpException('Cliente não encontrado na base de dados.');
-            }
-            
+        if ($model->load($this->request->post())) {
+            // Carrega o ficheiro enviado (se existir)
+            $model->uploadFicheiro = \yii\web\UploadedFile::getInstance($model, 'uploadFicheiro');
     
-            if ($cliente === null) {
-                throw new \yii\web\ServerErrorHttpException('Cliente não encontrado na base de dados.');
+            // Se for Pedido de Apoio ao Cliente, o ficheiro é obrigatório
+            if ($model->assunto === 'Pedido de Apoio ao Cliente' && !$model->uploadFicheiro) {
+                $model->addError('uploadFicheiro', 'É necessário enviar uma imagem para pedidos de apoio.');
             }
     
-            // 📬 Busca e-mails de secretários e gerente
-            $destinatarios = Funcionario::find()
-                ->where(['perfil' => ['secretario', 'gerente']])
-                ->select('email')
-                ->column();
-    
-            // 📤 Envia o e-mail com os dados corretos
-            Yii::$app->mailer->compose('mensagem-cliente', [
-                'nome' => $cliente->nome,
-                'assunto' => $model->assunto,
-                'conteudo' => $model->conteudo,
-            ])
-            ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
-            ->setTo($destinatarios)
-            ->setSubject('Mensagem de cliente: ' . $model->assunto)
-            ->send();
-
-            if (Yii::$app->request->isPjax) {
-                return $this->renderPartial('_form', ['model' => $model]);
+            // Se houver ficheiro e for válido, converte e guarda
+            if ($model->uploadFicheiro && $model->validate()) {
+                $webpPath = $model->saveWebpImage($model->uploadFicheiro);
+                if ($webpPath) {
+                    $model->imagem = $webpPath;
+                }
             }
     
+            if ($model->validate() && $model->save(false)) {
+                // ✅ Busca o cliente pelo ID correto da tabela
+                $userId = Yii::$app->user->id;
     
-            return $this->redirect(['view', 'id' => $model->id_mensagem]);
+                if (is_string($userId) && str_starts_with($userId, 'cliente_')) {
+                    $userId = (int) str_replace('cliente_', '', $userId);
+                }
+    
+                $cliente = \app\models\Cliente::findOne(['id_cliente' => $userId]);
+    
+                if ($cliente === null) {
+                    throw new \yii\web\ServerErrorHttpException('Cliente não encontrado na base de dados.');
+                }
+    
+                // 📬 Busca e-mails de secretários e gerente
+                $destinatarios = \app\models\Funcionario::find()
+                    ->where(['perfil' => ['secretario', 'gerente']])
+                    ->select('email')
+                    ->column();
+    
+                // 📤 Envia o e-mail com os dados corretos
+                Yii::$app->mailer->compose('mensagem-cliente', [
+                    'nome' => $cliente->nome,
+                    'assunto' => $model->assunto,
+                    'conteudo' => $model->conteudo,
+                ])
+                ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
+                ->setTo($destinatarios)
+                ->setSubject('Mensagem de cliente: ' . $model->assunto)
+                ->send();
+    
+                // 🔒 Auditoria opcional
+                \app\components\Auditoria::registrar('Envio de mensagem', 'ID Cliente: ' . $cliente->id_cliente . ' | Assunto: ' . $model->assunto);
+    
+                if (Yii::$app->request->isPjax) {
+                    return $this->renderPartial('_form', ['model' => $model]);
+                }
+    
+                return $this->redirect(['view', 'id' => $model->id_mensagem]);
+            }
         }
     
         return $this->render('create', compact('model'));
     }
+    
     
 
     public function actionUpdate($id)
