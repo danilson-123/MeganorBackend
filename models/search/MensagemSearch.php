@@ -69,11 +69,11 @@ class MensagemSearch extends Mensagem
         }
     
         $query->andFilterWhere([
-            'id_mensagem' => $this->id_mensagem,
-            'id_cliente' => $this->id_cliente,
-            'data_envio' => $this->data_envio,
-            'respondido' => $this->respondido,
-        ]);
+            'mensagem.id_mensagem' => $this->id_mensagem,
+            'mensagem.id_cliente' => $this->id_cliente,
+            'mensagem.data_envio' => $this->data_envio,
+            'mensagem.respondido' => $this->respondido,
+        ]);        
     
         $query->andFilterWhere(['like', 'assunto', $this->assunto])
               ->andFilterWhere(['like', 'conteudo', $this->conteudo]);

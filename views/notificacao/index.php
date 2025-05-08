@@ -84,7 +84,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                 ],
                 'urlCreator' => function ($action, $model) {
     $rotas = [
-        'view' => 'notificacao/' . $model->id_notificacao,
+        'view' => 'notificacao/view',
         'update' => 'notificacao/atualizar',
         'delete' => 'notificacao/remover',
     ];

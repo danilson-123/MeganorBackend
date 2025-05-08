@@ -71,7 +71,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                 ],
                 'urlCreator' => function ($action, $model) {
     $rotas = [
-        'view' => 'pedido/' . $model->id_pedido,
+        'view' => 'pedido/view',
         'update' => 'pedido/atualizar',
         'delete' => 'pedido/remover',
     ];
