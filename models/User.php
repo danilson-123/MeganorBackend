@@ -102,7 +102,7 @@ public function getId()
 
     public function validatePassword($password)
     {
-        return $this->senha === $password; // Trocar por hash depois
+        return Yii::$app->security->validatePassword($password, $this->senha);
     }
 
     public function getTipo()

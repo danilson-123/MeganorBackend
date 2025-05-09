@@ -65,44 +65,60 @@ class FuncionarioController extends Controller
     }
 
     public function actionCreate()
-    {
-        if (Yii::$app->user->identity->perfil !== 'gerente') {
-            throw new ForbiddenHttpException('Apenas gerentes podem criar funcionários.');
-        }
-
-        $model = new Funcionario();
-
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            Auditoria::registrar('Criação de funcionário', 'ID: ' . $model->id_funcionario);
-            return $this->redirect(['view', 'id' => $model->id_funcionario]);
-        }
-
-        if (Yii::$app->request->isPjax) {
-            return $this->renderPartial('_form', ['model' => $model]);
-        }
-
-        return $this->render('create', ['model' => $model]);
+{
+    if (Yii::$app->user->identity->perfil !== 'gerente') {
+        throw new ForbiddenHttpException('Apenas gerentes podem criar funcionários.');
     }
 
-    public function actionUpdate($id)
-    {
-        $model = $this->findModel($id);
+    $model = new Funcionario();
 
-        if (Yii::$app->user->identity->perfil !== 'gerente') {
-            throw new ForbiddenHttpException('Apenas gerentes podem atualizar funcionários.');
+    // Gera uma senha aleatória segura
+    $senhaGerada = Yii::$app->security->generateRandomString(12) . '@1Aa';
+    $model->senha = $senhaGerada; // mostra no formulário (opcional)
+
+    if ($this->request->isPost && $model->load($this->request->post())) {
+        $model->setPassword($model->senha);
+
+        if ($model->save(false)) {
+            Yii::$app->session->setFlash('info', 'Funcionário criado com sucesso. A palavra-passe é: <strong>' . $senhaGerada . '</strong>. Guarde-a num local seguro!');
+            return $this->redirect(['view', 'id' => $model->id_funcionario]);
+        }
+    }
+
+    return $this->render('create', ['model' => $model]);
+}
+
+
+public function actionUpdate($id)
+{
+    $model = $this->findModel($id);
+
+    if (Yii::$app->user->identity->perfil !== 'gerente') {
+        throw new ForbiddenHttpException('Apenas gerentes podem atualizar funcionários.');
+    }
+
+    if ($this->request->isPost && $model->load($this->request->post())) {
+
+        if (!empty($model->senha)) {
+            $model->setPassword($model->senha); // gera o hash corretamente
+        } else {
+            // impede sobrescrever com valor vazio
+            $model->senha = $model->getOldAttribute('senha');
         }
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+        if ($model->save(false)) {
             Auditoria::registrar('Atualização de funcionário', 'ID: ' . $model->id_funcionario);
             return $this->redirect(['view', 'id' => $model->id_funcionario]);
         }
-
-        if (Yii::$app->request->isPjax) {
-            return $this->renderPartial('_form', ['model' => $model]);
-        }
-
-        return $this->render('update', ['model' => $model]);
     }
+
+    if (Yii::$app->request->isPjax) {
+        return $this->renderPartial('_form', ['model' => $model]);
+    }
+
+    return $this->render('update', ['model' => $model]);
+}
+
 
     public function actionDelete($id)
     {

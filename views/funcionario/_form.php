@@ -25,7 +25,7 @@ if ($perfil !== 'gerente') {
 
     <?= $form->field($model, 'nome')->textInput(['maxlength' => true]) ?>
     <?= $form->field($model, 'email')->textInput(['maxlength' => true]) ?>
-    <?= $form->field($model, 'senha')->passwordInput(['maxlength' => true]) ?>
+    <?= $form->field($model, 'senha')->passwordInput()->label('Palavra-passe (única)') ?>
     <?= $form->field($model, 'perfil')->dropDownList(['secretario' => 'Secretário', 'gerente' => 'Gerente']) ?>
     <?= $form->field($model, 'ativo')->dropDownList([1 => 'Ativo', 0 => 'Inativo']) ?>
 

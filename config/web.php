@@ -165,6 +165,18 @@ $config = [
         'currencyCode' => 'EUR', // <- Isto força o uso do €
         'locale' => 'pt_PT', // ou 'pt_BR', 'en_US', etc, dependendo da formatação desejada
     ],
+
+    'session' => [
+    'class' => 'yii\web\Session',
+    'cookieParams' => [
+        'httponly' => true,
+        'secure' => true, // Usa true somente se o site estiver em HTTPS
+        'sameSite' => 'Lax', // ou 'Strict' para segurança máxima
+    ],
+    'timeout' => 3600, // 1 hora de sessão
+    'useCookies' => true,
+],
+
         
     ],
     'params' => $params,

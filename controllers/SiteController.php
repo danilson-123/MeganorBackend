@@ -9,6 +9,9 @@ use yii\web\Response;
 use yii\filters\VerbFilter;
 use app\models\LoginForm;
 use app\models\ContactForm;
+use app\models\PedidoRedefinirSenhaForm;
+use app\models\RedefinirSenhaForm;
+
 
 class SiteController extends Controller
 {
@@ -114,10 +117,48 @@ class SiteController extends Controller
      */
     public function actionLogout()
     {
+        // Auditoria de logout
+        if (!Yii::$app->user->isGuest) {
+            $username = Yii::$app->user->identity->username ?? 'desconhecido';
+            $perfil = Yii::$app->user->identity->perfil ?? 'n/a';
+            \app\components\Auditoria::registrar('Logout', "Usuário: $username ($perfil)");
+        }
+    
         Yii::$app->user->logout();
-
+    
         return $this->goHome();
     }
+
+    public function actionPedirRedefinicao()
+{
+    $modelo = new PedidoRedefinirSenhaForm();
+
+    if ($modelo->load(Yii::$app->request->post()) && $modelo->enviarEmail()) {
+        Yii::$app->session->setFlash('success', 'Verifique o seu e-mail para redefinir a palavra-passe.');
+        return $this->goHome();
+    }
+
+    return $this->render('pedir-redefinicao', ['modelo' => $modelo]);
+}
+
+public function actionRedefinirSenha($token)
+{
+    try {
+        $modelo = new RedefinirSenhaForm($token);
+    } catch (\yii\web\BadRequestHttpException $e) {
+        throw $e;
+    }
+
+    if ($modelo->load(Yii::$app->request->post()) && $modelo->guardarNovaSenha()) {
+        Yii::$app->session->setFlash('success', 'Nova palavra-passe definida com sucesso. Faça login novamente.');
+        return $this->redirect(['site/login']); // ✅ Redireciona para o login
+    }
+    
+
+    return $this->render('redefinir-senha', ['modelo' => $modelo]);
+}
+
+    
 
     /**
      * Displays contact page.

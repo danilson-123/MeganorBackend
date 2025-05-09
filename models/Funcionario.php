@@ -50,6 +50,10 @@ class Funcionario extends \yii\db\ActiveRecord
             [['senha'], 'string', 'max' => 255],
             ['perfil', 'in', 'range' => array_keys(self::optsPerfil())],
             [['email'], 'unique'],
+            [['senha'], 'string', 'max' => 255],
+            [['senha'], 'match', 'pattern' => '/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{12,}$/',
+                'message' => 'A palavra-passe deve ter pelo menos 12 caracteres, incluindo maiúsculas, minúsculas, números e símbolos.'
+            ],
             ['perfil', 'validatePerfilFuncao'], // validação de regra de negócio
         ];
     }
@@ -66,6 +70,17 @@ public function validatePerfilFuncao($attribute, $params)
         $this->addError($attribute, 'Apenas um gerente pode criar outro gerente.');
     }
 }
+
+public function setPassword($password)
+{
+    $this->senha = Yii::$app->security->generatePasswordHash($password);
+}
+
+public function validatePassword($password)
+{
+    return Yii::$app->security->validatePassword($password, $this->senha);
+}
+
 
 public function beforeDelete()
 {

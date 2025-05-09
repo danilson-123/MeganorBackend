@@ -76,21 +76,28 @@ class ClienteController extends Controller
         if (Yii::$app->user->identity->perfil !== 'gerente') {
             throw new ForbiddenHttpException('Apenas o gerente pode criar clientes.');
         }
-
+    
         $model = new Cliente();
-
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id_cliente]);
+    
+        if ($this->request->isPost && $model->load($this->request->post())) {
+    
+            // Aplica hashing de senha ANTES de salvar
+            $model->setPassword($model->senha);
+    
+            if ($model->save()) {
+                return $this->redirect(['view', 'id' => $model->id_cliente]);
+            }
         }
-
+    
         if (Yii::$app->request->isPjax) {
             return $this->renderPartial('_form', ['model' => $model]);
         }
-
+    
         return $this->render('create', [
             'model' => $model,
         ]);
     }
+    
 
     public function actionUpdate($id)
     {

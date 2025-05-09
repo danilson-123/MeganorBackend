@@ -46,6 +46,11 @@ $this->params['breadcrumbs'][] = $this->title;
                 </div>
             </div>
 
+            <div style="margin-top: 10px;">
+    <?= Html::a('Esqueceu a palavra-passe?', ['site/pedir-redefinicao']) ?>
+</div>
+
+
             <?php ActiveForm::end(); ?>
             <?php Pjax::end(); ?>
             <div style="color:#999;">

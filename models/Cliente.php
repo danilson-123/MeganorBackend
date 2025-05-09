@@ -90,7 +90,39 @@ class Cliente extends \yii\db\ActiveRecord
             'ativo' => 'Ativo',
             'ultimo_acesso' => 'Ultimo Acesso',
         ];
-    }
+    }  
+
+    public function setPassword($password)
+{
+    $this->senha = Yii::$app->security->generatePasswordHash($password);
+}
+
+public function validatePassword($password)
+{
+    return Yii::$app->security->validatePassword($password, $this->senha);
+}
+
+
+public function gerarTokenRedefinicao()
+{
+    $this->token_redefinir_senha = Yii::$app->security->generateRandomString() . '_' . time();
+    $this->expira_em = time() + 3600;
+}
+
+public static function findByPasswordResetToken($token)
+{
+    return static::find()
+        ->where(['token_redefinir_senha' => $token])
+        ->andWhere(['>', 'expira_em', time()])
+        ->one();
+}
+
+public function removePasswordResetToken()
+{
+    $this->token_redefinir_senha = null;
+    $this->expira_em = null;
+}
+
 
     /**
      * Gets query for [[Avaliacaos]].
