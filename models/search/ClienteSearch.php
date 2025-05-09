@@ -6,6 +6,7 @@ use yii;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use app\models\Cliente;
+use yii\db\Expression;
 
 /**
  * ClienteSearch represents the model behind the search form of `app\models\Cliente`.
@@ -17,6 +18,7 @@ class ClienteSearch extends Cliente
     public $data_registo_fim;
     public $ultimo_acesso_inicio;
     public $ultimo_acesso_fim;
+
     /**
      * {@inheritdoc}
      */
@@ -34,7 +36,6 @@ class ClienteSearch extends Cliente
      */
     public function scenarios()
     {
-        // bypass scenarios() implementation in the parent class
         return Model::scenarios();
     }
 
@@ -49,48 +50,49 @@ class ClienteSearch extends Cliente
     public function search($params, $formName = null)
     {
         $query = Cliente::find()
-        ->with([
-            'avaliacaos',
-            'carrinhos',
-            'enderecos',
-            'mensagems',
-            'notificacaos',
-            'pedidos'
-        ]);
-    
+            ->with([
+                'avaliacaos',
+                'carrinhos',
+                'enderecos',
+                'mensagems',
+                'notificacaos',
+                'pedidos'
+            ]);
+
         // Se for cliente, restringe à própria conta
         if (Yii::$app->user->identity->perfil === 'cliente') {
             $query->andWhere(['id_cliente' => Yii::$app->user->identity->id]);
         }
-    
+
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);
-    
+
         $this->load($params, $formName);
-    
+
         if (!$this->validate()) {
             return $dataProvider;
         }
-          // Filtros de campo básico
-          $query->andFilterWhere([
+
+        // Filtros de campo básico
+        $query->andFilterWhere([
             'id_cliente' => $this->id_cliente,
             'ativo' => $this->ativo,
         ]);
-    
+
         $query->andFilterWhere([
             'id_cliente' => $this->id_cliente,
             'data_registo' => $this->data_registo,
             'ativo' => $this->ativo,
             'ultimo_acesso' => $this->ultimo_acesso,
         ]);
-    
+
         $query->andFilterWhere(['like', 'nome', $this->nome])
             ->andFilterWhere(['like', 'email', $this->email])
             ->andFilterWhere(['like', 'senha', $this->senha])
             ->andFilterWhere(['like', 'telefone', $this->telefone]);
 
-            //Filtro por intervalo de Data de Registo
+        //Filtro por intervalo de Data de Registo
         if ($this->data_registo_inicio && $this->data_registo_fim) {
             $query->andFilterWhere(['between', 'data_registo', $this->data_registo_inicio, $this->data_registo_fim]);
         }
@@ -109,7 +111,12 @@ class ClienteSearch extends Cliente
                 $query->andWhere(['ativo' => 0]);
                 break;
             case 'mais_compras':
-                $query->andWhere(['>=', '(SELECT COUNT(*) FROM pedido WHERE pedido.id_cliente = cliente.id_cliente)', 2]);
+                $subQuery = (new \yii\db\Query())
+                    ->select(['COUNT(*)'])
+                    ->from('pedido')
+                    ->where('pedido.id_cliente = cliente.id_cliente');
+
+                $query->andWhere(['>=', new Expression("({$subQuery->createCommand()->getRawSql()})"), 2]);
                 break;
             case 'enviaram_mensagem':
                 $query->andWhere(['exists', (new \yii\db\Query())
@@ -118,8 +125,7 @@ class ClienteSearch extends Cliente
                 ]);
                 break;
         }
-    
+
         return $dataProvider;
     }
-    
 }
