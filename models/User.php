@@ -4,13 +4,16 @@ namespace app\models;
 
 use Yii;
 use yii\base\BaseObject;
+use yii\db\ActiveRecord;
 use yii\web\IdentityInterface;
 
 class User extends BaseObject implements IdentityInterface
 {
     public $id;
     public $username;
+    public $email;           
     public $senha;
+    public $password_hash;   
     public $perfil;
 
     public static function findIdentity($id)
@@ -109,6 +112,34 @@ public function getId()
     {
         return $this->perfil;
     }
+
+ public static function findByEmail($email)
+{
+    $cliente = Cliente::findOne(['email' => $email, 'ativo' => 1]);
+    if ($cliente) {
+        return new self([
+            'id' => $cliente->id_cliente,
+            'email' => $cliente->email,
+            'senha' => $cliente->senha,
+            'password_hash' => $cliente->senha,
+            'perfil' => 'cliente',
+        ]);
+    }
+
+    $func = Funcionario::findOne(['email' => $email, 'ativo' => 1]);
+    if ($func) {
+        return new self([
+            'id' => $func->id_funcionario,
+            'email' => $func->email,
+            'senha' => $func->senha,
+            'password_hash' => $func->senha,
+            'perfil' => $func->perfil,
+        ]);
+    }
+
+    return null;
+}
+
   
     public function getNome()
 {

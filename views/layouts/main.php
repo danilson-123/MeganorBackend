@@ -12,6 +12,7 @@ use yii\bootstrap5\NavBar;
 
 AppAsset::register($this);
 
+$this->registerCssFile('@web/css/meganor.css');
 $this->registerCsrfMetaTags();
 $this->registerMetaTag(['charset' => Yii::$app->charset], 'charset');
 $this->registerMetaTag(['name' => 'viewport', 'content' => 'width=device-width, initial-scale=1, shrink-to-fit=no']);
@@ -32,7 +33,7 @@ $this->registerLinkTag(['rel' => 'icon', 'type' => 'image/x-icon', 'href' => Yii
 <header id="header">
 <?php
 NavBar::begin([
-    'brandLabel' => Yii::$app->name,
+'brandLabel' => '<span class="meganor-opcao-3">MEGANOR</span>',
     'brandUrl' => Yii::$app->homeUrl,
     'options' => ['class' => 'navbar-expand-md navbar-dark bg-dark fixed-top'],
 ]);
@@ -41,7 +42,6 @@ NavBar::begin([
 echo Nav::widget([
     'options' => ['class' => 'navbar-nav me-auto mb-2 mb-md-0'],
     'items' => array_filter([
-        ['label' => 'Home', 'url' => ['/site/index']],
 
         // Comuns
         Yii::$app->user->can('avaliacao/index') ? ['label' => 'Avaliações', 'url' => ['/avaliacao']] : false,
@@ -71,23 +71,20 @@ echo Nav::widget([
         Yii::$app->user->can('notificacao/index') ? ['label' => 'Notificações', 'url' => ['/notificacao']] : false,
         Yii::$app->user->can('mensagem/index') ? ['label' => 'Mensagens', 'url' => ['/mensagem']] : false,
 
-        ['label' => 'Contact', 'url' => ['/site/contact']],
     ]),
 ]);
-// Login/Logout alinhado à direita
+// Logout alinhado à direita
 echo Nav::widget([
     'options' => ['class' => 'navbar-nav ms-auto mb-2 mb-md-0'],
-    'items' => [
-        Yii::$app->user->isGuest
-            ? ['label' => 'Login', 'url' => ['/site/login']]
-            : '<li class="nav-item">'
-                . Html::beginForm(['/site/logout'], 'post', ['class' => 'd-flex'])
-                . Html::submitButton(
-                    'Logout (' . Yii::$app->user->identity->username . ')',
-                    ['class' => 'nav-link btn btn-link logout']
-                )
-                . Html::endForm()
-                . '</li>',
+    'items' => Yii::$app->user->isGuest ? [] : [
+        '<li class="nav-item">'
+            . Html::beginForm(['/site/logout'], 'post', ['class' => 'd-flex'])
+            . Html::submitButton(
+                'Logout (' . Yii::$app->user->identity->username . ')',
+                ['class' => 'nav-link btn btn-link logout']
+            )
+            . Html::endForm()
+            . '</li>',
     ],
 ]);
 
@@ -108,8 +105,8 @@ NavBar::end();
 <footer id="footer" class="mt-auto py-3 bg-light">
     <div class="container">
         <div class="row text-muted">
-            <div class="col-md-6 text-center text-md-start">&copy; My Company <?= date('Y') ?></div>
-            <div class="col-md-6 text-center text-md-end"><?= Yii::powered() ?></div>
+            <div class="col-md-6 text-center text-md-start">&copy; MeganorPT <?= date('Y') ?></div>
+            <div class="col-md-6 text-center text-md-end">Todos os direitos reservados.</div>
         </div>
     </div>
 </footer>

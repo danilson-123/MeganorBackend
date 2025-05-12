@@ -15,7 +15,7 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
 }
 
 $this->title = 'Criar Produto';
-$$this->params['breadcrumbs'][] = ['label' => 'Produtos', 'url' => Url::to(['produto'])];
+$this->params['breadcrumbs'][] = ['label' => 'Produtos', 'url' => Url::to(['produto'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <?php Pjax::begin(['id' => 'pjax-create-produto', 'enablePushState' => false]); ?>
