@@ -94,6 +94,10 @@ class SiteController extends Controller
                 $auth->assign($role, $userId);
             }
         }
+           $perfil = $user->perfil ?? null;
+            if (in_array($perfil, ['gerente', 'secretario'])) {
+                return $this->redirect(['/gerente/dashboard']);
+            }
 
         if (Yii::$app->request->isPjax) {
             return $this->renderPartial('login', ['model' => $model]);
