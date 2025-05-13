@@ -97,21 +97,48 @@ $this->params['breadcrumbs'][] = $this->title;
             'preco',
             'stock',
             [
-                'class' => ActionColumn::class,
-                'template' => '{view} {update} {delete}',
-                'visibleButtons' => [
-                    'update' => fn($model) => in_array($perfil, ['secretario', 'gerente']),
-                    'delete' => fn($model) => in_array($perfil, ['secretario', 'gerente']),
-                ],
-                'urlCreator' => function ($action, $model) {
-        return match ($action) {
-            'view' => Url::to(['produto/' . $model->id_produto]),
-            'update' => Url::to(['produto/atualizar', 'id' => $model->id_produto]),
-            'delete' => Url::to(['produto/remover', 'id' => $model->id_produto]),
-        };
-    },
-            ],
-        ],
+    'class' => ActionColumn::class,
+    'template' => '{view} {update} {delete} {adicionar}',
+    'buttons' => [
+        'adicionar' => function ($url, $model, $key) use ($perfil) {
+            if ($perfil === 'cliente') {
+                if ($model->stock > 0) {
+                    return Html::a('🛒', ['produto/adicionar-ao-carrinho', 'id' => $model->id_produto], [
+                        'title' => 'Adicionar ao Carrinho',
+                        'class' => 'btn btn-sm btn-success',
+                        'data' => [
+                            'method' => 'post',
+                            'confirm' => 'Deseja adicionar este produto ao carrinho?',
+                        ],
+                    ]);
+                } else {
+                    return Html::tag('span', 'Esgotado', ['class' => 'badge bg-secondary']);
+                }
+            }
+            return ''; // não mostra nada para secretário/gerente
+        },
+     ],
+     'visibleButtons' => [
+        'update' => fn($model) => in_array($perfil, ['secretario', 'gerente']),
+        'delete' => fn($model) => in_array($perfil, ['secretario', 'gerente']),
+        'adicionar' => fn($model) => $perfil === 'cliente',
+       ],
+     ],
+     ],
     ]); ?>
 </div>
 <?php Pjax::end(); ?>
+
+<?php
+$js = <<<JS
+$(document).on('click', '.btn-success', function(e) {
+    e.preventDefault();
+    if (confirm($(this).data('confirm'))) {
+        $.post($(this).attr('href'), function() {
+            $.pjax.reload({container: '#pjax-produto-grid'});
+        });
+    }
+});
+JS;
+$this->registerJs($js);
+?>

@@ -141,6 +141,53 @@ class ProdutoController extends Controller
         return $this->render('update', ['model' => $model]);
     }
 
+    public function actionAdicionarAoCarrinho($id)
+{
+    if (Yii::$app->user->isGuest || Yii::$app->user->identity->perfil !== 'cliente') {
+        throw new \yii\web\ForbiddenHttpException('Apenas clientes podem adicionar produtos ao carrinho.');
+    }
+
+    $clienteId = (int) explode('_', Yii::$app->user->identity->getId())[1];
+
+    $produto = Produto::findOne($id);
+    if (!$produto || $produto->stock <= 0) {
+        throw new \yii\web\NotFoundHttpException('Produto não disponível.');
+    }
+
+    $carrinho = \app\models\Carrinho::findOne(['id_cliente' => $clienteId]);
+    if (!$carrinho) {
+        throw new \yii\web\NotFoundHttpException('Carrinho do cliente não encontrado.');
+    }
+
+    $variacaoId = $produto->variacaoprodutos[0]->id_variacao ?? null;
+    if (!$variacaoId) {
+        throw new \yii\web\NotFoundHttpException('Variação do produto não encontrada.');
+    }
+
+    $item = \app\models\Itemcarrinho::findOne([
+        'id_carrinho' => $carrinho->id_carrinho,
+        'id_variacao' => $variacaoId,
+    ]);
+
+    if ($item) {
+        $item->quantidade += 1;
+    } else {
+        $item = new \app\models\Itemcarrinho([
+            'id_carrinho' => $carrinho->id_carrinho,
+            'id_variacao' => $variacaoId,
+            'quantidade' => 1,
+        ]);
+    }
+
+    $item->save(false);
+
+    \app\components\Auditoria::registrar('Cliente adicionou produto ao carrinho', "Cliente ID: $clienteId | Produto ID: $id");
+
+    Yii::$app->session->setFlash('success', 'Produto adicionado ao carrinho.');
+    return $this->redirect(['produto/view', 'id' => $id]);
+}
+
+
     public function actionDelete($id)
     {
         $model = $this->findModel($id);

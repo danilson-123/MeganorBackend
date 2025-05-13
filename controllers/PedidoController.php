@@ -74,29 +74,59 @@ class PedidoController extends Controller
         ]);
     }
 
-    public function actionCreate()
-    {
-        $model = new Pedido();
-
-        if (Yii::$app->user->identity->perfil !== 'cliente') {
-            throw new ForbiddenHttpException('Apenas clientes podem criar pedidos.');
-        }
-
-        $model->id_cliente = Yii::$app->user->identity->id;
-        $model->data_pedido = date('Y-m-d');
-        $model->created_at = date('Y-m-d H:i:s');
-        $model->updated_at = date('Y-m-d H:i:s');
-
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id_pedido]);
-        }
-
-        if (Yii::$app->request->isPjax) {
-            return $this->renderPartial('_form', ['model' => $model]);
-        }
-
-        return $this->render('create', ['model' => $model]);
+public function actionCreate()
+{
+    if (Yii::$app->user->identity->perfil !== 'cliente') {
+        throw new ForbiddenHttpException('Apenas clientes podem criar pedidos.');
     }
+
+    $idCliente = Yii::$app->user->identity->id;
+
+    // Buscar carrinho com itens do cliente
+    $carrinho = \app\models\Carrinho::find()
+        ->where(['id_cliente' => $idCliente])
+        ->with('itemcarrinhos.variacao.produto')// Correto: usar 'variacao' em vez de 'variacaoproduto'
+        ->one();
+
+    if (!$carrinho || empty($carrinho->itemcarrinhos)) {
+        Yii::$app->session->setFlash('error', 'Você precisa adicionar produtos ao carrinho antes de criar um pedido.');
+        return $this->redirect(['carrinho/index']);
+    }
+
+    $model = new Pedido();
+    $model->id_cliente = $idCliente;
+    $model->data_pedido = date('Y-m-d');
+    $model->created_at = date('Y-m-d H:i:s');
+    $model->updated_at = date('Y-m-d H:i:s');
+
+    // Calcular total automaticamente
+   $total = 0;
+foreach ($carrinho->itemcarrinhos as $item) {
+    $total += $item->quantidade * $item->variacao->produto->preco;
+}
+$model->total = $total;
+
+    if ($model->load(Yii::$app->request->post()) && $model->save()) {
+
+        // Criar os itens do pedido a partir do carrinho
+        foreach ($carrinho->itemcarrinhos as $item) {
+            $itemPedido = new \app\models\Itempedido();
+            $itemPedido->id_pedido = $model->id_pedido;
+            $itemPedido->id_variacao = $item->id_variacao;
+            $itemPedido->quantidade = $item->quantidade;
+    $itemPedido->preco_unitario = $item->variacao->produto->preco; 
+            $itemPedido->save(false);
+        }
+
+        // Limpar carrinho
+        \app\models\Itemcarrinho::deleteAll(['id_carrinho' => $carrinho->id_carrinho]);
+
+        return $this->redirect(['view', 'id' => $model->id_pedido]);
+    }
+
+    return $this->render('create', ['model' => $model]);
+}
+
 
     public function actionUpdate($id)
     {

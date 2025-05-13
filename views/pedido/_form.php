@@ -27,7 +27,12 @@ if (!in_array($perfil, ['cliente', 'secretario', 'gerente'])) {
         <?= $form->field($model, 'id_endereco')->textInput() ?>
         <?= $form->field($model, 'id_metodo')->textInput() ?>
         <?= $form->field($model, 'id_envio')->textInput() ?>
-        <?= $form->field($model, 'total')->textInput(['maxlength' => true]) ?>
+       <?php if ($perfil === 'cliente'): ?>
+    <?= $form->field($model, 'total')->textInput(['readonly' => true])->label('Total (€)') ?>
+<?php else: ?>
+    <?= $form->field($model, 'total')->textInput(['readonly' => true]) ?>
+<?php endif; ?>
+
 
     <?php else: ?>
         <?= $form->field($model, 'id_cliente')->textInput(['readonly' => true]) ?>

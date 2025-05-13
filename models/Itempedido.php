@@ -52,9 +52,13 @@ class Itempedido extends \yii\db\ActiveRecord
 public function validateEstoqueDisponivel($attribute, $params)
 {
     if ($this->id_variacao && $this->quantidade) {
-        $variacao = \app\models\Variacaoproduto::findOne($this->id_variacao);
+$variacao = \app\models\Variacaoproduto::find()
+    ->with('produto')
+    ->where(['id_variacao' => $this->id_variacao])
+    ->one();
 
-        if ($variacao && $variacao->produto && $this->quantidade > $variacao->produto->stock) {
+
+if ($variacao && $variacao->produto && isset($variacao->produto->stock) && $this->quantidade > $variacao->produto->stock) {
             // REGISTRA INTERESSE
             $produto = $variacao->produto;
 
@@ -70,7 +74,7 @@ public function validateEstoqueDisponivel($attribute, $params)
                 $interesse = new \app\models\InteresseProduto();
                 $interesse->id_cliente = Yii::$app->user->identity->id;
                 $interesse->id_produto = $produto->id_produto;
-                $interesse->save(false);
+                        $interesse->save(false);
             }
 
             // CRIA NOTIFICAÇÃO NO SISTEMA
