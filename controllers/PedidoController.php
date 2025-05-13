@@ -1,0 +1,299 @@
+<?php
+
+namespace app\controllers;
+
+use Yii;
+use app\models\Pedido;
+use app\models\search\PedidoSearch;
+use yii\web\Controller;
+use yii\web\NotFoundHttpException;
+use yii\web\ForbiddenHttpException;
+use yii\filters\AccessControl;
+use yii\filters\VerbFilter;
+
+class PedidoController extends Controller
+{
+    public function behaviors()
+    {
+        return [
+            'access' => [
+                'class' => AccessControl::class,
+                'only' => ['index', 'view', 'create', 'update', 'delete'],
+                'rules' => [
+                    [
+                        'allow' => true,
+                        'actions' => ['index', 'view', 'create'],
+                        'roles' => ['cliente'],
+                    ],
+                    [
+                        'allow' => true,
+                        'roles' => ['secretario'],
+                    ],
+                    [
+                        'allow' => true,
+                        'roles' => ['gerente'],
+                    ],
+                ],
+            ],
+            'verbs' => [
+                'class' => VerbFilter::class,
+                'actions' => [
+                    'delete' => ['POST'],
+                ],
+            ],
+        ];
+    }
+
+    public function actionIndex()
+    {
+        $searchModel = new PedidoSearch();
+
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $searchModel->id_cliente = Yii::$app->user->identity->id;
+        }
+
+        $dataProvider = $searchModel->search($this->request->queryParams);
+
+        return $this->render('index', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+        ]);
+    }
+
+    public function actionView($id)
+    {
+        $model = $this->findModel($id);
+
+        if (Yii::$app->user->identity->perfil === 'cliente' &&
+            $model->id_cliente !== Yii::$app->user->identity->id) {
+            throw new ForbiddenHttpException('Você não tem permissão para visualizar este pedido.');
+        }
+
+        return $this->render('view', [
+            'model' => $model,
+        ]);
+    }
+
+    public function actionCreate()
+    {
+        $model = new Pedido();
+
+        if (Yii::$app->user->identity->perfil !== 'cliente') {
+            throw new ForbiddenHttpException('Apenas clientes podem criar pedidos.');
+        }
+
+        $model->id_cliente = Yii::$app->user->identity->id;
+        $model->data_pedido = date('Y-m-d');
+        $model->created_at = date('Y-m-d H:i:s');
+        $model->updated_at = date('Y-m-d H:i:s');
+
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id_pedido]);
+        }
+
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+
+        return $this->render('create', ['model' => $model]);
+    }
+
+    public function actionUpdate($id)
+    {
+        $model = $this->findModel($id);
+        $perfil = Yii::$app->user->identity->perfil;
+    
+        if ($perfil === 'cliente') {
+            throw new ForbiddenHttpException('Clientes não podem atualizar pedidos.');
+        }
+    
+        $anterior = $model->status;
+        $model->updated_at = date('Y-m-d H:i:s');
+    
+        if ($model->load(Yii::$app->request->post())) {
+            // Definindo fluxo
+            $fluxo = ['Pendente', 'Confirmado', 'Enviado', 'Entregue'];
+            $idxAnterior = array_search($anterior, $fluxo);
+            $idxAtual = array_search($model->status, $fluxo);
+    
+            // Se status atual for "Cancelado", trata separadamente
+            if ($model->status === 'Cancelado') {
+                if ($anterior !== 'Enviado') {
+                    Yii::$app->session->setFlash('error', 'Só é possível cancelar um pedido após ser marcado como Enviado.');
+                    return $this->redirect(['update', 'id' => $model->id_pedido]);
+                }
+            }
+    
+            // Impede qualquer alteração após Entregue
+            if ($anterior === 'Entregue' && $model->status !== 'Entregue') {
+                Yii::$app->session->setFlash('error', 'Pedidos entregues não podem ser modificados.');
+                return $this->redirect(['update', 'id' => $model->id_pedido]);
+            }
+    
+            // Não permitir salto ou regressão (exceto cancelamento depois de Enviado)
+            if ($model->status !== 'Cancelado') {
+                if ($idxAtual < $idxAnterior || ($idxAtual - $idxAnterior > 1)) {
+                    Yii::$app->session->setFlash('error', 'Transição de status inválida.');
+                    return $this->redirect(['update', 'id' => $model->id_pedido]);
+                }
+            }
+    
+            // Se for Confirmado, registrar pagamento
+            if ($model->status === 'Confirmado') {
+                $model->pagamento_confirmado = 1;
+                $model->data_confirmacao_pagamento = date('Y-m-d H:i:s');
+            }
+    
+            // Proteger campos contra alterações por funcionário
+            $model->total = $model->getOldAttribute('total');
+            $model->id_cliente = $model->getOldAttribute('id_cliente');
+            $model->id_endereco = $model->getOldAttribute('id_endereco');
+            $model->id_metodo = $model->getOldAttribute('id_metodo');
+            $model->id_envio = $model->getOldAttribute('id_envio');
+            $model->data_pedido = $model->getOldAttribute('data_pedido');
+    
+            if ($model->save()) {
+                // Criar notificação
+                $notificacao = new \app\models\Notificacao();
+                $notificacao->titulo = 'Atualização do Pedido';
+                $notificacao->mensagem = 'O status do seu pedido foi atualizado para: ' . $model->status . '.';
+                $notificacao->tipo = 'encomenda';
+                $notificacao->data_envio = date('Y-m-d H:i:s');
+                $notificacao->id_cliente = $model->id_cliente;
+                $notificacao->id_funcionario = Yii::$app->user->identity->id ?? null;
+                $notificacao->id_referencia = $model->id_pedido;
+                $notificacao->save(false);
+    
+                // Enviar e-mail ao cliente
+                try {
+                    $clienteNome = $model->cliente->nome;
+                    $mensagemEmail = "Olá {$clienteNome},\n\n";
+                    $mensagemEmail .= "O status do seu pedido foi atualizado para: {$model->status}.\n\n";
+                    $mensagemEmail .= "Atenciosamente,\n";
+                    $mensagemEmail .= "Meganor";
+    
+                    Yii::$app->mailer->compose()
+                        ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
+                        ->setTo($model->cliente->email)
+                        ->setSubject('Meganor - Atualização do Pedido')
+                        ->setTextBody($mensagemEmail)
+                        ->send();
+                } catch (\Exception $e) {
+                    Yii::error('Erro ao enviar email: ' . $e->getMessage());
+                }
+    
+                Yii::$app->session->setFlash('success', 'Pedido atualizado com sucesso.');
+                return $this->redirect(['view', 'id' => $model->id_pedido]);
+            }
+        }
+
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+
+    
+        return $this->render('update', ['model' => $model]);
+    }
+    
+    
+    public function actionDelete($id)
+{
+    if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
+        throw new ForbiddenHttpException('Apenas secretários ou gerentes podem apagar pedidos.');
+    }
+
+    $model = $this->findModel($id);
+
+    if (!$model->delete()) {
+        Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+    }
+
+    return $this->redirect(['index']);
+}
+
+/**
+ * Busca segura do modelo Pedido pelo ID.
+ * Protege acesso conforme o perfil do usuário autenticado.
+ *
+ * @param integer $id
+ * @return Pedido
+ * @throws NotFoundHttpException se o modelo não for encontrado
+ * @throws ForbiddenHttpException se o usuário não tiver permissão
+ */
+protected function findModel($id)
+{
+    // Otimiza com relações carregadas – evita N+1
+    $model = Pedido::find()
+        ->with(['cliente', 'metodo', 'envio', 'endereco'])
+        ->where(['id_pedido' => $id])
+        ->one();
+
+    if ($model === null) {
+        throw new NotFoundHttpException('O pedido solicitado não foi encontrado.');
+    }
+
+    // Restringe acesso para clientes: só podem ver seus próprios pedidos
+    if (Yii::$app->user->identity->perfil === 'cliente' &&
+        $model->id_cliente !== Yii::$app->user->identity->id) {
+        throw new ForbiddenHttpException('Você não tem permissão para visualizar este pedido.');
+    }
+
+    return $model;
+}
+
+
+protected function enviarNotificacaoStatus(Pedido $pedido)
+{
+    $cliente = $pedido->cliente;
+
+    if (!$cliente) {
+        return;
+    }
+
+    $titulo = 'Atualização do Pedido';
+    $mensagem = '';
+
+    switch (strtolower($pedido->status)) {
+        case 'confirmado':
+            $mensagem = 'Seu pedido foi confirmado com sucesso!';
+            break;
+        case 'enviado':
+            $mensagem = 'Seu pedido foi enviado e está a caminho.';
+            break;
+        case 'entregue':
+            $mensagem = 'Seu pedido foi entregue. Obrigado pela compra!';
+            break;
+        case 'cancelado':
+            $mensagem = 'Seu pedido foi cancelado. Se tiver dúvidas, entre em contato.';
+            break;
+        default:
+            $mensagem = "O status do seu pedido foi atualizado para: {$pedido->status}.";
+    }
+
+    //Notificação no sistema (banco de dados)
+    $notificacao = new \app\models\Notificacao();
+    $notificacao->id_cliente = $cliente->id_cliente;
+    $notificacao->id_funcionario = Yii::$app->user->identity->id_funcionario ?? null;
+    $notificacao->id_referencia = $pedido->id_pedido;
+    $notificacao->titulo = $titulo;
+    $notificacao->mensagem = $mensagem;
+    $notificacao->tipo = 'encomenda';
+    $notificacao->data_envio = date('Y-m-d H:i:s');
+    $notificacao->lida = 0;
+    $notificacao->save(false); // salvar sem validação
+
+    //Envio de e-mail ao cliente
+    $body = "Olá {$cliente->nome},\n\n";
+    $body .= "O status do seu pedido foi atualizado para: {$pedido->status}.\n\n";
+    $body .= "Atenciosamente,\n";
+    $body .= "Meganor";
+
+    Yii::$app->mailer->compose()
+        ->setFrom(['estagiomeganor@gmail.com' => 'Meganor']) // remetente nomeado corretamente
+        ->setTo($cliente->email)
+        ->setSubject("Meganor - Atualização do Pedido")
+        ->setTextBody($body)
+        ->send();
+}
+
+}

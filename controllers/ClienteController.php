@@ -1,0 +1,176 @@
+<?php
+
+namespace app\controllers;
+
+use Yii;
+use app\models\Cliente;
+use app\models\search\ClienteSearch;
+use yii\web\Controller;
+use yii\web\NotFoundHttpException;
+use yii\filters\VerbFilter;
+use yii\filters\AccessControl;
+use yii\web\ForbiddenHttpException;
+
+class ClienteController extends Controller
+{
+    public function behaviors()
+    {
+        return [
+            'access' => [
+                'class' => AccessControl::class,
+                'only' => ['index', 'view', 'create', 'update', 'delete'],
+                'rules' => [
+                    [
+                        'allow' => true,
+                        'actions' => ['index', 'view'],
+                        'roles' => ['secretario'],
+                    ],
+                    [
+                        'allow' => true,
+                        'roles' => ['gerente'],
+                    ],
+                ],
+            ],
+            'verbs' => [
+                'class' => VerbFilter::class,
+                'actions' => [
+                    'delete' => ['POST'],
+                ],
+            ],
+        ];
+    }
+
+    public function actionIndex()
+{
+    if (Yii::$app->user->identity->perfil === 'cliente') {
+        throw new ForbiddenHttpException('Você não tem permissão para visualizar a lista de clientes.');
+    }
+
+    $searchModel = new ClienteSearch();
+    $dataProvider = $searchModel->search($this->request->queryParams);
+    $dataProvider->query->with([
+        'avaliacaos',
+        'carrinhos',
+        'enderecos',
+        'mensagems',
+        'notificacaos',
+        'pedidos'
+    ]);
+
+    return $this->render('index', [
+        'searchModel' => $searchModel,
+        'dataProvider' => $dataProvider,
+    ]);
+}
+
+
+    public function actionView($id)
+    {
+        return $this->render('view', [
+            'model' => $this->findModel($id),
+        ]);
+    }
+
+    public function actionCreate()
+    {
+        if (Yii::$app->user->identity->perfil !== 'gerente') {
+            throw new ForbiddenHttpException('Apenas o gerente pode criar clientes.');
+        }
+    
+        $model = new Cliente();
+    
+        if ($this->request->isPost && $model->load($this->request->post())) {
+    
+            // Aplica hashing de senha ANTES de salvar
+            $model->setPassword($model->senha);
+    
+            if ($model->save()) {
+                return $this->redirect(['view', 'id' => $model->id_cliente]);
+            }
+        }
+    
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+    
+        return $this->render('create', [
+            'model' => $model,
+        ]);
+    }
+    
+
+    public function actionUpdate($id)
+    {
+        if (Yii::$app->user->identity->perfil !== 'gerente') {
+            throw new ForbiddenHttpException('Apenas o gerente pode atualizar clientes.');
+        }
+
+        $model = $this->findModel($id);
+
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) { 
+            Auditoria::registrar('Atualização do cliente', 'ID: ' . $model->id_cliente);
+            return $this->redirect(['view', 'id' => $model->id_cliente]);
+        }
+
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
+        
+        return $this->render('update', [
+            'model' => $model,
+        ]);
+    }
+
+    public function actionDelete($id)
+    {
+        if (Yii::$app->user->identity->perfil !== 'gerente') {
+            throw new ForbiddenHttpException('Apenas o gerente pode apagar clientes.');
+        }
+    
+        $model = $this->findModel($id);
+        
+        if (!$model->delete()) {
+            Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+        } else {
+            Auditoria::registrar('Remoção do cliente', 'ID: ' . $model->id_cliente);
+        }
+    
+        return $this->redirect(['index']);
+    }
+    
+    /**
+    * Finds the Cliente model based on its primary key value.
+    *
+    * @param int $id Id Cliente
+    * @return Cliente the loaded model
+    * @throws NotFoundHttpException if the model cannot be found
+    */
+    protected function findModel($id)
+    {
+          /** @var Cliente|null $model */
+    $model = Cliente::find()
+    ->with([
+        'avaliacaos',
+        'carrinhos',
+        'enderecos',
+        'mensagems',
+        'notificacaos',
+        'pedidos'
+    ]) // Carrega todas as relações principais
+    ->where(['id_cliente' => $id])
+    ->one();
+    
+        if ($model === null) {
+            throw new NotFoundHttpException('O cliente solicitado não foi encontrado.');
+        }
+    
+        // Restrição para clientes: só acessam o próprio perfil
+        if (Yii::$app->user->identity->perfil === 'cliente' &&
+            $model->id_cliente !== Yii::$app->user->identity->id) {
+            throw new ForbiddenHttpException('Você não tem permissão para acessar este cliente.');
+        }
+    
+        return $model;
+    }
+    
+}

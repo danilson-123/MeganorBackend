@@ -1,0 +1,125 @@
+<?php
+
+namespace app\models;
+
+use Yii;
+
+/**
+ * This is the model class for table "carrinho".
+ *
+ * @property int $id_carrinho
+ * @property int|null $id_cliente
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ *
+ * @property Cliente $cliente
+ * @property Itemcarrinho[] $itemcarrinhos
+ */
+class Carrinho extends \yii\db\ActiveRecord
+{
+
+
+    /**
+     * {@inheritdoc}
+     */
+    public static function tableName()
+    {
+        return 'carrinho';
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function rules()
+    {
+        return [
+            [['id_cliente'], 'default', 'value' => null],
+            [['id_cliente'], 'integer'],
+            [['created_at', 'updated_at'], 'safe'],
+            [['id_cliente'], 'exist', 'skipOnError' => true, 'targetClass' => Cliente::class, 'targetAttribute' => ['id_cliente' => 'id_cliente']],
+            [['id_cliente'], 'validateCarrinhoDuplicado'],
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id_carrinho' => 'Id Carrinho',
+            'id_cliente' => 'Id Cliente',
+            'created_at' => 'Created At',
+            'updated_at' => 'Updated At',
+        ];
+    }
+/**
+ * Valida se o cliente já tem carrinho em aberto
+ */
+public function validateCarrinhoDuplicado($attribute, $params)
+{
+    if ($this->id_cliente) {
+        $exists = Carrinho::find()
+            ->where(['id_cliente' => $this->id_cliente])
+            ->andWhere(['<>', 'id_carrinho', $this->id_carrinho]) // excluir o atual (caso edição)
+            ->exists();
+
+        if ($exists) {
+            $this->addError($attribute, 'Você já possui um carrinho ativo.');
+        }
+    }
+}
+
+/**
+ * Impede remoção se houver itens vinculados
+ */
+public function beforeDelete()
+{
+    if (!parent::beforeDelete()) {
+        return false;
+    }
+
+    if ($this->getItemcarrinhos()->exists()) {
+        $this->addError('id_carrinho', 'Este carrinho contém itens e não pode ser excluído.');
+        return false;
+    }
+
+    return true;
+}
+    /**
+     * Gets query for [[Cliente]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCliente()
+    {
+        return $this->hasOne(Cliente::class, ['id_cliente' => 'id_cliente']);
+    }
+
+    /**
+     * Gets query for [[Itemcarrinhos]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getItemcarrinhos()
+    {
+        return $this->hasMany(Itemcarrinho::class, ['id_carrinho' => 'id_carrinho']);
+    }
+
+    /**
+ * Retorna todos os produtos presentes no carrinho, via variações.
+ * 
+ * @return Produto[]
+ */
+public function getProdutos()
+{
+    return Produto::find()
+        ->joinWith('variacaoprodutos')
+        ->where(['variacaoproduto.id_variacao' => 
+            \yii\helpers\ArrayHelper::getColumn($this->itemcarrinhos, 'id_variacao')
+        ])
+        ->all();
+}
+
+
+}
