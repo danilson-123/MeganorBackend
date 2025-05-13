@@ -6,19 +6,25 @@ use app\models\Cliente;
 use app\models\Produto;
 use app\models\Avaliacao;
 use app\models\Itempedido;
+use app\models\Variacaoproduto;
 
-// KPIs
-$totalEncomendas = Pedido::find()->count();
-$encomendasNovas = Pedido::find()->where(['status' => 'novo'])->count();
-$clientesTotais = Cliente::find()->count();
-$vendasMes = Pedido::find()
-    ->where(['between', 'data_pedido', date('Y-m-01'), date('Y-m-t')])
-    ->sum('total');
 
-// Produtos com estoque crítico
+
+// Título da página
+$this->title = Yii::t('app', 'Painel Gerente');
+
+// KPIs com cache (5 minutos)
+$cache = Yii::$app->cache;
+$totalEncomendas = $cache->getOrSet('totalEncomendas', fn() => Pedido::find()->count(), 300);
+$encomendasNovas = $cache->getOrSet('encomendasNovas', fn() => Pedido::find()->where(['status' => 'novo'])->count(), 300);
+$clientesTotais = $cache->getOrSet('clientesTotais', fn() => Cliente::find()->count(), 300);
+$vendasMes = $cache->getOrSet('vendasMes', fn() =>
+    Pedido::find()->where(['between', 'data_pedido', date('Y-m-01'), date('Y-m-t')])->sum('total'), 300);
+
+// Evita N+1 queries
+$pedidos = Pedido::find()->with('cliente')->orderBy(['data_pedido' => SORT_DESC])->limit(5)->all();
+$avaliacoes = Avaliacao::find()->with(['cliente', 'produto'])->orderBy(['data_avaliacao' => SORT_DESC])->limit(5)->all();
 $produtosCriticos = Produto::find()->where(['<', 'stock', 5])->limit(5)->all();
-
-// Clientes recentes
 $clientesRecentes = Cliente::find()->orderBy(['data_registo' => SORT_DESC])->limit(5)->all();
 
 // Produtos mais vendidos
@@ -30,37 +36,33 @@ $topProdutos = Itempedido::find()
     ->asArray()
     ->all();
 
-// Gráfico de vendas por mês
+// Gráfico de vendas
 $meses = [];
 $valores = [];
 for ($i = 5; $i >= 0; $i--) {
     $inicio = date('Y-m-01', strtotime("-$i months"));
     $fim = date('Y-m-t', strtotime($inicio));
     $mesNome = date('M/Y', strtotime($inicio));
-    $soma = Pedido::find()
-        ->andWhere(['between', 'data_pedido', $inicio, $fim])
-        ->sum('total') ?? 0;
+    $soma = Pedido::find()->where(['between', 'data_pedido', $inicio, $fim])->sum('total') ?? 0;
     $meses[] = $mesNome;
-    $valores[] = round($soma, 2);
+    $valores[] = round((float)$soma, 2);
 }
-
-$this->title = 'Painel Gerente';
 ?>
 
-<h1 class="mb-4 text-center">📊 Painel de Controlo</h1>
+<h1 class="mb-4 text-center"><i class="bi bi-speedometer2" aria-hidden="true"></i> <?= Yii::t('app', 'Painel de Controlo') ?></h1>
 
 <!-- KPIs -->
 <div class="row g-3 mb-4">
     <?php
-   $cards = [
-    ['📈 Vendas do Mês', '€ ' . number_format($vendasMes, 2, ',', '.'), 'bg-kpi-red'],
-    ['👥 Clientes Totais', $clientesTotais, 'bg-kpi-black'],
-    ['🛒 Total de Encomendas', $totalEncomendas, 'bg-kpi-grey'],
-    ['🆕 Encomendas Novas', $encomendasNovas, 'bg-kpi-white']
-];
+    $cards = [
+        ['<i class="bi bi-bar-chart-line-fill"></i> Vendas do Mês', '€ ' . number_format($vendasMes, 2, ',', '.'), 'bg-kpi-red'],
+        ['<i class="bi bi-people-fill"></i> Clientes Totais', $clientesTotais, 'bg-kpi-black'],
+        ['<i class="bi bi-bag-check-fill"></i> Total de Encomendas', $totalEncomendas, 'bg-kpi-grey'],
+        ['<i class="bi bi-cart-plus-fill"></i> Encomendas Novas', $encomendasNovas, 'bg-kpi-white']
+    ];
     foreach ($cards as [$titulo, $valor, $cor]): ?>
         <div class="col-md-3">
-           <div class="card card-kpi <?= $cor ?> h-100 border-0">
+            <div class="card card-kpi <?= $cor ?> h-100 border-0">
                 <div class="card-body d-flex flex-column justify-content-center">
                     <h6 class="card-title text-uppercase"><?= $titulo ?></h6>
                     <p class="card-text display-6 fw-bold"><?= $valor ?></p>
@@ -70,30 +72,24 @@ $this->title = 'Painel Gerente';
     <?php endforeach; ?>
 </div>
 
-<!-- Gráfico de Vendas -->
+<!-- Gráfico -->
 <div class="card mb-4 shadow-sm">
-    <div class="card-header bg-light fw-bold">📊 Vendas dos Últimos 6 Meses</div>
+    <div class="card-header bg-light fw-bold"><i class="bi bi-graph-up-arrow"></i> Vendas dos Últimos 6 Meses</div>
     <div class="card-body">
-        <canvas id="graficoVendas" height="100"></canvas>
+        <canvas id="graficoVendas" height="100" aria-label="Gráfico de vendas" role="img"></canvas>
     </div>
 </div>
 
 <!-- Últimas Encomendas -->
 <div class="card mb-4 shadow-sm">
-    <div class="card-header bg-light fw-bold">📦 Últimas Encomendas</div>
-    <div class="card-body p-0">
+    <div class="card-header bg-light fw-bold"><i class="bi bi-box"></i> Últimas Encomendas</div>
+    <div class="card-body p-0 table-responsive">
         <table class="table table-striped mb-0 table-hover">
             <thead class="table-light sticky-top">
-                <tr>
-                    <th>ID</th>
-                    <th>Cliente</th>
-                    <th>Total (€)</th>
-                    <th>Data</th>
-                    <th>Status</th>
-                </tr>
+                <tr><th>ID</th><th>Cliente</th><th>Total (€)</th><th>Data</th><th>Status</th></tr>
             </thead>
             <tbody>
-            <?php foreach (Pedido::find()->orderBy(['data_pedido' => SORT_DESC])->limit(5)->all() as $pedido): ?>
+            <?php foreach ($pedidos as $pedido): ?>
                 <tr>
                     <td><?= Html::encode($pedido->id_pedido) ?></td>
                     <td><?= Html::encode($pedido->cliente->nome ?? '-') ?></td>
@@ -109,28 +105,20 @@ $this->title = 'Painel Gerente';
 
 <!-- Últimas Avaliações -->
 <div class="card mb-4 shadow-sm">
-    <div class="card-header bg-light fw-bold">⭐ Últimas Avaliações</div>
-    <div class="card-body p-0">
+    <div class="card-header bg-light fw-bold"><i class="bi bi-star-fill"></i> Últimas Avaliações</div>
+    <div class="card-body p-0 table-responsive">
         <table class="table table-hover mb-0">
             <thead class="table-light">
-                <tr>
-                    <th>Cliente</th>
-                    <th>Produto</th>
-                    <th>Nota</th>
-                    <th>Comentário</th>
-                    <th>Data</th>
-                </tr>
+                <tr><th>Cliente</th><th>Produto</th><th>Nota</th><th>Comentário</th><th>Data</th></tr>
             </thead>
             <tbody>
-            <?php foreach (Avaliacao::find()->orderBy(['data_avaliacao' => SORT_DESC])->limit(5)->all() as $avaliacao): ?>
+            <?php foreach ($avaliacoes as $avaliacao): ?>
                 <tr>
                     <td><?= Html::encode($avaliacao->cliente->nome ?? '-') ?></td>
                     <td><?= Html::encode($avaliacao->produto->nome ?? '-') ?></td>
                     <td><?= Html::encode($avaliacao->nota) ?></td>
                     <td><?= Html::encode($avaliacao->comentario) ?></td>
-                    <td>
-                        <?= $avaliacao->data_avaliacao != '1970-01-01' ? date('d/m/Y', strtotime($avaliacao->data_avaliacao)) : '-' ?>
-                    </td>
+                    <td><?= $avaliacao->data_avaliacao !== '1970-01-01' ? date('d/m/Y', strtotime($avaliacao->data_avaliacao)) : '-' ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -140,7 +128,7 @@ $this->title = 'Painel Gerente';
 
 <!-- Produtos com Estoque Crítico -->
 <div class="card mb-4 shadow-sm border-danger">
-    <div class="card-header bg-danger text-white fw-bold">⚠️ Produtos com Estoque Crítico</div>
+    <div class="card-header bg-danger text-white fw-bold"><i class="bi bi-exclamation-triangle-fill"></i> Produtos com Estoque Crítico</div>
     <div class="card-body p-0">
         <table class="table table-bordered table-sm mb-0">
             <thead class="table-light"><tr><th>Nome</th><th>Stock</th></tr></thead>
@@ -158,8 +146,8 @@ $this->title = 'Painel Gerente';
 
 <!-- Novos Clientes -->
 <div class="card mb-4 shadow-sm">
-    <div class="card-header bg-light fw-bold">🆕 Novos Clientes</div>
-    <div class="card-body p-0">
+    <div class="card-header bg-light fw-bold"><i class="bi bi-person-plus-fill"></i> Novos Clientes</div>
+    <div class="card-body p-0 table-responsive">
         <table class="table table-hover mb-0">
             <thead class="table-light"><tr><th>Nome</th><th>Email</th><th>Data de Registo</th></tr></thead>
             <tbody>
@@ -175,96 +163,64 @@ $this->title = 'Painel Gerente';
     </div>
 </div>
 
-<!-- Top Produtos Mais Vendidos -->
+<!-- Produtos Mais Vendidos -->
 <div class="card mb-4 shadow-sm">
-    <div class="card-header bg-light fw-bold">🏆 Top Produtos Mais Vendidos</div>
-    <div class="card-body p-0">
+    <div class="card-header bg-light fw-bold"><i class="bi bi-trophy-fill"></i> Top Produtos Mais Vendidos</div>
+    <div class="card-body p-0 table-responsive">
         <table class="table table-sm table-striped mb-0">
             <thead class="table-light"><tr><th>Produto</th><th>Total Vendido</th></tr></thead>
             <tbody>
-            <?php foreach ($topProdutos as $tp): ?>
-                <?php
-                    $item = \app\models\Itempedido::find()->where(['id_variacao' => $tp['id_variacao']])->one();
-                    $nomeProduto = $item->produto->nome ?? 'Desconhecido';
-                ?>
-                <tr>
-                    <td><?= Html::encode($nomeProduto) ?></td>
-                    <td><?= Html::encode($tp['total_vendido']) ?></td>
-                </tr>
-            <?php endforeach; ?>
+<?php foreach ($topProdutos as $tp): ?>
+    <?php
+        $variacao = Variacaoproduto::find()->with('produto')->where(['id_variacao' => $tp['id_variacao']])->one();
+        $nomeProduto = $variacao && $variacao->produto ? $variacao->produto->nome : 'Desconhecido';
+    ?>
+    <tr>
+        <td><?= Html::encode($nomeProduto) ?></td>
+        <td><?= Html::encode($tp['total_vendido']) ?></td>
+    </tr>
+<?php endforeach; ?>
+
+
             </tbody>
         </table>
     </div>
 </div>
 
-<!-- Botões de Exportação -->
+<!-- Botões -->
 <div class="mb-5 d-flex gap-2">
-    <a href="<?= Url::to(['relatorio/exportar-pdf']) ?>" class="btn btn-outline-primary">📄 Exportar PDF</a>
-    <a href="<?= Url::to(['relatorio/exportar-excel']) ?>" class="btn btn-outline-success">📊 Exportar Excel</a>
+    <a href="<?= Url::to(['relatorio/exportar-pdf']) ?>" class="btn btn-outline-primary"><i class="bi bi-file-earmark-pdf"></i> Exportar PDF</a>
+    <a href="<?= Url::to(['relatorio/exportar-excel']) ?>" class="btn btn-outline-success"><i class="bi bi-file-earmark-excel"></i> Exportar Excel</a>
 </div>
 
-<!-- Chart.js -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Gráfico (defer) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
 <script>
-const ctx = document.getElementById('graficoVendas').getContext('2d');
-new Chart(ctx, {
-    type: 'line',
-    data: {
-        labels: <?= json_encode($meses) ?>,
-        datasets: [{
-            label: 'Vendas (€)',
-            data: <?= json_encode($valores) ?>,
-            fill: true,
-            backgroundColor: 'rgba(75,192,192,0.2)',
-            borderColor: 'rgb(75, 192, 192)',
-            tension: 0.3
-        }]
-    },
-    options: {
-        responsive: true,
-        plugins: {
-            legend: { position: 'top' },
-            title: { display: false }
+document.addEventListener("DOMContentLoaded", function () {
+    const ctx = document.getElementById('graficoVendas').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: <?= json_encode($meses) ?>,
+            datasets: [{
+                label: 'Vendas (€)',
+                data: <?= json_encode($valores) ?>,
+                fill: true,
+                backgroundColor: 'rgba(75,192,192,0.2)',
+                borderColor: 'rgb(75, 192, 192)',
+                tension: 0.3
+            }]
         },
-        scales: {
-            y: { beginAtZero: true }
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'top' },
+                title: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
         }
-    }
+    });
 });
 </script>
-
-<style>
-/* Estilo personalizado para os KPIs */
-
-.bg-kpi-red {
-    background-color: #D8000C !important; /* vermelho forte do logo */
-    color: white;
-}
-
-.bg-kpi-black {
-    background-color: #000000 !important; /* preto */
-    color: white;
-}
-
-.bg-kpi-grey {
-    background-color: #444 !important; /* cinza escuro */
-    color: white;
-}
-
-.bg-kpi-white {
-    background-color: #ffffff !important;
-    color: #D8000C;
-    border: 1px solid #D8000C;
-}
-
-.card-kpi {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-    border-radius: 12px;
-}
-
-.card-kpi:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
-}
-</style>

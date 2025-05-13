@@ -1,0 +1,61 @@
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f4f6f9;
+}
+
+.card-kpi {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    border-radius: 12px;
+    color: white;
+}
+
+.card-kpi:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* Cores dos KPIs baseadas no branding */
+.bg-kpi-red {
+    background-color: #D8000C !important;
+    color: white;
+}
+
+.bg-kpi-black {
+    background-color: #000000 !important;
+    color: white;
+}
+
+.bg-kpi-grey {
+    background-color: #444444 !important;
+    color: white;
+}
+
+.bg-kpi-white {
+    background-color: #ffffff !important;
+    color: #D8000C;
+    border: 1px solid #D8000C;
+}
+
+/* Table responsiveness */
+.table-responsive {
+    overflow-x: auto;
+}
+
+/* Botões de exportação */
+.mb-5.d-flex.gap-2 a.btn i {
+    margin-right: 5px;
+}
+
+/* Título da página */
+h1.text-center {
+    font-size: 1.75rem;
+    font-weight: bold;
+}
+
+/* Chart.js canvas (acessibilidade extra opcional) */
+canvas[role="img"] {
+    outline: none;
+    max-width: 100%;
+}

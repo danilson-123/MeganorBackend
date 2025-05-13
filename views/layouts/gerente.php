@@ -13,7 +13,11 @@ app\assets\AppAsset::register($this);
     <?= Html::csrfMetaTags() ?>
     <title><?= Html::encode($this->title) ?></title>
     <?php $this->head() ?>
-   <style>
+
+    <!-- Bootstrap Icons CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <style>
     body {
         margin: 0;
         font-family: 'Segoe UI', sans-serif;
@@ -50,6 +54,7 @@ app\assets\AppAsset::register($this);
         color: white;
         overflow-y: auto;
         padding-bottom: 30px;
+        transition: transform 0.3s ease;
     }
 
     .sidebar a {
@@ -64,63 +69,110 @@ app\assets\AppAsset::register($this);
     }
 
     .sidebar strong {
-        display: block;
+        display: flex;
+        align-items: center;
+        gap: 8px;
         padding: 10px 25px;
         color: #ffffff;
         font-size: 14px;
         margin-top: 15px;
     }
 
+    .sidebar strong i {
+        font-size: 16px;
+    }
+
     .content {
         margin-left: 230px;
-        padding: 80px 30px 30px 30px; /* topo compensando navbar */
+        padding: 80px 30px 30px 30px;
+    }
+
+    .menu-toggle {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 24px;
+        margin-right: 15px;
+        cursor: pointer;
+        display: none;
+    }
+
+    @media (max-width: 768px) {
+        .sidebar {
+            transform: translateX(-230px);
+            z-index: 999;
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .menu-toggle {
+            display: block;
+        }
+
+        .content {
+            padding: 80px 15px 30px 15px;
+        }
     }
 </style>
+
 
 </head>
 <body>
 <?php $this->beginBody() ?>
 
 <div class="navbar">
+    <button class="menu-toggle" onclick="toggleSidebar()">
+        <i class="bi bi-list"></i>
+    </button>
     <h4>MEGANOR</h4>
 </div>
 
 <div class="wrapper">
-    <div class="sidebar">
-        <strong>📦 Produtos</strong>
-        <a href="/produto/index">Produtos</a>
-        <a href="/variacao/index">Variações</a>
-        <a href="/categoria/index">Categorias</a>
+  <nav class="sidebar" aria-label="Menu principal">
+    <ul class="list-unstyled mb-0">
+        <li><strong><i class="bi bi-box-seam" aria-hidden="true"></i> Produtos</strong></li>
+        <li><a href="/produto/index">Produtos</a></li>
+        <li><a href="/variacao/index">Variações</a></li>
+        <li><a href="/categoria/index">Categorias</a></li>
 
-        <strong>🛒 Encomendas</strong>
-        <a href="/pedido/index">Pedidos</a>
-        <a href="/item-pedido/index">Itens do Pedido</a>
-        <a href="/carrinho/index">Carrinho</a>
+        <li><strong><i class="bi bi-cart-check" aria-hidden="true"></i> Encomendas</strong></li>
+        <li><a href="/pedido/index">Pedidos</a></li>
+        <li><a href="/item-pedido/index">Itens do Pedido</a></li>
+        <li><a href="/carrinho/index">Carrinho</a></li>
 
-        <strong>👤 Clientes</strong>
-        <a href="/cliente/index">Clientes</a>
-        <a href="/endereco/index">Endereços</a>
+        <li><strong><i class="bi bi-person" aria-hidden="true"></i> Clientes</strong></li>
+        <li><a href="/cliente/index">Clientes</a></li>
+        <li><a href="/endereco/index">Endereços</a></li>
 
-        <strong>⚙️ Sistema</strong>
-        <a href="/funcionario/index">Funcionários</a>
-        <a href="/permissao/index">Permissões</a>
-        <a href="/log/index">Logs</a>
+        <li><strong><i class="bi bi-gear" aria-hidden="true"></i> Sistema</strong></li>
+        <li><a href="/funcionario/index">Funcionários</a></li>
+        <li><a href="/permissao/index">Permissões</a></li>
+        <li><a href="/log/index">Logs</a></li>
 
-        <strong>🚚 Logística</strong>
-        <a href="/instalacao/index">Instalações</a>
-        <a href="/metodo-envio/index">Método de Envio</a>
-        <a href="/metodo-pagamento/index">Método de Pagamento</a>
+        <li><strong><i class="bi bi-truck" aria-hidden="true"></i> Logística</strong></li>
+        <li><a href="/instalacao/index">Instalações</a></li>
+        <li><a href="/metodo-envio/index">Método de Envio</a></li>
+        <li><a href="/metodo-pagamento/index">Método de Pagamento</a></li>
 
-        <strong>💬 Comunicação</strong>
-        <a href="/notificacao/index">Notificações</a>
-        <a href="/mensagem/index">Mensagens</a>
+        <li><strong><i class="bi bi-chat-dots" aria-hidden="true"></i> Comunicação</strong></li>
+        <li><a href="/notificacao/index">Notificações</a></li>
+        <li><a href="/mensagem/index">Mensagens</a></li>
 
-        <strong>⭐ Avaliações</strong>
-        <a href="/avaliacao/index">Avaliações</a>
+        <li><strong><i class="bi bi-star" aria-hidden="true"></i> Avaliações</strong></li>
+        <li><a href="/avaliacao/index">Avaliações</a></li>
 
-        <strong>🔓 Sessão</strong>
-        <a href="/site/logout" data-method="post">Logout (<?= Yii::$app->user->identity->email ?>)</a>
-    </div>
+        <li><strong><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sessão</strong></li>
+       <li>
+    <a href="/site/logout" data-method="post">
+        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+        Logout (<?= Html::encode(Yii::$app->user->identity->nome) ?>)
+    </a>
+</li>
+
+    </ul>
+</nav>
 
     <div class="content">
         <?= $content ?>
@@ -128,7 +180,28 @@ app\assets\AppAsset::register($this);
 </div>
 
 <?php $this->endBody() ?>
-<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+<script>
+    function toggleSidebar() {
+        document.querySelector('.sidebar').classList.toggle('active');
+    }
+
+    // Fecha a sidebar se clicar fora (somente em mobile)
+    document.addEventListener('click', function (event) {
+        const sidebar = document.querySelector('.sidebar');
+        const toggleBtn = document.querySelector('.menu-toggle');
+
+        const isClickInsideSidebar = sidebar.contains(event.target);
+        const isClickOnButton = toggleBtn.contains(event.target);
+
+        const isMobile = window.innerWidth <= 768;
+
+        if (!isClickInsideSidebar && !isClickOnButton && sidebar.classList.contains('active') && isMobile) {
+            sidebar.classList.remove('active');
+        }
+    });
+</script>
+
+</script>
 <?php $this->endPage() ?>
 </body>
 </html>
