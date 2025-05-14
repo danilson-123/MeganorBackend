@@ -27,6 +27,9 @@ $this->registerLinkTag(['rel' => 'icon', 'type' => 'image/x-icon', 'href' => Yii
     <title><?= Html::encode($this->title) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
     <?php $this->head() ?>
+
+    <!-- Script externo com defer aplicado -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
 </head>
 <body class="d-flex flex-column h-100">
 <?php $this->beginBody() ?>
@@ -35,14 +38,10 @@ $this->registerLinkTag(['rel' => 'icon', 'type' => 'image/x-icon', 'href' => Yii
 <?php
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
-// Se for gerente, mostra apenas o nome "MEGANOR"
 if ($perfil === 'gerente') {
     echo Html::tag('nav',
         Html::tag('div',
-            // Nome da empresa como link para o dashboard
-             Html::a('MEGANOR', ['/gerente/dashboard'], ['class' => 'meganor-opcao-3']).
-
-            // Botões vindos da view
+            Html::a('MEGANOR', ['/gerente/dashboard'], ['class' => 'meganor-opcao-3']).
             Html::tag('div',
                 $this->blocks['headerButtons'] ?? '',
                 ['class' => 'd-flex align-items-center ms-auto']
@@ -51,10 +50,7 @@ if ($perfil === 'gerente') {
         ),
         ['class' => 'navbar navbar-dark bg-dark px-4 mb-4']
     );
-}
-
-
- else {
+} else {
     NavBar::begin([
         'brandLabel' => '<span class="meganor-opcao-3">MEGANOR</span>',
         'brandUrl' => Yii::$app->homeUrl,

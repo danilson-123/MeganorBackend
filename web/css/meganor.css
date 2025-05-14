@@ -94,5 +94,18 @@
     text-decoration: none;
     box-shadow: 0 4px 8px rgba(0,0,0,0.3);
 }
+#header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1050; /* suficiente para ficar acima do conteúdo */
+ }
+
+/* Compensa a altura do header fixo */
+#main {
+  margin-top: 70px; /* ajuste conforme necessário */
+}
+
 
 

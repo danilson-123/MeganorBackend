@@ -47,7 +47,7 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
 
         <?php if (!$model->isNewRecord && $model->imagem): ?>
             <div class="mb-3 text-center">
-                <img src="<?= Yii::getAlias('@web') . '/' . $model->imagem ?>" style="max-width: 200px; border: 1px solid #ccc; padding: 5px;">
+              <img src="<?= Yii::getAlias('@web') . '/' . $model->imagem ?>" style="max-width: 200px; border: 1px solid #ccc; padding: 5px;" loading="lazy">
             </div>
         <?php endif; ?>
 

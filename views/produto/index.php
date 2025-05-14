@@ -109,9 +109,9 @@ if ($perfil === 'gerente') {
                     <?php endif; ?>
 
                     <?php if (!empty($produto->imagem)): ?>
-                        <img src="<?= Url::to('@web/' . $produto->imagem, true) ?>" class="card-img-top" alt="<?= Html::encode($produto->nome) ?>">
+                     <img src="<?= Url::to('@web/' . $produto->imagem, true) ?>" class="card-img-top" alt="<?= Html::encode($produto->nome) ?>" loading="lazy">
                     <?php else: ?>
-                        <img src="<?= Url::to('@web/images/sem-imagem.webp', true) ?>" class="card-img-top" alt="Sem imagem">
+                       <img src="<?= Url::to('@web/images/sem-imagem.webp', true) ?>" class="card-img-top" alt="Sem imagem" loading="lazy">
                     <?php endif; ?>
 
                     <div class="card-body d-flex flex-column">

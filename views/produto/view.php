@@ -15,11 +15,12 @@ $this->title = $model->nome;
         <div class="row">
             <div class="col-md-4 mb-3">
                 <?php if ($model->imagem): ?>
-                    <?= Html::img(Yii::getAlias('@web') . '/' . $model->imagem, [
-                        'class' => 'img-fluid rounded border',
-                        'alt' => $model->nome,
-                        'style' => 'max-height: 300px'
-                    ]) ?>
+                  <?= Html::img(Yii::getAlias('@web') . '/' . $model->imagem, [
+    'class' => 'img-fluid rounded border',
+    'alt' => $model->nome,
+    'style' => 'max-height: 300px',
+    'loading' => 'lazy'
+]) ?>
                 <?php else: ?>
                     <div class="alert alert-secondary text-center">
                         <i class="bi bi-image"></i> Sem imagem disponível
