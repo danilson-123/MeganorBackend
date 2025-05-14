@@ -13,10 +13,6 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
     echo "<div class='alert alert-danger'>Acesso negado. Apenas secretários e gerentes podem criar produtos.</div>";
     return;
 }
-
-$this->title = 'Criar Produto';
-$this->params['breadcrumbs'][] = ['label' => 'Produtos', 'url' => Url::to(['produto'])];
-$this->params['breadcrumbs'][] = $this->title;
 ?>
 <?php Pjax::begin(['id' => 'pjax-create-produto', 'enablePushState' => false]); ?>
 <div class="produto-create">

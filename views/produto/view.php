@@ -7,49 +7,72 @@ use yii\helpers\Url;
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
 $this->title = $model->nome;
-$this->params['breadcrumbs'][] = ['label' => 'Produtos', 'url' => Url::to(['produto'])];
-$this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
 ?>
-<div class="produto-view">
+<div class="produto-view container mt-4">
 
-<?php if ($model->imagem): ?>
-    <div>
-        <img src="<?= Yii::getAlias('@web') . '/' . $model->imagem ?>" alt="Imagem do Produto" style="max-width: 300px;">
+    <div class="card shadow p-4 rounded">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <?php if ($model->imagem): ?>
+                    <?= Html::img(Yii::getAlias('@web') . '/' . $model->imagem, [
+                        'class' => 'img-fluid rounded border',
+                        'alt' => $model->nome,
+                        'style' => 'max-height: 300px'
+                    ]) ?>
+                <?php else: ?>
+                    <div class="alert alert-secondary text-center">
+                        <i class="bi bi-image"></i> Sem imagem disponível
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <div class="col-md-8">
+                <h2><?= Html::encode($model->nome) ?></h2>
+                <p class="text-muted"><?= nl2br(Html::encode($model->descricao)) ?></p>
+
+                <table class="table table-borderless">
+                    <tr>
+                        <th>Marca:</th>
+                        <td><?= Html::encode($model->marca ?? '-') ?></td>
+                    </tr>
+                    <tr>
+                        <th>Preço:</th>
+                        <td><strong>€ <?= number_format($model->preco, 2, ',', '.') ?></strong></td>
+                    </tr>
+                    <tr>
+                        <th>Stock:</th>
+                        <td><?= $model->stock ?> unidades</td>
+                    </tr>
+                    <tr>
+                        <th>Categoria:</th>
+                        <td><?= $model->categoria->nome ?? 'Sem categoria' ?></td>
+                    </tr>
+                    <tr>
+                        <th>Criado em:</th>
+                        <td><?= Yii::$app->formatter->asDatetime($model->created_at) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Atualizado em:</th>
+                        <td><?= Yii::$app->formatter->asDatetime($model->updated_at) ?></td>
+                    </tr>
+                </table>
+
+                <div class="mt-3">
+                    <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
+                        <?= Html::a('Atualizar Produto', ['update', 'id' => $model->id_produto], ['class' => 'btn btn-primary me-2']) ?>
+                        <?= Html::a('Remover', ['delete', 'id' => $model->id_produto], [
+                            'class' => 'btn btn-danger',
+                            'data' => [
+                                'confirm' => 'Tem a certeza que deseja remover este produto?',
+                                'method' => 'post',
+                            ],
+                        ]) ?>
+                    <?php endif; ?>
+                    <?= Html::a('Voltar à Lista', ['index'], ['class' => 'btn btn-secondary']) ?>
+                </div>
+            </div>
+        </div>
     </div>
-<?php endif; ?>
-
-
-    <h1><?= Html::encode($this->title) ?></h1>
-
-    <p>
-        <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
-            <?= Html::a('Atualizar', Url::to(['produto/atualizar', 'id' => $model->id_produto]), ['class' => 'btn btn-primary']) ?>
-<?= Html::a('Excluir', Url::to(['produto/remover', 'id' => $model->id_produto]), [
-    'class' => 'btn btn-danger',
-    'data' => ['confirm' => 'Tem certeza que deseja excluir este produto?', 'method' => 'post'],
-]) ?>
-
-        <?php endif; ?>
-    </p>
-
-    <?= DetailView::widget([
-    'model' => $model,
-    'attributes' => [
-        'id_produto',
-        'nome',
-        'marca',
-        'descricao:ntext',
-        'preco',
-        'stock',
-        [
-            'label' => 'Categoria',
-            'value' => $model->categoria->nome ?? 'Sem categoria',
-        ],
-        'created_at',
-        'updated_Sat',
-    ],
-]) ?>
-
 
 </div>

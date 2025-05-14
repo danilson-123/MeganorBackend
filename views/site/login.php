@@ -8,7 +8,7 @@ use yii\bootstrap5\ActiveForm;
 use yii\bootstrap5\Html;
 
 $this->title = 'Entrar no Sistema';
-$this->params['breadcrumbs'][] = $this->title;
+
 ?>
 
 <div class="site-login d-flex justify-content-center align-items-center" style="min-height: 80vh;">

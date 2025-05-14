@@ -12,6 +12,8 @@ use app\models\Variacaoproduto;
 
 // Título da página
 $this->title = Yii::t('app', 'Painel Gerente');
+$this->registerCssFile('@web/css/meganor.css');
+
 
 // KPIs com cache (5 minutos)
 $cache = Yii::$app->cache;

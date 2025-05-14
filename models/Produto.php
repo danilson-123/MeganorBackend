@@ -45,7 +45,15 @@ class Produto extends \yii\db\ActiveRecord
             [['created_at', 'updated_at'], 'safe'],
             [['nome', 'marca'], 'string', 'max' => 100],
             [['id_categoria'], 'exist', 'skipOnError' => true, 'targetClass' => Categoria::class, 'targetAttribute' => ['id_categoria' => 'id_categoria']],
-            [['uploadFicheiro'], 'file', 'skipOnEmpty' => false, 'extensions' => 'jpg, jpeg, png', 'maxSize' => 1024*1024*2],
+           [
+    ['uploadFicheiro'],
+    'file',
+    'skipOnEmpty' => function ($model) {
+        return !$model->isNewRecord && !empty($model->imagem);
+    },
+    'extensions' => 'jpg, jpeg, png',
+    'maxSize' => 1024 * 1024 * 2,
+],
         ];
     }
 
@@ -265,7 +273,19 @@ class Produto extends \yii\db\ActiveRecord
     }
     
     
-    
+    public function beforeSave($insert)
+{
+    if (parent::beforeSave($insert)) {
+        $now = date('Y-m-d H:i:s');
+        if ($this->isNewRecord) {
+            $this->created_at = $now;
+        }
+        $this->updated_at = $now;
+        return true;
+    }
+    return false;
+}
+
     
 
     /**

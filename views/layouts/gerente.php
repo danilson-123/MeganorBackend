@@ -37,13 +37,6 @@ app\assets\AppAsset::register($this);
         z-index: 1000;
     }
 
-    .navbar h4 {
-        margin: 0;
-        color: #ff2d2d;
-        font-weight: bold;
-        letter-spacing: 1px;
-    }
-
     .sidebar {
         position: fixed;
         top: 50px;
@@ -126,8 +119,9 @@ app\assets\AppAsset::register($this);
     <button class="menu-toggle" onclick="toggleSidebar()">
         <i class="bi bi-list"></i>
     </button>
-    <h4>MEGANOR</h4>
+ <?= Html::a('MEGANOR', ['/gerente/dashboard'], ['class' => 'meganor-opcao-3']) ?>
 </div>
+
 
 <div class="wrapper">
   <nav class="sidebar" aria-label="Menu principal">

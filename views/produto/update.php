@@ -14,10 +14,8 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
     return;
 }
 
-$this->title = 'Atualizar Produto: ' . $model->id_produto;
-$this->params['breadcrumbs'][] = ['label' => 'Produtos', 'url' => Url::to(['produto'])];
-$this->params['breadcrumbs'][] = ['label' => $model->id_produto, 'url' => Url::to(['produto/' . $model->id_produto])];
-$this->params['breadcrumbs'][] = 'Atualizar';
+$this->title = false;
+$this->params['breadcrumbs'] = [];
 ?>
 <?php Pjax::begin(['id' => 'pjax-update-produto', 'enablePushState' => false]); ?>
 <div class="produto-update">

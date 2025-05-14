@@ -103,6 +103,9 @@ class ProdutoSearch extends Produto
                 case 'ultimos_30':
                     $query->andWhere(['>=', 'created_at', date('Y-m-d H:i:s', strtotime('-30 days'))]);
                     break;
+                case 'atualizados_10':
+                    $query->andWhere(['>=', 'updated_at', date('Y-m-d', strtotime('-10 days'))]);
+                    break;
                 case 'sem_stock':
                     $query->andWhere(['stock' => 0]);
                     break;
