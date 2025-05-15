@@ -170,8 +170,10 @@ public function getCliente()
  */
 public function getProduto()
 {
-    return $this->variacao ? $this->variacao->getProduto() : null;
+    return $this->hasOne(Produto::class, ['id_produto' => 'id_produto'])
+        ->via('variacao');
 }
+
 
 
 }

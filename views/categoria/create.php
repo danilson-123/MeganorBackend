@@ -3,7 +3,6 @@ use yii\helpers\Html;
 use yii\widgets\Pjax;
 use yii\helpers\Url;
 
-$this->title = 'Criar Categoria';
 $this->params['breadcrumbs'][] = ['label' => 'Categorias', 'url' => Url::to(['categoria/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 
@@ -19,3 +18,16 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
     <?= $this->render('_form', ['model' => $model]) ?>
 </div>
 <?php Pjax::end(); ?>
+<?php
+$js = <<<JS
+$(document).on('pjax:complete', function (event, xhr) {
+    const redirectUrl = xhr.getResponseHeader('X-PJAX-Redirect');
+    if (redirectUrl) {
+        window.location.href = redirectUrl;
+    }
+});
+JS;
+
+$this->registerJs($js);
+?>
+

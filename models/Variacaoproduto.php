@@ -11,7 +11,7 @@ use Yii;
  * @property int|null $id_produto
  * @property string|null $cor
  * @property string|null $tamanho
- * @property string|null $motor
+ * @property string|null $marca
  *
  * @property Avaliacao[] $avaliacaos
  * @property Itemcarrinho[] $itemcarrinhos
@@ -36,12 +36,12 @@ class Variacaoproduto extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['id_produto', 'cor', 'tamanho', 'motor'], 'default', 'value' => null],
+            [['id_produto', 'cor', 'tamanho', 'marca'], 'default', 'value' => null],
             [['id_produto'], 'integer'],
             [['cor', 'tamanho'], 'string', 'max' => 50],
-            [['motor'], 'string', 'max' => 100],
+            [['marca'], 'string', 'max' => 100],
             [['id_produto'], 'exist', 'skipOnError' => true, 'targetClass' => Produto::class, 'targetAttribute' => ['id_produto' => 'id_produto']],
-            [['id_produto', 'cor', 'tamanho', 'motor'], 'unique', 'targetAttribute' => ['id_produto', 'cor', 'tamanho', 'motor'], 'message' => 'Essa combinação de variação já existe.'],
+            [['id_produto', 'cor', 'tamanho', 'marca'], 'unique', 'targetAttribute' => ['id_produto', 'cor', 'tamanho', 'marca'], 'message' => 'Essa combinação de variação já existe.'],
         ];
     }
     public function beforeDelete()
@@ -75,7 +75,7 @@ class Variacaoproduto extends \yii\db\ActiveRecord
             'id_produto' => 'Id Produto',
             'cor' => 'Cor',
             'tamanho' => 'Tamanho',
-            'motor' => 'Motor',
+            'marca' => 'marca',
         ];
     }
 

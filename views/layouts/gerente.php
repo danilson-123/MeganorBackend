@@ -127,28 +127,25 @@ app\assets\AppAsset::register($this);
   <nav class="sidebar" aria-label="Menu principal">
     <ul class="list-unstyled mb-0">
         <li><strong><i class="bi bi-box-seam" aria-hidden="true"></i> Produtos</strong></li>
-        <li><a href="/produto/index">Produtos</a></li>
-        <li><a href="/variacao/index">Variações</a></li>
+        <li><a href="/produto">Produtos</a></li>
+        <li><a href="/variacaoproduto">Variações</a></li>
         <li><a href="/categoria/index">Categorias</a></li>
 
         <li><strong><i class="bi bi-cart-check" aria-hidden="true"></i> Encomendas</strong></li>
         <li><a href="/pedido/index">Pedidos</a></li>
-        <li><a href="/item-pedido/index">Itens do Pedido</a></li>
-        <li><a href="/carrinho/index">Carrinho</a></li>
 
         <li><strong><i class="bi bi-person" aria-hidden="true"></i> Clientes</strong></li>
         <li><a href="/cliente/index">Clientes</a></li>
-        <li><a href="/endereco/index">Endereços</a></li>
 
         <li><strong><i class="bi bi-gear" aria-hidden="true"></i> Sistema</strong></li>
         <li><a href="/funcionario/index">Funcionários</a></li>
         <li><a href="/permissao/index">Permissões</a></li>
-        <li><a href="/log/index">Logs</a></li>
+        <li><a href="/logalteracoes">Logs</a></li>
 
         <li><strong><i class="bi bi-truck" aria-hidden="true"></i> Logística</strong></li>
         <li><a href="/instalacao/index">Instalações</a></li>
-        <li><a href="/metodo-envio/index">Método de Envio</a></li>
-        <li><a href="/metodo-pagamento/index">Método de Pagamento</a></li>
+        <li><a href="/metodoenvio/index">Método de Envio</a></li>
+        <li><a href="/metodopagamento/index">Método de Pagamento</a></li>
 
         <li><strong><i class="bi bi-chat-dots" aria-hidden="true"></i> Comunicação</strong></li>
         <li><a href="/notificacao/index">Notificações</a></li>

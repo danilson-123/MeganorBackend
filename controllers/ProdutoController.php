@@ -71,39 +71,41 @@ class ProdutoController extends Controller
         ]);
     }
 
-    public function actionCreate()
-    {
-        if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
-            throw new ForbiddenHttpException('Apenas funcionários podem criar produtos.');
-        }
+  public function actionCreate()
+{
+    if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
+        throw new ForbiddenHttpException('Apenas funcionários podem criar produtos.');
+    }
 
-        $model = new Produto();
+    $model = new Produto();
 
-        if ($this->request->isPost && $model->load($this->request->post())) {
-            $model->uploadFicheiro = \yii\web\UploadedFile::getInstance($model, 'uploadFicheiro');
-        
-            if ($model->uploadFicheiro && $model->validate()) {
+    if ($this->request->isPost && $model->load($this->request->post())) {
+        $model->uploadFicheiro = \yii\web\UploadedFile::getInstance($model, 'uploadFicheiro');
+
+        // Primeiro validamos todos os campos antes do upload
+        if ($model->validate()) {
+            // Se houver upload, processa imagem
+            if ($model->uploadFicheiro) {
                 $webpPath = $model->saveWebpImage($model->uploadFicheiro);
                 if ($webpPath) {
                     $model->imagem = $webpPath;
-                    Auditoria::registrar('Upload de imagem do produto', 'Produto ID: ' . $model->id_produto . ' | Ficheiro: ' . $model->imagem);
+                    Auditoria::registrar('Upload de imagem do produto', 'Produto temporário | Ficheiro: ' . $model->imagem);
                 }
             }
-        
-            if ($model->save(false)) {
-                Auditoria::registrar($this->action->id === 'create' ? 'Criação de produto' : 'Atualização de produto', 'ID: ' . $model->id_produto);
+
+            if ($model->save()) {
+                Auditoria::registrar('Criação de produto', 'ID: ' . $model->id_produto);
                 return $this->redirect(['view', 'id' => $model->id_produto]);
             }
         }
-        
-
-        if (Yii::$app->request->isPjax) {
-            return $this->renderPartial('_form', ['model' => $model]);
-        }
-
-
-        return $this->render('create', ['model' => $model]);
     }
+
+    if (Yii::$app->request->isPjax) {
+        return $this->renderPartial('_form', ['model' => $model]);
+    }
+
+    return $this->render('create', ['model' => $model]);
+}
 
     public function actionUpdate($id)
     {

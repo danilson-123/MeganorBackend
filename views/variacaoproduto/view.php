@@ -1,49 +1,72 @@
 <?php
 
 use yii\helpers\Html;
-use yii\widgets\DetailView;
 use yii\helpers\Url;
+use yii\helpers\ArrayHelper;
+use app\models\Variacaoproduto;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
-$this->title = 'Variação #' . $model->id_variacao;
-$this->params['breadcrumbs'][] = ['label' => 'Variações', 'url' => Url::to(['variacaoproduto'])];
+$this->title = $model->produto->nome ?? 'Variação #' . $model->id_variacao;
+$this->params['breadcrumbs'][] = ['label' => 'Variações', 'url' => ['variacaoproduto/index']];
 $this->params['breadcrumbs'][] = $this->title;
+
+// Obter todas as variações do mesmo produto
+$variacoesDoProduto = Variacaoproduto::find()
+    ->where(['id_produto' => $model->id_produto])
+    ->all();
+
+// Agrupar cores e tamanhos únicos
+$coresDisponiveis = array_unique(array_filter(ArrayHelper::getColumn($variacoesDoProduto, 'cor')));
+$tamanhosDisponiveis = array_unique(array_filter(ArrayHelper::getColumn($variacoesDoProduto, 'tamanho')));
 ?>
 
-<div class="variacaoproduto-view">
-    <h1><?= Html::encode($this->title) ?></h1>
+<div class="variacaoproduto-view container mt-4">
+    <div class="card shadow p-4 rounded">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <?php if ($model->produto && $model->produto->imagem): ?>
+                    <?= Html::img(Yii::getAlias('@web') . '/' . $model->produto->imagem, [
+                        'class' => 'img-fluid rounded border',
+                        'alt' => $model->produto->nome,
+                        'style' => 'max-height: 300px',
+                        'loading' => 'lazy'
+                    ]) ?>
+                <?php else: ?>
+                    <div class="alert alert-secondary text-center">
+                        <i class="bi bi-image"></i> Sem imagem disponível
+                    </div>
+                <?php endif; ?>
+            </div>
 
-    <p>
-        <?php if ($perfil === 'gerente'): ?>
-            <?= Html::a('Atualizar', Url::to(['variacaoproduto/atualizar', 'id' => $model->id_variacao]), ['class' => 'btn btn-primary']) ?>
-<?= Html::a('Excluir', Url::to(['variacaoproduto/remover', 'id' => $model->id_variacao]), [
-    'class' => 'btn btn-danger',
-    'data' => ['confirm' => 'Tem certeza que deseja excluir esta variação?', 'method' => 'post'],
-]) ?>
-        <?php endif; ?>
-    </p>
+            <div class="col-md-8">
+                <h2><?= Html::encode($this->title) ?></h2>
+                <p class="text-muted">
+                    <?= Html::encode("Variação do produto: {$model->produto->nome} - {$model->produto->descricao}") ?>
+                </p>
 
-    <?= DetailView::widget([
-        'model' => $model,
-        'attributes' => [
-            'id_variacao',
-            [
-                'label' => 'Produto',
-                'value' => function($model) {
-                    return $model->produto ? $model->produto->nome : '(Não definido)';
-                },
-            ],
-            [
-                'label' => 'Categoria',
-                'value' => function($model) {
-                    return $model->produto && $model->produto->categoria ? $model->produto->categoria->nome : '(Não definida)';
-                },
-            ],
-            
-            'cor',
-            'tamanho',
-            'motor',
-        ],
-    ]) ?>
+                <table class="table table-borderless">
+                    <tr>
+                        <th>Cores disponíveis:</th>
+                        <td><?= implode(', ', array_map([Html::class, 'encode'], $coresDisponiveis)) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Tamanhos disponíveis:</th>
+                        <td><?= implode(', ', array_map([Html::class, 'encode'], $tamanhosDisponiveis)) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Produto:</th>
+                        <td><?= Html::encode($model->produto->nome ?? '-') ?></td>
+                    </tr>
+                </table>
+
+                <div class="mt-3">
+                    <?php if ($perfil === 'gerente'): ?>
+                        <?= Html::a('Atualizar Variação', ['atualizar', 'id' => $model->id_variacao], ['class' => 'btn btn-primary me-2']) ?>
+                    <?php endif; ?>
+                    <?= Html::a('Voltar à Lista', ['index'], ['class' => 'btn btn-secondary']) ?>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

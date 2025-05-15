@@ -20,9 +20,8 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
     <div class="card p-4 shadow" style="width: 100%; max-width: 600px; border-radius: 12px; border: 2px solid black;">
 
         <h2 class="text-center mb-4" style="color: #dc3545;">
-    <?= $model->isNewRecord ? 'Criar Produto' : 'Atualizar Produto' ?>
-</h2>
-
+            <?= $model->isNewRecord ? 'Criar Produto' : 'Atualizar Produto' ?>
+        </h2>
 
         <?php $form = ActiveForm::begin([
             'options' => ['data-pjax' => true, 'enctype' => 'multipart/form-data'],
@@ -34,16 +33,16 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
             </div>
         <?php endif; ?>
 
-        <?= $form->field($model, 'nome')->textInput(['maxlength' => true, 'placeholder' => 'Nome'])->label(false) ?>
-        <?= $form->field($model, 'marca')->textInput(['maxlength' => true, 'placeholder' => 'Marca'])->label(false) ?>
-        <?= $form->field($model, 'descricao')->textarea(['rows' => 4, 'placeholder' => 'Descrição'])->label(false) ?>
-        <?= $form->field($model, 'preco')->textInput(['type' => 'number', 'step' => '0.01', 'placeholder' => 'Preço'])->label(false) ?>
-        <?= $form->field($model, 'stock')->textInput(['type' => 'number', 'placeholder' => 'Stock'])->label(false) ?>
+        <?= $form->field($model, 'nome')->textInput(['maxlength' => true, 'placeholder' => 'Nome']) ?>
+        <?= $form->field($model, 'marca')->textInput(['maxlength' => true, 'placeholder' => 'Marca']) ?>
+        <?= $form->field($model, 'descricao')->textarea(['rows' => 4, 'placeholder' => 'Descrição']) ?>
+        <?= $form->field($model, 'preco')->textInput(['type' => 'number', 'step' => '0.01', 'placeholder' => 'Preço']) ?>
+        <?= $form->field($model, 'stock')->textInput(['type' => 'number', 'placeholder' => 'Stock']) ?>
 
         <?= $form->field($model, 'id_categoria')->dropDownList(
             ArrayHelper::map(Categoria::find()->all(), 'id_categoria', 'nome'),
             ['prompt' => 'Selecione uma categoria']
-        )->label(false) ?>
+        ) ?>
 
         <?php if (!$model->isNewRecord && $model->imagem): ?>
             <div class="mb-3 text-center">
@@ -51,14 +50,13 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
             </div>
         <?php endif; ?>
 
-        <?= $form->field($model, 'uploadFicheiro')->fileInput()->label(false) ?>
+        <?= $form->field($model, 'uploadFicheiro')->fileInput() ?>
 
         <div class="form-group text-center mt-4">
-            <?= Html::submitButton('Salvar', ['class' => 'btn btn-block btn-salvar w-100']) ?>
+            <?= Html::submitButton('Salvar', ['class' => 'btn btn-sm btn-salvar px-4']) ?>
         </div>
 
         <?php ActiveForm::end(); ?>
-
     </div>
 </div>
 
@@ -69,16 +67,16 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
     background-color: #dc3545;
     color: white;
     font-weight: bold;
-    border: 2px solid black;
-    padding: 10px;
-    border-radius: 8px;
+    border: 1px solid black;
+    padding: 6px 14px;
+    border-radius: 6px;
     transition: background-color 0.3s ease;
+    font-size: 14px;
 }
 
 .btn-salvar:hover {
     background-color: #c82333;
-    color: white;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 input.form-control,

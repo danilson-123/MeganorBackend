@@ -254,7 +254,7 @@ protected function findModel($id)
 {
     // Otimiza com relações carregadas – evita N+1
     $model = Pedido::find()
-        ->with(['cliente', 'metodo', 'envio', 'endereco'])
+        ->with(['cliente', 'metodo', 'envio', 'endereco','itempedidos.variacao.produto' ])
         ->where(['id_pedido' => $id])
         ->one();
 

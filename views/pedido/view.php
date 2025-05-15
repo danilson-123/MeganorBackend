@@ -1,54 +1,118 @@
 <?php
 
 use yii\helpers\Html;
-use yii\widgets\DetailView;
 use yii\helpers\Url;
+
+$perfil = Yii::$app->user->identity->perfil ?? null;
 
 $this->title = 'Pedido #' . $model->id_pedido;
 $this->params['breadcrumbs'][] = ['label' => 'Pedidos', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
-
-$perfil = Yii::$app->user->identity->perfil ?? null;
 ?>
 
-<div class="pedido-view">
-    <h1><?= Html::encode($this->title) ?></h1>
+<div class="pedido-view container mt-4">
+    <div class="card shadow p-4 rounded">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="text-uppercase fw-bold" style="color: #000;">
+                    <?= Html::encode($this->title) ?>
+                </h2>
 
-    <p>
-        <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
-            <?= Html::a('Atualizar', Url::to(['pedido/atualizar', 'id' => $model->id_pedido]), ['class' => 'btn btn-primary']) ?>
-           <?= Html::a('Excluir', Url::to(['pedido/remover', 'id' => $model->id_pedido]), [
-          'class' => 'btn btn-danger',
-           'data' => ['confirm' => 'Deseja excluir este pedido?', 'method' => 'post'],
-            ]) ?>
+                <table class="table table-borderless mt-4">
+                    <tr>
+                        <th>Cliente:</th>
+                        <td><?= Html::encode($model->cliente->nome ?? '-') ?></td>
+                    </tr>
+                    <tr>
+                        <th>Data do Pedido:</th>
+                        <td><?= Yii::$app->formatter->asDatetime($model->data_pedido) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Status:</th>
+                        <td><?= Html::encode($model->status ?? '-') ?></td>
+                    </tr>
+                    <tr>
+                        <th>Total:</th>
+                        <td><strong>€ <?= number_format($model->total, 2, ',', '.') ?></strong></td>
+                    </tr>
+                    <tr>
+                        <th>Pagamento Confirmado:</th>
+                        <td><?= $model->pagamento_confirmado ? 'Sim' : 'Não' ?></td>
+                    </tr>
+                    <tr>
+                        <th>Data Confirmação Pagamento:</th>
+                        <td>
+                            <?= $model->data_confirmacao_pagamento
+                                ? Yii::$app->formatter->asDatetime($model->data_confirmacao_pagamento)
+                                : '<span class="text-danger">(não definido)</span>' ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Método de Pagamento:</th>
+                        <td><?= Html::encode($model->metodo->nome ?? '-') ?></td>
+                    </tr>
+                    <tr>
+                        <th>Endereço:</th>
+                        <td>
+                            <?= Html::encode(
+                                ($model->endereco->rua ?? '-') .
+                                ($model->endereco ? ', ' . $model->endereco->cidade . ' - ' . $model->endereco->codigo_postal : '')
+                            ) ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Envio:</th>
+                        <td><?= Html::encode($model->envio->nome ?? '-') ?></td>
+                    </tr>
+                    <tr>
+                        <th>Criado em:</th>
+                        <td><?= Yii::$app->formatter->asDatetime($model->created_at) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Atualizado em:</th>
+                        <td><?= Yii::$app->formatter->asDatetime($model->updated_at) ?></td>
+                    </tr>
+                </table>
 
-        <?php endif; ?>
-    </p>
+                <!-- Seção Itens do Pedido -->
+                <hr class="my-4">
+                <h4 class="text-uppercase fw-bold mb-3">Itens do Pedido</h4>
 
-    <?= DetailView::widget([
-        'model' => $model,
-        'attributes' => [
-            //'id_pedido',
-            'id_cliente',
-            'data_pedido',
-            'status',
-            'total',
-            'id_endereco',
-            'id_metodo',
-            'id_envio',
-            'pagamento_confirmado',
-            'data_confirmacao_pagamento',
-            'created_at',
-            'updated_at',
-            [
-                'label' => 'Nome do Cliente',
-                'value' => $model->cliente->nome ?? '---',
-            ],
-            [
-                'label' => 'Método de Pagamento',
-                'value' => $model->metodo->nome ?? '---',
-            ],
-            
-        ],
-    ]) ?>
+               <table class="table table-bordered table-hover shadow-sm">
+    <thead class="table-light">
+        <tr>
+            <th>Produto</th>
+            <th>Variação</th>
+            <th>Quantidade</th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php foreach ($model->itempedidos as $item): ?>
+            <tr>
+                <td><?= Html::encode($item->produto->nome ?? 'produto null') ?></td>
+                <td><?= Html::encode(($item->variacao->cor ?? '-') . ' / ' . ($item->variacao->tamanho ?? '-')) ?></td>
+                <td><?= Html::encode($item->quantidade) ?></td>
+            </tr>
+        <?php endforeach; ?>
+    </tbody>
+</table>
+
+                <div class="text-center mt-4">
+                    <?= Html::a('Voltar à Lista', ['index'], ['class' => 'btn btn-secondary px-4 py-2 fw-bold']) ?>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+<style>
+.table th {
+    width: 250px;
+    color: #000;
+    font-weight: bold;
+}
+
+.table td {
+    color: #333;
+}
+</style>

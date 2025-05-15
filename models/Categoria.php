@@ -40,34 +40,47 @@ class Categoria extends \yii\db\ActiveRecord
         ];
     }
 
-    /**
- * Impede nomes duplicados (case-insensitive)
+/**
+ * Impede nomes duplicados (ignora letras maiúsculas, acentos e espaços extras)
  */
 public function validateNomeUnico($attribute, $params)
 {
-    $query = self::find()->where(['like', 'nome', $this->$attribute]);
+    $nomeInput = $this->normalizarTexto($this->$attribute);
 
-    if (!$this->isNewRecord) {
-        $query->andWhere(['<>', 'id_categoria', $this->id_categoria]);
-    }
+    $categorias = self::find()->all();
 
-    if ($query->exists()) {
-        $this->addError($attribute, 'Já existe uma categoria com esse nome.');
-    }
-}
+    foreach ($categorias as $categoria) {
+        // Pula se for o mesmo registro (no caso de atualização)
+        if (!$this->isNewRecord && $categoria->id_categoria == $this->id_categoria) {
+            continue;
+        }
 
-public function afterSave($insert, $changedAttributes)
-{
-    parent::afterSave($insert, $changedAttributes);
+        $nomeExistente = $this->normalizarTexto($categoria->nome);
 
-    if (strtolower($this->nome) === 'promoções') {
-        $temProdutos = $this->getProdutos()->exists();
-
-        if ($temProdutos) {
-            $this->enviarNotificacaoPromocao();
+        if ($nomeInput === $nomeExistente) {
+            $this->addError($attribute, 'Já existe uma categoria com esse nome.');
+            break;
         }
     }
 }
+
+/**
+ * Função auxiliar para remover acentos, espaços e converter para lowercase
+ */
+private function normalizarTexto($texto)
+{
+    $texto = trim(mb_strtolower($texto, 'UTF-8'));
+
+    // Remove acentos
+    $texto = transliterator_transliterate('Any-Latin; Latin-ASCII; [\u0100-\u7fff] remove', $texto);
+
+    // Remove espaços duplicados e quebra de linha
+    $texto = preg_replace('/\s+/', ' ', $texto);
+
+    return $texto;
+}
+
+
 
 public function enviarNotificacaoPromocao()
 {

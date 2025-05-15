@@ -10,6 +10,7 @@ use yii\web\NotFoundHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
+use app\components\Auditoria;
 
 class VariacaoprodutoController extends Controller
 {

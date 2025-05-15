@@ -1,46 +1,74 @@
 <?php
 
 use yii\helpers\Html;
-use yii\widgets\DetailView;
 use yii\helpers\Url;
 
+$perfil = Yii::$app->user->identity->perfil ?? null;
+
 $this->title = $model->nome;
-$this->params['breadcrumbs'][] = ['label' => 'Categorias', 'url' => Url::to(['categoria/index'])];
+$this->params['breadcrumbs'][] = ['label' => 'Categorias', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
-<div class="categoria-view">
-    <h1><?= Html::encode($this->title) ?></h1>
-    <p>
-        <?= Html::a('Atualizar', Url::to(['categoria/atualizar', 'id' => $model->id_categoria]), ['class' => 'btn btn-primary'])?>
-        <?=  Html::a('Eliminar', \yii\helpers\Url::to(['categoria/eliminar', 'id' => $model->id_categoria]), [
-            'class' => 'btn btn-danger',
-            'data' => [
-                'confirm' => 'Tem certeza que deseja eliminar esta categoria?',
-                'method' => 'post',
-            ],
-        ]) ?>
-    </p>
-    <?= DetailView::widget([
-    'model' => $model,
-    'attributes' => [
-        'id_categoria',
-        'nome',
-        'descricao:ntext',
-        [
-            'label' => 'Produtos da Categoria',
-            'format' => 'raw',
-            'value' => function($model) {
-                if (empty($model->produtos)) {
-                    return '(Nenhum produto cadastrado)';
-                }
-                $lista = '';
-                foreach ($model->produtos as $produto) {
-                    $lista .= Html::encode($produto->nome) . '<br>';
-                }
-                return $lista;
-            },
-        ],
-    ],
-]) ?>
+
+<div class="categoria-view container mt-4">
+
+    <div class="card shadow p-4 rounded">
+        <div class="row">
+            <div class="col-md-12">
+                <h2><?= Html::encode($model->nome) ?></h2>
+                <p class="text-muted"><?= nl2br(Html::encode($model->descricao)) ?></p>
+
+                <table class="table table-borderless">
+                    <tr>
+                        <th>ID:</th>
+                        <td><?= Html::encode($model->id_categoria) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Visualizações:</th>
+                        <td><?= Html::encode($model->views) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Produtos da Categoria:</th>
+                        <td>
+                            <?php if (empty($model->produtos)): ?>
+                                <span class="text-muted">(Nenhum produto cadastrado)</span>
+                            <?php else: ?>
+                                <ul class="mb-0">
+                                    <?php foreach ($model->produtos as $produto): ?>
+                                        <li><?= Html::encode($produto->nome) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                </table>
+
+                <div class="mt-3">
+                    <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
+                        <?= Html::a('Atualizar Categoria', ['atualizar', 'id' => $model->id_categoria], ['class' => 'btn btn-primary me-2']) ?>
+                        <?= Html::a('Eliminar', ['eliminar', 'id' => $model->id_categoria], [
+                            'class' => 'btn btn-danger',
+                            'data' => [
+                                'confirm' => 'Tem certeza que deseja eliminar esta categoria?',
+                                'method' => 'post',
+                            ],
+                        ]) ?>
+                    <?php endif; ?>
+                    <?= Html::a('Voltar à Lista', ['index'], ['class' => 'btn btn-secondary']) ?>
+                </div>
+            </div>
+        </div>
+    </div>
 
 </div>
+
+<style>
+.table th {
+    width: 200px;
+}
+.card h2 {
+    color: #dc3545;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+</style>
