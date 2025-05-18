@@ -16,7 +16,7 @@ $this->params['breadcrumbs'][] = $this->title;
 <?php Pjax::begin(['id' => 'pjax-create-metodopagamento', 'enablePushState' => false]); ?>
 <div class="metodopagamento-create">
 
-    <h1><?= Html::encode($this->title) ?></h1>
+
 
     <?= $this->render('_form', ['model' => $model]) ?>
 

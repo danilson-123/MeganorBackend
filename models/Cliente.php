@@ -182,6 +182,13 @@ public function removePasswordResetToken()
     public function getPedidos()
     {
         return $this->hasMany(Pedido::class, ['id_cliente' => 'id_cliente']);
-    }
+    }  
+
+public function getEnderecoPrincipal()
+{
+    $end = $this->enderecos[0] ?? null;
+    return $end ? "{$end->rua}, {$end->cidade}" : 'Sem endereço';
+}
+
 
 }

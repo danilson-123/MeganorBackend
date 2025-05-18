@@ -16,7 +16,7 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <?php Pjax::begin(['id' => 'pjax-create-funcionario', 'enablePushState' => false]); ?>
 <div class="funcionario-<?= $this->context->action->id ?>">
-    <h1><?= Html::encode($this->title) ?></h1>
+  
     <?= $this->render('_form', ['model' => $model]) ?>
 </div>
 <?php Pjax::end(); ?>

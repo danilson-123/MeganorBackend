@@ -18,7 +18,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
 <?php Pjax::begin(['id' => 'pjax-create-logalteracoes', 'enablePushState' => false]); ?>
 <div class="logalteracoes-create">
-    <h1><?= Html::encode($this->title) ?></h1>
+    
     <?= $this->render('_form', ['model' => $model]) ?>
 </div>
 <?php Pjax::end(); ?>

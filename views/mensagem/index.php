@@ -3,94 +3,170 @@
 use app\models\Mensagem;
 use yii\helpers\Html;
 use yii\helpers\Url;
-use yii\grid\ActionColumn;
 use yii\grid\GridView;
+use yii\grid\ActionColumn;
 use yii\widgets\ActiveForm;
 use yii\widgets\Pjax;
 
-/** @var yii\web\View $this */
-/** @var yii\data\ActiveDataProvider $dataProvider */
-
 $this->title = 'Mensagens';
 $this->params['breadcrumbs'][] = $this->title;
-
 $perfil = Yii::$app->user->identity->perfil ?? null;
 ?>
-<div class="mensagem-index">
 
-    <h1><?= Html::encode($this->title) ?></h1>
+<div class="mensagem-index container">
 
-    <?php if ($perfil === 'cliente'): ?>
-        <p>
-        <?= Html::a('Nova Mensagem', Url::to(['mensagem/criar']), ['class' => 'btn btn-success']) ?>
-        </p>
-    <?php endif; ?>
+    <h1 class="mb-4 text-center text-uppercase" style="color: #000; font-weight: bold;">
+        <?= Html::encode($this->title) ?>
+    </h1>
 
-    <div class="filtros-adicionais">
-    <?php $form = ActiveForm::begin([
-        'method' => 'get',
-        'action' => ['index'],
-    ]); ?>
+    <?php if ($perfil === 'cliente') {
+        $this->blocks['headerButtons'] = Html::a('Nova Mensagem', ['mensagem/criar'], ['class' => 'btn-criar']);
+    } ?>
 
-    <?= $form->field($searchModel, 'filtroGeral')->dropDownList([
-        '' => '--- Todos ---',
-        'respondidas' => 'Mensagens Respondidas',
-        'nao_respondidas' => 'Mensagens Não Respondidas',
-        'hoje' => 'Mensagens de Hoje',
-        'ultimos_7_dias' => 'Mensagens dos Últimos 7 Dias',
-        'este_mes' => 'Mensagens deste Mês',
-    ]) ?>
+    <!-- Filtros -->
+    <div class="card card-body mb-4 border border-dark shadow-sm" id="filtros-container">
+        <?php $form = ActiveForm::begin([
+            'method' => 'get',
+            'action' => ['index'],
+        ]); ?>
 
-    <?= $form->field($searchModel, 'assunto_search')->textInput(['placeholder' => 'Pesquisar por Assunto']) ?>
+        <div class="row">
+            <div class="col-md-4">
+                <?= $form->field($searchModel, 'filtroGeral')->dropDownList([
+                    '' => 'Todos',
+                    'respondidas' => 'Respondidas',
+                    'nao_respondidas' => 'Não Respondidas',
+                    'hoje' => 'De Hoje',
+                    'ultimos_7_dias' => 'Últimos 7 Dias',
+                    'este_mes' => 'Deste Mês',
+                ], ['prompt' => 'Escolha'])->label('Filtro Geral') ?>
+            </div>
+            <div class="col-md-4">
+                <?= $form->field($searchModel, 'assunto_search')->textInput(['placeholder' => 'Pesquisar por Assunto']) ?>
+            </div>
+            <div class="col-md-2">
+                <?= $form->field($searchModel, 'data_inicio')->input('date')->label('Data Início') ?>
+            </div>
+            <div class="col-md-2">
+                <?= $form->field($searchModel, 'data_fim')->input('date')->label('Data Fim') ?>
+            </div>
+        </div>
 
-    <?= $form->field($searchModel, 'data_inicio')->input('date') ?>
-    <?= $form->field($searchModel, 'data_fim')->input('date') ?>
+        <div class="form-group mt-2">
+            <?= Html::submitButton('Aplicar Filtro', ['class' => 'btn-criar']) ?>
+            <?= Html::a('Resetar', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
+        </div>
 
-    <div class="form-group">
-        <?= Html::submitButton('Filtrar', ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Resetar', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
+        <?php ActiveForm::end(); ?>
     </div>
 
-    <?php ActiveForm::end(); ?>
-</div>
-<?php Pjax::begin(['id' => 'pjax-grid-mensagem', 'enablePushState' => false]); ?>
-    <?= GridView::widget([
-        'dataProvider' => $dataProvider,
-        'columns' => [
-            ['class' => 'yii\grid\SerialColumn'],
-            'id_mensagem',
-            'assunto',
-            'data_envio',
-            'respondido:boolean',
-
-            [
-                'class' => ActionColumn::class,
-                'template' => '{view} {update} {delete}',
-                'visibleButtons' => [
-                    'view' => function ($model) {
-                        $user = Yii::$app->user->identity;
-                        return $user->perfil === 'gerente' ||
-                               $user->perfil === 'secretario' ||
-                               ($user->perfil === 'cliente' && $model->id_cliente === $user->id);
-                    },
-                    'update' => function () {
-                        return in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente']);
-                    },
-                    'delete' => function () {
-                        return in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente']);
-                    },
+    <?php Pjax::begin(['id' => 'pjax-grid-mensagem', 'enablePushState' => false]); ?>
+    <div class="table-responsive shadow-sm border border-dark rounded">
+        <?= GridView::widget([
+            'dataProvider' => $dataProvider,
+            'filterModel' => null,
+            'tableOptions' => ['class' => 'table table-striped table-bordered mb-0'],
+            'columns' => [
+                ['class' => 'yii\grid\SerialColumn'],
+                [
+                    'attribute' => 'id_mensagem',
+                    'headerOptions' => ['style' => 'font-weight: bold; color: black;'],
                 ],
-                'urlCreator' => function ($action, Mensagem $model) {
-                $rotas = [
-                'view' => 'mensagem/view',
-               'update' => 'mensagem/atualizar',
-              'delete' => 'mensagem/remover',
-               ];
-               return Url::to([$rotas[$action], 'id' => $model->id_mensagem]);
-             },
-
+                [
+                    'attribute' => 'assunto',
+                    'headerOptions' => ['style' => 'font-weight: bold; color: black;'],
+                ],
+                [
+                    'attribute' => 'data_envio',
+                    'format' => 'raw',
+                    'value' => function ($model) {
+                        return $model->data_envio
+                            ? Yii::$app->formatter->asDatetime($model->data_envio, 'php:Y-m-d H:i:s')
+                            : '<span class="text-muted">(não definido)</span>';
+                    },
+                    'headerOptions' => ['style' => 'font-weight: bold; color: black;'],
+                    'contentOptions' => ['style' => 'white-space: nowrap;'],
+                ],
+                [
+                    'attribute' => 'respondido',
+                    'format' => 'boolean',
+                    'headerOptions' => ['style' => 'font-weight: bold; color: black; text-align: center;'],
+                    'contentOptions' => ['style' => 'text-align: center;'],
+                ],
+                [
+                    'class' => ActionColumn::class,
+                    'template' => '{view}',
+                    'visibleButtons' => [
+                        'view' => function ($model) {
+                            $user = Yii::$app->user->identity;
+                            return $user->perfil === 'gerente' ||
+                                   $user->perfil === 'secretario' ||
+                                   ($user->perfil === 'cliente' && $model->id_cliente === $user->id);
+                        },
+                    ],
+                    'buttons' => [
+                        'view' => function ($url, $model) {
+                            return Html::a('Ver', $url, ['class' => 'btn btn-sm btn-ver']);
+                        },
+                    ],
+                    'urlCreator' => fn($action, Mensagem $model) => Url::to(['mensagem/view', 'id' => $model->id_mensagem]),
+                ],
             ],
-        ],
-    ]); ?>
-<?php Pjax::end(); ?>
+        ]); ?>
+    </div>
+    <?php Pjax::end(); ?>
 </div>
+
+<!-- Estilo -->
+<style>
+.btn-criar {
+    background-color: #dc3545;
+    color: white;
+    font-weight: bold;
+    border: 2px solid black;
+    padding: 10px 20px;
+    border-radius: 8px;
+    transition: background-color 0.3s ease;
+}
+.btn-criar:hover {
+    background-color: #c82333;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+.btn-ver {
+    background-color: #dc3545;
+    color: white;
+    font-weight: bold;
+    border: 2px solid black;
+    padding: 4px 10px;
+    border-radius: 6px;
+    transition: background-color 0.3s ease;
+    text-decoration: none;
+}
+.btn-ver:hover {
+    background-color: #c82333;
+    color: white;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.table thead {
+    background-color: #f8f9fa;
+    font-weight: bold;
+}
+.table th, .table td {
+    vertical-align: middle !important;
+}
+.table thead th a {
+    color: #000 !important;
+    text-decoration: none !important;
+}
+.table thead th a:hover {
+    color: #000 !important;
+    text-decoration: none !important;
+}
+input.form-control:hover,
+select.form-control:hover,
+textarea.form-control:hover {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+</style>

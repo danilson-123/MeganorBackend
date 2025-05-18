@@ -1,48 +1,54 @@
 <?php
+
 use yii\helpers\Html;
-use yii\widgets\DetailView;
 use yii\helpers\Url;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
-
 $this->title = $model->nome;
-$this->params['breadcrumbs'][] = ['label' => 'Métodos de Pagamento', 'url' => Url::to(['metodopagamento/index'])];
+$this->params['breadcrumbs'][] = ['label' => 'Métodos de Pagamento', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
-<div class="metodopagamento-view">
 
-    <h1><?= Html::encode($this->title) ?></h1>
+<div class="metodopagamento-view container mt-4">
 
-    <?php if (in_array($perfil, ['gerente', 'secretario'])): ?>
-        <p>
-        <?= Html::a('Atualizar', Url::to(['metodopagamento/atualizar', 'id' => $model->id_metodo]), ['class' => 'btn btn-primary']) ?>
+    <div class="card shadow p-4 rounded">
+        <div class="row">
+            <div class="col-md-12">
+                <h2 class="fw-bold"><?= Html::encode($this->title) ?></h2>
 
-<?= Html::a('Excluir', Url::to(['metodopagamento/remover', 'id' => $model->id_metodo]), [
-    'class' => 'btn btn-danger',
-    'data' => [
-        'confirm' => 'Tem certeza que deseja excluir?',
-        'method' => 'post',
-    ],
-]) ?>
+                <table class="table table-borderless mt-4">
+                    <tr>
+                        <th>ID Método:</th>
+                        <td><?= Html::encode($model->id_metodo) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Nome:</th>
+                        <td><?= Html::encode($model->nome) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Ativo:</th>
+                        <td><?= $model->ativo ? 'Sim' : 'Não' ?></td>
+                    </tr>
+                    <tr>
+                        <th>Total de Pedidos com este Método:</th>
+                        <td><?= Html::encode($model->totalPedidos) ?></td>
+                    </tr>
+                </table>
 
-        </p>
-    <?php endif; ?>
-
-    <?= DetailView::widget([
-    'model' => $model,
-    'attributes' => [
-        'id_metodo',
-        'nome',
-        [
-            'attribute' => 'ativo',
-            'value' => $model->ativo ? 'Sim' : 'Não',
-        ],
-        [
-            'label' => 'Total de Pedidos com este Método',
-            'value' => $model->totalPedidos, // navegação ativa
-        ],
-    ],
-]) ?>
-
-
+                <div class="text-center mt-4">
+                    <?php if (in_array($perfil, ['gerente', 'secretario'])): ?>
+                        <?= Html::a('Atualizar', ['atualizar', 'id' => $model->id_metodo], ['class' => 'btn btn-primary me-2']) ?>
+                        <?= Html::a('Remover', ['remover', 'id' => $model->id_metodo], [
+                            'class' => 'btn btn-danger me-2',
+                            'data' => [
+                                'confirm' => 'Tem certeza que deseja excluir este método?',
+                                'method' => 'post',
+                            ],
+                        ]) ?>
+                    <?php endif; ?>
+                    <?= Html::a('Voltar à Lista', ['index'], ['class' => 'btn btn-secondary']) ?>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

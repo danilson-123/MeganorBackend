@@ -1,72 +1,100 @@
 <?php
 
 use yii\helpers\Html;
-use yii\widgets\DetailView;
 use yii\helpers\Url;
-
-/** @var yii\web\View $this */
-/** @var app\models\Cliente $model */
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
 $this->title = 'Cliente #' . $model->id_cliente;
-$this->params['breadcrumbs'][] = ['label' => 'Clientes', 'url' => Url::to(['cliente/index'])];
+$this->params['breadcrumbs'][] = ['label' => 'Clientes', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
-<div class="cliente-view">
-    <h1><?= Html::encode($this->title) ?></h1>
+<div class="cliente-view container mt-4">
+    <div class="card shadow p-4 rounded">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="text-uppercase fw-bold" style="color: #000;">
+                    <?= Html::encode($this->title) ?>
+                </h2>
 
-    <?php if ($perfil === 'gerente'): ?>
-        <p>
-        <?= Html::a('Atualizar', Url::to(['cliente/atualizar', 'id' => $model->id_cliente]), ['class' => 'btn btn-primary']) ?>
+                <table class="table table-borderless mt-4">
+                    <tr>
+                        <th>ID Cliente:</th>
+                        <td><?= $model->id_cliente ?></td>
+                    </tr>
+                    <tr>
+                        <th>Nome:</th>
+                        <td><?= Html::encode($model->nome) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Email:</th>
+                        <td><?= Html::encode($model->email) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Telefone:</th>
+                        <td><?= Html::encode($model->telefone) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Data de Registo:</th>
+                        <td><?= Yii::$app->formatter->asDatetime($model->data_registo) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Ativo:</th>
+                        <td><?= $model->ativo ? 'Sim' : 'Não' ?></td>
+                    </tr>
+                    <tr>
+                        <th>Último Acesso:</th>
+                        <td><?= $model->ultimo_acesso ? Yii::$app->formatter->asDatetime($model->ultimo_acesso) : '-' ?></td>
+                    </tr>
+                    <tr>
+                        <th>Endereço:</th>
+                        <td>
+                            <?php
+                            $end = $model->enderecos[0] ?? null;
+                            echo $end
+                                ? Html::encode("{$end->rua}, {$end->cidade} - {$end->codigo_postal}, {$end->pais}")
+                                : '<span class="text-muted">Sem endereço registado</span>';
+                            ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Número de Avaliações:</th>
+                        <td><?= count($model->avaliacaos) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Número de Carrinhos:</th>
+                        <td><?= count($model->carrinhos) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Número de Mensagens:</th>
+                        <td><?= count($model->mensagems) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Número de Notificações:</th>
+                        <td><?= count($model->notificacaos) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Número de Pedidos:</th>
+                        <td><?= count($model->pedidos) ?></td>
+                    </tr>
+                </table>
 
-<?= Html::a('Excluir', Url::to(['cliente/remover', 'id' => $model->id_cliente]), [
-    'class' => 'btn btn-danger',
-    'data' => [
-        'confirm' => 'Tem certeza que deseja excluir este cliente?',
-        'method' => 'post',
-    ],
-]) ?>
-
-        </p>
-    <?php endif; ?>
-
-    <?= DetailView::widget([
-    'model' => $model,
-    'attributes' => [
-        'id_cliente',
-        'nome',
-        'email:email',
-        'telefone',
-        'data_registo',
-        'ativo:boolean',
-        'ultimo_acesso',
-        [
-            'label' => 'Número de Avaliações',
-            'value' => count($model->avaliacaos),
-        ],
-        [
-            'label' => 'Número de Carrinhos',
-            'value' => count($model->carrinhos),
-        ],
-        [
-            'label' => 'Número de Endereços',
-            'value' => count($model->enderecos),
-        ],
-        [
-            'label' => 'Número de Mensagens',
-            'value' => count($model->mensagems),
-        ],
-        [
-            'label' => 'Número de Notificações',
-            'value' => count($model->notificacaos),
-        ],
-        [
-            'label' => 'Número de Pedidos',
-            'value' => count($model->pedidos),
-        ],
-    ],
-]) ?>
-
+                <div class="text-center mt-4">
+                    <?= Html::a('Voltar à Lista', ['index'], ['class' => 'btn btn-secondary px-4 py-2 fw-bold']) ?>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+<style>
+.table th {
+    width: 250px;
+    color: #000;
+    font-weight: bold;
+}
+.table td {
+    color: #333;
+}
+</style>

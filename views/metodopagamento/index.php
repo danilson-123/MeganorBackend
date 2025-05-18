@@ -1,53 +1,130 @@
 <?php
+
 use yii\helpers\Html;
+use yii\helpers\Url;
 use yii\grid\GridView;
 use yii\grid\ActionColumn;
-use app\models\Metodopagamento;
 use yii\widgets\Pjax;
-use yii\helpers\Url;
-
-$perfil = Yii::$app->user->identity->perfil ?? null;
+use app\models\Metodopagamento;
 
 $this->title = 'Métodos de Pagamento';
 $this->params['breadcrumbs'][] = $this->title;
+
+$perfil = Yii::$app->user->identity->perfil ?? null;
+
+// Botão no topo (headerButtons)
+if ($perfil === 'gerente') {
+    $this->blocks['headerButtons'] = Html::a(
+        'Criar Método de Pagamento',
+        ['metodopagamento/criar'],
+        ['class' => 'btn-criar']
+    );
+}
 ?>
-<div class="metodopagamento-index">
 
-    <h1><?= Html::encode($this->title) ?></h1>
+<div class="metodopagamento-index container">
 
-    <?php if (in_array($perfil, ['gerente', 'secretario'])): ?>
-        <p><?= Html::a('Criar Método de Pagamento', Url::to(['metodopagamento/criar']), ['class' => 'btn btn-success']) ?>
-        </p>
-    <?php endif; ?>
-    <?php Pjax::begin(['id' => 'pjax-metodopagamento-grid', 'enablePushState' => false]); ?>
-    <?= GridView::widget([
-        'dataProvider' => $dataProvider,
-        'filterModel' => null, // sem barra de pesquisa
-        'columns' => [
-            ['class' => 'yii\grid\SerialColumn'],
-            'nome',
-            [
-                'attribute' => 'ativo',
-                'value' => fn($model) => $model->ativo ? 'Sim' : 'Não',
-            ],
-            [
-                'class' => ActionColumn::class,
-                'template' => '{view} {update} {delete}',
-                'visibleButtons' => [
-                    'update' => fn() => in_array($perfil, ['gerente', 'secretario']),
-                    'delete' => fn() => in_array($perfil, ['gerente', 'secretario']),
+    <h1 class="mb-4 text-center text-uppercase" style="color: #000; font-weight: bold;">
+        <?= Html::encode($this->title) ?>
+    </h1>
+
+    <?php Pjax::begin(['id' => 'pjax-metodopagamento-grid']); ?>
+    <div class="table-responsive shadow-sm border border-dark rounded">
+        <?= GridView::widget([
+            'dataProvider' => $dataProvider,
+            'filterModel' => null,
+            'tableOptions' => ['class' => 'table table-striped table-bordered mb-0'],
+            'columns' => [
+                ['class' => 'yii\grid\SerialColumn'],
+                [
+                    'attribute' => 'nome',
+                    'headerOptions' => ['style' => 'color: black; font-weight: bold;'],
                 ],
-                'urlCreator' => function ($action, $model) {
-               $rotas = [
-               'view' => 'metodopagamento/view',
-              'update' => 'metodopagamento/atualizar',
-              'delete' => 'metodopagamento/remover',
-              ];
-              return Url::to([$rotas[$action], 'id' => $model->id_metodo]);
-              },
-
+                [
+                    'attribute' => 'ativo',
+                    'format' => 'boolean',
+                    'headerOptions' => ['style' => 'color: black; font-weight: bold; text-align: center;'],
+                    'contentOptions' => ['style' => 'text-align: center; font-weight: bold;'],
+                ],
+                [
+                    'class' => ActionColumn::class,
+                    'template' => '{view} {update} {delete}',
+                    'visibleButtons' => [
+                        'update' => fn() => in_array($perfil, ['gerente', 'secretario']),
+                        'delete' => fn() => in_array($perfil, ['gerente', 'secretario']),
+                    ],
+                    'buttons' => [
+                        'view' => function ($url, $model) {
+                            return Html::a('<i class="fas fa-eye"></i> Ver', $url, [
+                                'class' => 'btn btn-sm btn-ver',
+                                'title' => 'Ver Método',
+                            ]);
+                        },
+                        'update' => function ($url, $model) {
+                            return Html::a('<i class="fas fa-edit"></i>', $url, ['title' => 'Atualizar']);
+                        },
+                        'delete' => function ($url, $model) {
+                            return Html::a('<i class="fas fa-trash"></i>', $url, [
+                                'title' => 'Remover',
+                                'data' => ['confirm' => 'Deseja remover este método?', 'method' => 'post'],
+                            ]);
+                        },
+                    ],
+                    'urlCreator' => fn($action, Metodopagamento $model) => Url::to(["metodopagamento/$action", 'id' => $model->id_metodo]),
+                ],
             ],
-        ],
-    ]) ?>
+        ]); ?>
+    </div>
     <?php Pjax::end(); ?>
 </div>
+
+<!-- Estilo -->
+<style>
+.btn-criar {
+    background-color: #dc3545;
+    color: white;
+    font-weight: bold;
+    border: 2px solid black;
+    padding: 10px 20px;
+    border-radius: 8px;
+    transition: background-color 0.3s ease;
+}
+.btn-criar:hover {
+    background-color: #c82333;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.btn-ver {
+    background-color: #dc3545;
+    color: white;
+    font-weight: bold;
+    border: 2px solid black;
+    padding: 4px 10px;
+    border-radius: 6px;
+    transition: background-color 0.3s ease;
+    text-decoration: none;
+}
+.btn-ver:hover {
+    background-color: #c82333;
+    color: white;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.table thead {
+    background-color: #f8f9fa;
+    font-weight: bold;
+}
+.table th, .table td {
+    vertical-align: middle !important;
+    font-size: 0.95rem;
+}
+.table thead th a {
+    color: #000 !important;
+    text-decoration: none !important;
+    font-weight: bold;
+}
+.table thead th a:hover {
+    color: #000 !important;
+    text-decoration: none !important;
+}
+</style>

@@ -1,53 +1,59 @@
 <?php
 
 use yii\helpers\Html;
-use yii\widgets\DetailView;
 use yii\helpers\Url;
 
-/** @var yii\web\View $this */
-/** @var app\models\Metodoenvio $model */
-
-$this->title = 'Detalhes: ' . $model->nome;
-$this->params['breadcrumbs'][] = ['label' => 'Métodos de Envio', 'url' => Url::to(['metodoenvio/index'])];
-$this->params['breadcrumbs'][] = $this->title;
-
 $perfil = Yii::$app->user->identity->perfil ?? null;
+$this->title = $model->nome;
+$this->params['breadcrumbs'][] = ['label' => 'Métodos de Envio', 'url' => ['index']];
+$this->params['breadcrumbs'][] = $this->title;
 ?>
-<div class="metodoenvio-view">
 
-    <h1><?= Html::encode($this->title) ?></h1>
+<div class="metodoenvio-view container mt-4">
 
-    <p>
-        <?php if ($perfil === 'gerente'): ?>
-            <?= Html::a('Atualizar', Url::to(['metodoenvio/atualizar', 'id' => $model->id_envio]), ['class' => 'btn btn-primary']) ?>
+    <div class="card shadow p-4 rounded">
+        <div class="row">
+            <div class="col-md-12">
+                <h2 class="fw-bold"><?= Html::encode($this->title) ?></h2>
 
-<?= Html::a('Excluir', Url::to(['metodoenvio/remover', 'id' => $model->id_envio]), [
-    'class' => 'btn btn-danger',
-    'data' => [
-        'confirm' => 'Tem certeza que deseja excluir este método de envio?',
-        'method' => 'post',
-    ],
-]) ?>
+                <table class="table table-borderless mt-4">
+                    <tr>
+                        <th>ID Envio:</th>
+                        <td><?= Html::encode($model->id_envio) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Nome:</th>
+                        <td><?= Html::encode($model->nome) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Prazo Estimado:</th>
+                        <td><?= Html::encode($model->prazo_estimado) ?></td>
+                    </tr>
+                    <tr>
+                        <th>Ativo:</th>
+                        <td><?= $model->ativo ? 'Sim' : 'Não' ?></td>
+                    </tr>
+                    <tr>
+                        <th>Total de Pedidos Associados:</th>
+                        <td><?= $model->totalPedidos ?></td>
+                    </tr>
+                </table>
 
-        <?php endif; ?>
-    </p>
-
-    <?= DetailView::widget([
-        'model' => $model,
-        'attributes' => [
-            'id_envio',
-            'nome',
-            'prazo_estimado',
-            [
-                'attribute' => 'ativo',
-                'value' => $model->ativo ? 'Sim' : 'Não',
-            ],
-            [
-                'label' => 'Total de Pedidos Associados',
-                'value' => $model->totalPedidos, // usa o getter criado
-            ],
-            
-        ],
-    ]) ?>
-
+                <!-- Botões centralizados -->
+                <div class="text-center mt-4">
+                    <?php if ($perfil === 'gerente'): ?>
+                        <?= Html::a('Atualizar', ['atualizar', 'id' => $model->id_envio], ['class' => 'btn btn-primary me-2']) ?>
+                        <?= Html::a('Remover', ['remover', 'id' => $model->id_envio], [
+                            'class' => 'btn btn-danger me-2',
+                            'data' => [
+                                'confirm' => 'Tem certeza que deseja excluir este método de envio?',
+                                'method' => 'post',
+                            ],
+                        ]) ?>
+                    <?php endif; ?>
+                    <?= Html::a('Voltar à Lista', ['index'], ['class' => 'btn btn-secondary']) ?>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

@@ -1,4 +1,5 @@
 <?php
+
 use yii\helpers\Html;
 use yii\grid\GridView;
 use yii\helpers\Url;
@@ -8,91 +9,155 @@ use yii\widgets\Pjax;
 
 $this->title = 'Notificações';
 $this->params['breadcrumbs'][] = $this->title;
-
 $perfil = Yii::$app->user->identity->perfil ?? null;
 ?>
 
-<div class="notificacao-index">
-    <h1><?= Html::encode($this->title) ?></h1>
+<div class="notificacao-index container">
 
-    <?php if ($perfil !== 'cliente'): ?>
-        <p><?= Html::a('Criar Notificação', Url::to(['notificacao/criar']), ['class' => 'btn btn-success']) ?>
-        </p>
-    <?php endif; ?>
+    <h1 class="mb-4 text-center text-uppercase" style="color: #000; font-weight: bold;">
+        <?= Html::encode($this->title) ?>
+    </h1>
 
-    <div class="card card-body mb-3">
-    <?php $form = ActiveForm::begin([
-        'method' => 'get',
-        'action' => ['index'],
-    ]); ?>
+    <?php if ($perfil !== 'cliente') {
+        $this->blocks['headerButtons'] = Html::a('Criar Notificação', ['notificacao/criar'], ['class' => 'btn-criar']);
+    } ?>
 
-    <?= $form->field($searchModel, 'filtro_geral')->dropDownList([
-        '' => 'Todos',
-        'lidas' => 'Somente Lidas',
-        'nao_lidas' => 'Somente Não Lidas',
-        'hoje' => 'Data de Hoje',
-        'ultimos_7' => 'Últimos 7 dias',
-        'ultimos_30' => 'Últimos 30 dias',
-        'promocao' => 'Tipo: Promoção',
-        'encomenda' => 'Tipo: Encomenda',
-        'sistema' => 'Tipo: Sistema',
-        'mensagem' => 'Tipo: Mensagem',
-    ], ['prompt' => 'Escolha'])->label('Filtro Geral') ?>
+    <!-- Filtros -->
+    <div class="card card-body mb-4 border border-dark shadow-sm" id="filtros-container">
+        <?php $form = ActiveForm::begin([
+            'method' => 'get',
+            'action' => ['index'],
+        ]); ?>
 
-    <div class="form-group mt-2">
-        <?= Html::submitButton('Aplicar Filtro', ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Resetar', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
+        <div class="row">
+            <div class="col-md-4">
+                <?= $form->field($searchModel, 'filtro_geral')->dropDownList([
+                    '' => 'Todos',
+                    'lidas' => 'Somente Lidas',
+                    'nao_lidas' => 'Somente Não Lidas',
+                    'hoje' => 'Data de Hoje',
+                    'ultimos_7' => 'Últimos 7 dias',
+                    'ultimos_30' => 'Últimos 30 dias',
+                    'promocao' => 'Tipo: Promoção',
+                    'encomenda' => 'Tipo: Encomenda',
+                    'sistema' => 'Tipo: Sistema',
+                    'mensagem' => 'Tipo: Mensagem',
+                ], ['prompt' => 'Escolha'])->label('Filtro Geral') ?>
+            </div>
+        </div>
+
+        <div class="form-group mt-2">
+            <?= Html::submitButton('Aplicar Filtro', ['class' => 'btn-criar']) ?>
+            <?= Html::a('Resetar', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
+        </div>
+
+        <?php ActiveForm::end(); ?>
     </div>
 
-    <?php ActiveForm::end(); ?>
-</div>
-<?php Pjax::begin(['id' => 'pjax-grid-notificacao', 'enablePushState' => false]); ?>
-    <?= GridView::widget([
-        'dataProvider' => $dataProvider,
-        'columns' => [
-            ['class' => 'yii\grid\SerialColumn'],
-            'titulo',
-            //'mensagem:ntext',
-            'tipo',
-            'data_envio',
-            [
-                'attribute' => 'mensagem',
-                'format' => 'ntext',
-                'value' => function ($model) {
-                    // Se a notificação é do tipo mensagem e tem referência válida
-                    if ($model->tipo === 'mensagem' && $model->id_referencia) {
-                        $mensagem = \app\models\Mensagem::findOne($model->id_referencia);
-                        return $mensagem ? $mensagem->resposta : '(mensagem não encontrada)';
-                    }
-            
-                    return $model->mensagem; // fallback para os outros tipos
-                }
-            ],
-            
-            [
-                'class' => ActionColumn::class,
-                'template' => '{view} {update} {delete}',
-                'visibleButtons' => [
-                    'view' => function ($model) {
-                        $user = Yii::$app->user->identity;
-                        return $user->perfil === 'gerente' ||
-                               $user->perfil === 'secretario' ||
-                               ($user->perfil === 'cliente' && $model->id_cliente === $user->id);
-                    },
-                    'update' => fn($model) => in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente']),
-                    'delete' => fn($model) => in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente']),
-                ],
-                'urlCreator' => function ($action, $model) {
-    $rotas = [
-        'view' => 'notificacao/view',
-        'update' => 'notificacao/atualizar',
-        'delete' => 'notificacao/remover',
-    ];
-    return Url::to([$rotas[$action] ?? $action, 'id' => $model->id_notificacao]);
-},
+    <?php Pjax::begin(['id' => 'pjax-grid-notificacao', 'enablePushState' => false]); ?>
+    <div class="table-responsive shadow-sm border border-dark rounded">
+        <?= GridView::widget([
+            'dataProvider' => $dataProvider,
+            'filterModel' => null,
+            'tableOptions' => ['class' => 'table table-striped table-bordered mb-0'],
+            'columns' => [
+                ['class' => 'yii\grid\SerialColumn'],
 
+                [
+                    'attribute' => 'titulo',
+                    'headerOptions' => ['style' => 'font-weight: bold; color: black;'],
+                ],
+                [
+                    'attribute' => 'tipo',
+                    'headerOptions' => ['style' => 'font-weight: bold; color: black;'],
+                ],
+                [
+                    'attribute' => 'data_envio',
+                    'format' => ['datetime', 'php:Y-m-d H:i:s'],
+                    'headerOptions' => ['style' => 'font-weight: bold; color: black;'],
+                ],
+                [
+                    'attribute' => 'mensagem',
+                    'format' => 'ntext',
+                    'value' => function ($model) {
+                        if ($model->tipo === 'mensagem' && $model->id_referencia) {
+                            $mensagem = \app\models\Mensagem::findOne($model->id_referencia);
+                            return $mensagem ? $mensagem->resposta : '(mensagem não encontrada)';
+                        }
+                        return $model->mensagem;
+                    },
+                    'headerOptions' => ['style' => 'font-weight: bold; color: black;'],
+                ],
+                [
+                    'class' => ActionColumn::class,
+                    'template' => '{view}',
+                    'visibleButtons' => [
+                        'view' => function ($model) {
+                            $user = Yii::$app->user->identity;
+                            return $user->perfil === 'gerente' ||
+                                   $user->perfil === 'secretario' ||
+                                   ($user->perfil === 'cliente' && $model->id_cliente === $user->id);
+                        },
+                    ],
+                    'buttons' => [
+                        'view' => function ($url, $model) {
+                            return Html::a('Ver', $url, ['class' => 'btn btn-sm btn-ver']);
+                        },
+                    ],
+                    'urlCreator' => fn($action, $model) => Url::to(['notificacao/view', 'id' => $model->id_notificacao]),
+                ],
             ],
-        ],
-    ]); ?>
+        ]); ?>
+    </div>
     <?php Pjax::end(); ?>
 </div>
+
+<!-- Estilo -->
+<style>
+.btn-criar {
+    background-color: #dc3545;
+    color: white;
+    font-weight: bold;
+    border: 2px solid black;
+    padding: 10px 20px;
+    border-radius: 8px;
+    transition: background-color 0.3s ease;
+}
+.btn-criar:hover {
+    background-color: #c82333;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.btn-ver {
+    background-color: #dc3545;
+    color: white;
+    font-weight: bold;
+    border: 2px solid black;
+    padding: 4px 10px;
+    border-radius: 6px;
+    transition: background-color 0.3s ease;
+    text-decoration: none;
+}
+.btn-ver:hover {
+    background-color: #c82333;
+    color: white;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.table thead {
+    background-color: #f8f9fa;
+    font-weight: bold;
+}
+.table th, .table td {
+    vertical-align: middle !important;
+}
+.table thead th a {
+    color: #000 !important;
+    text-decoration: none !important;
+}
+.table thead th a:hover {
+    color: #000 !important;
+    text-decoration: none !important;
+}
+
+</style>
