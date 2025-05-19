@@ -29,7 +29,7 @@ class VariacaoprodutoController extends Controller
                     [
                         'allow' => true,
                         'actions' => ['create', 'update', 'delete'],
-                        'roles' => ['gerente'],
+                        'roles' => ['gerente', 'secretario'],
                     ],
                 ],
             ],
@@ -69,9 +69,9 @@ class VariacaoprodutoController extends Controller
 
     public function actionCreate()
     {
-        if (Yii::$app->user->identity->perfil !== 'gerente') {
-            throw new ForbiddenHttpException('Apenas gerentes podem criar variações.');
-        }
+        if (!in_array(Yii::$app->user->identity->perfil, ['gerente', 'secretario'])) {
+    throw new ForbiddenHttpException('Apenas gerentes ou secretários podem criar variações.');
+}
 
         $model = new Variacaoproduto();
 

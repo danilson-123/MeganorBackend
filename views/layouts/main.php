@@ -38,10 +38,10 @@ $this->registerLinkTag(['rel' => 'icon', 'type' => 'image/x-icon', 'href' => Yii
 <?php
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
-if ($perfil === 'gerente') {
+if ($perfil === 'gerente' || $perfil === 'secretario') {
     echo Html::tag('nav',
         Html::tag('div',
-            Html::a('MEGANOR', ['/gerente/dashboard'], ['class' => 'meganor-opcao-3']).
+            Html::a('MEGANOR', ['/gerente/dashboard'], ['class' => 'meganor-opcao-3']) .
             Html::tag('div',
                 $this->blocks['headerButtons'] ?? '',
                 ['class' => 'd-flex align-items-center ms-auto']

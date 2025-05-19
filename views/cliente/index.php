@@ -110,7 +110,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                 [
                     'class' => ActionColumn::class,
                     'template' => '{view}',
-                    'visibleButtons' => ['view' => fn() => $perfil === 'gerente'],
+                    'visibleButtons' => ['view' => fn() => in_array($perfil, ['gerente', 'secretario'])],
                     'buttons' => [
                         'view' => function ($url, $model) {
                             return Html::a('<i class="fas fa-eye"></i> Ver', $url, [

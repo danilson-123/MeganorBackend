@@ -98,6 +98,10 @@ $this->params['breadcrumbs'][] = $this->title;
 </table>
 
                 <div class="text-center mt-4">
+                    <?php if ($perfil === 'secretario'): ?>
+                    <?= Html::a('Atualizar Pedido', ['update', 'id' => $model->id_pedido], ['class' => 'btn btn-primary px-4 py-2 fw-bold me-2']) ?>
+                    <?php endif; ?>
+
                     <?= Html::a('Voltar à Lista', ['index'], ['class' => 'btn btn-secondary px-4 py-2 fw-bold']) ?>
                 </div>
             </div>
