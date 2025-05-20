@@ -1,4 +1,6 @@
-use yii\helpers\Html;
+<?php
+
+use yii\helpers\Html; 
 use yii\widgets\ActiveForm;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
@@ -23,8 +25,8 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
             '0' => 'Sem produtos',
         ]) ?>
 
-        <?= $form->field($model, 'produtosBaixoStock')->checkbox([
-            'label' => 'Somente categorias com produtos com stock baixo',
+        <?= $form->field($model, 'produtosIndisponiveis')->checkbox([
+            'label' => 'Somente categorias com produtos indisponíveis',
         ]) ?>
 
         <?= $form->field($model, 'maisProcuradas')->checkbox([

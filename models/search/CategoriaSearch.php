@@ -15,7 +15,7 @@ class CategoriaSearch extends Categoria
 { 
     public $filtroAvancado;
     public $temProdutos;
-    public $produtosBaixoStock;
+    public $produtosBaixoDisponivel; // ALTERADO: de produtosBaixoStock para produtosBaixoDisponivel
     public $maisProcuradas;
    
 
@@ -93,9 +93,9 @@ class CategoriaSearch extends Categoria
                     $query->orderBy(['c.views' => SORT_DESC]);
                     break;
             
-                case 'stockBaixo':
+                case 'disponivelBaixo': // ALTERADO: de stockBaixo para disponivelBaixo
                     $query->joinWith('produtos p')
-                          ->andWhere(['<', 'p.stock', 5])
+                          ->andWhere(['<', 'p.disponivel', 5]) // ALTERADO: p.stock → p.disponivel
                           ->groupBy('c.id_categoria');
                     break;
             

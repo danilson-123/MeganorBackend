@@ -11,8 +11,9 @@ use app\models\Logalteracoes;
  */
 class LogalteracoesSearch extends Logalteracoes
 {
-    public $filtroGeral;
     public $nome_funcionario;
+    public $filtroEntidade;
+
 
     /**
      * {@inheritdoc}
@@ -22,7 +23,7 @@ class LogalteracoesSearch extends Logalteracoes
         return [
             [['id_log', 'id_funcionario'], 'integer'],
             [['entidade', 'descricao', 'data'], 'safe'],
-            [['nome_funcionario', 'filtroGeral'], 'safe'],
+            [['nome_funcionario', 'filtroEntidade'], 'safe'],
         ];
     }
 
@@ -71,27 +72,23 @@ class LogalteracoesSearch extends Logalteracoes
         $query->andFilterWhere(['like', 'entidade', $this->entidade])
             ->andFilterWhere(['like', 'descricao', $this->descricao]);
     
-            if ($this->filtroGeral) {
-                switch ($this->filtroGeral) {
-                    case 'entidade_produto':
-                        $query->andWhere(['like', 'entidade', 'produto']);
-                        break;
-                    case 'entidade_cliente':
-                        $query->andWhere(['like', 'entidade', 'cliente']);
-                        break;
-                    case 'descricao_stock':
-                        $query->andWhere(['like', 'descricao', 'stock']);
-                        break;
-                    case 'descricao_estado':
-                        $query->andWhere(['like', 'descricao', 'estado']);
-                        break;
-                        case 'hoje':
-                            $hojeInicio = date('Y-m-d 00:00:00');
-                            $hojeFim = date('Y-m-d 23:59:59');
-                            $query->andWhere(['between', 'data', $hojeInicio, $hojeFim]);
-                            break;
-            }
-       }
+            if ($this->filtroEntidade) {
+    switch ($this->filtroEntidade) {
+        case 'sistema':
+            $query->andWhere(['entidade' => 'Logs do Sistema']);
+            break;
+        case 'cliente':
+            $query->andWhere(['entidade' => 'Logs de Cliente']);
+            break;
+        case 'logistica':
+            $query->andWhere(['entidade' => 'Logs de Logística']);
+            break;
+        case 'administrativa':
+            $query->andWhere(['entidade' => 'administrativa']);
+            break;
+    }
+}
+
     
         return $dataProvider;
      }

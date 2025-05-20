@@ -14,7 +14,7 @@ class ItemcarrinhoSearch extends Itemcarrinho
 {
     public $quantidade_min;
     public $quantidade_max;
-    public $estoque_baixo; 
+    public $disponivel; // substituto de estoque_baixo
     public $cliente_nome; 
     public $filtroGeral;
 
@@ -27,9 +27,8 @@ class ItemcarrinhoSearch extends Itemcarrinho
             [['id_item', 'id_carrinho', 'id_variacao', 'quantidade'], 'integer'],
             [['quantidade_min', 'quantidade_max'], 'integer'],
             [['cliente_nome'], 'safe'],
-            [['estoque_baixo'], 'boolean'],
+            [['disponivel'], 'boolean'], // adaptado para booleano
             [['filtroGeral'], 'safe'],
-
         ];
     }
 
@@ -38,7 +37,6 @@ class ItemcarrinhoSearch extends Itemcarrinho
      */
     public function scenarios()
     {
-        // bypass scenarios() implementation in the parent class
         return Model::scenarios();
     }
 
@@ -53,61 +51,63 @@ class ItemcarrinhoSearch extends Itemcarrinho
     public function search($params, $formName = null)
     {
         $query = Itemcarrinho::find()
-        ->joinWith(['carrinho.cliente', 'variacao.produto']);
-    
+            ->joinWith(['carrinho.cliente', 'variacao.produto']);
+
         // Restrições para cliente logado
         if (Yii::$app->user->identity->perfil === 'cliente') {
             $query->andWhere(['carrinho.id_cliente' => Yii::$app->user->identity->id]);
         }
-    
+
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);
-    
+
         $this->load($params, $formName);
-    
+
         if (!$this->validate()) {
             return $dataProvider;
         }
-    
+
         $query->andFilterWhere([
             'itemcarrinho.id_item' => $this->id_item,
             'itemcarrinho.id_carrinho' => $this->id_carrinho,
             'itemcarrinho.id_variacao' => $this->id_variacao,
             'itemcarrinho.quantidade' => $this->quantidade,
         ]);
-    // Filtros adicionais baseados no dropdown "filtroGeral"
-switch ($this->filtroGeral) {
-    case 'estoque_baixo':
-        $query->joinWith('variacao.produto p');
-        $query->andWhere(['<=', 'p.stock', 5]);
-        break;
 
-    case 'estoque_normal':
-        $query->joinWith('variacao.produto p');
-        $query->andWhere(['>', 'p.stock', 5]);
-        break;
+        // Filtros baseados no dropdown "filtroGeral"
+        switch ($this->filtroGeral) {
+            case 'disponivel_sim':
+                $query->joinWith('variacao.produto p');
+                $query->andWhere(['p.disponivel' => true]); // Disponível = sim
+                break;
 
-    case 'poucos_itens':
-        $query->andWhere(['<', 'itemcarrinho.quantidade', 10]);
-        break;
+            case 'disponivel_nao':
+                $query->joinWith('variacao.produto p');
+                $query->andWhere(['p.disponivel' => false]); // Disponível = não
+                break;
 
-    case 'muitos_itens':
-        $query->andWhere(['>=', 'itemcarrinho.quantidade', 10]);
-        break;
-}
-// Se Secretário ou Gerente, permitir filtrar por nome do cliente
-if (Yii::$app->user->identity->perfil === 'secretario' || Yii::$app->user->identity->perfil === 'gerente') {
-    if ($this->cliente_nome) {
-        $query->joinWith(['carrinho.cliente cl']);
-        $query->andWhere(['like', 'cl.nome', $this->cliente_nome]);
-    }
-} else {
-    // Se for cliente, restringir pelo seu próprio id
-    $query->andWhere(['carrinho.id_cliente' => Yii::$app->user->identity->id]);
-}
+            case 'poucos_itens':
+                $query->andWhere(['<', 'itemcarrinho.quantidade', 10]);
+                break;
+
+            case 'muitos_itens':
+                $query->andWhere(['>=', 'itemcarrinho.quantidade', 10]);
+                break;
+        }
+
+        // Filtrar por nome do cliente se for secretário ou gerente
+        if (in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
+            if ($this->cliente_nome) {
+                $query->joinWith(['carrinho.cliente cl']);
+                $query->andWhere(['like', 'cl.nome', $this->cliente_nome]);
+            }
+        } else {
+            // Se for cliente, restringir pelo seu próprio id
+            $query->andWhere(['carrinho.id_cliente' => Yii::$app->user->identity->id]);
+        }
 
         return $dataProvider;
     }
-    
+
 }

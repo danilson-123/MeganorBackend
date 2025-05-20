@@ -15,7 +15,7 @@ $this->title = "Produtos em " . Html::encode($categoria->nome);
                 <strong><?= Html::encode($produto->nome) ?></strong><br>
                 <?= Html::encode($produto->descricao) ?><br>
                 Preço: <?= Yii::$app->formatter->asCurrency($produto->preco) ?><br>
-                Stock: <?= Html::encode($produto->stock) ?>
+                Disponivel: <?= Html::encode($produto->disponivel) ?>
             </li>
         <?php endforeach; ?>
     </ul>

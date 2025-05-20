@@ -48,9 +48,9 @@ if ($perfil === 'gerente') {
                     <?= $form->field($searchModel, 'preco_max')->input('number', ['step' => '0.01'])->label('Preço máximo') ?>
                 </div>
                 <div class="col-md-3">
-                    <?= $form->field($searchModel, 'em_stock')->dropDownList([
+                    <?= $form->field($searchModel, 'disponivel')->dropDownList([
                         '' => 'Todos',
-                        1 => 'Apenas em stock',
+                        1 => 'Apenas disponíveis',
                         0 => 'Apenas esgotados',
                     ])->label('Disponibilidade') ?>
                 </div>
@@ -78,7 +78,8 @@ if ($perfil === 'gerente') {
                         'ultimos_7' => 'Criados nos últimos 7 dias',
                         'ultimos_30' => 'Criados nos últimos 30 dias',
                         'atualizados_10' => 'Atualizados nos últimos 10 dias',
-                        'sem_stock' => 'Sem stock',
+                        'disponiveis' => 'Apenas disponíveis',
+                        'indisponiveis' => 'Apenas indisponíveis',
                         'promocoes' => 'Categoria: Promoções',
                         'mais_caros' => 'Mais caros primeiro',
                         'mais_baratos' => 'Mais baratos primeiro',
@@ -102,9 +103,9 @@ if ($perfil === 'gerente') {
             <div class="col-sm-12 col-md-6 col-lg-3 mb-4">
                 <div class="card h-100 shadow-sm border-0 hover-shadow transition">
 
-                    <?php if ($produto->stock == 0): ?>
+                    <?php if ($produto->disponivel == 0): ?>
                         <span class="badge badge-danger position-absolute m-2" style="top: 0; right: 0; background-color: #dc3545;">
-                            ESGOTADO
+                            INDISPONIVEL
                         </span>
                     <?php endif; ?>
 
@@ -236,7 +237,6 @@ select:hover {
 .btn-criar {
     font-weight: bold;
 }
-
 
 </style>
 

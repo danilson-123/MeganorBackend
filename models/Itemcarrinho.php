@@ -38,18 +38,20 @@ class Itemcarrinho extends \yii\db\ActiveRecord
             [['id_carrinho'], 'exist', 'skipOnError' => true, 'targetClass' => Carrinho::class, 'targetAttribute' => ['id_carrinho' => 'id_carrinho']],
             [['id_variacao'], 'exist', 'skipOnError' => true, 'targetClass' => Variacaoproduto::class, 'targetAttribute' => ['id_variacao' => 'id_variacao']],
             [['quantidade'], 'integer', 'min' => 1, 'message' => 'A quantidade deve ser no mínimo 1.'],
-            [['id_variacao'], 'validateEstoqueDisponivel'], // NOVA regra personalizada
+          [['id_variacao'], 'validateProdutoDisponivel'], // nova regra personalizada
         ];
     }
-    public function validateEstoqueDisponivel($attribute, $params)
-    {
-        if ($this->id_variacao && $this->quantidade) {
-            $variacao = \app\models\Variacaoproduto::findOne($this->id_variacao);
-            if ($variacao && $variacao->produto && $this->quantidade > $variacao->produto->stock) {
-                $this->addError($attribute, 'Estoque insuficiente para essa quantidade.');
-            }
+
+public function validateProdutoDisponivel($attribute, $params)
+{
+    if ($this->id_variacao) {
+        $variacao = \app\models\Variacaoproduto::findOne($this->id_variacao);
+        if ($variacao && $variacao->produto && !$variacao->produto->disponivel) {
+            $this->addError($attribute, 'Este produto está indisponível no momento.');
         }
     }
+}
+
     
 public function beforeDelete()
 {

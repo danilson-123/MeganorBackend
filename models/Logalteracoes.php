@@ -17,8 +17,6 @@ use Yii;
  */
 class Logalteracoes extends \yii\db\ActiveRecord
 {
-
-
     /**
      * {@inheritdoc}
      */
@@ -41,21 +39,68 @@ class Logalteracoes extends \yii\db\ActiveRecord
             [['id_funcionario'], 'exist', 'skipOnError' => true, 'targetClass' => Funcionario::class, 'targetAttribute' => ['id_funcionario' => 'id_funcionario']],
         ];
     }
+
+    public function beforeSave($insert)
+    {
+        if (!parent::beforeSave($insert)) {
+            return false;
+        }
+
+        $user = Yii::$app->user->identity;
+        $descricaoLower = strtolower($this->descricao);
+
+        if ($user) {
+            // Definir entidade com base na descrição
+            if (preg_match('/login|logout|erro|falha de autenticação/', $descricaoLower)) {
+                $this->entidade = 'Logs do Sistema';
+            } elseif (preg_match('/produto|instalação|indispon[ií]vel|dispon[ií]vel/', $descricaoLower)) {
+                $this->entidade = 'Logs de Logística';
+            } elseif (preg_match('/mensagem|avaliação|carrinho/', $descricaoLower)) {
+                $this->entidade = 'Logs de Cliente';
+            } elseif (in_array($user->perfil, ['gerente', 'secretario'])) {
+                $this->entidade = 'administrativa';
+            }
+
+            // Somente para perfis internos (gerente/secretario), salva id_funcionario
+            if (in_array($user->perfil, ['gerente', 'secretario'])) {
+                $this->id_funcionario = $user->id;
+            } else {
+                $this->id_funcionario = null; // Remove referência para clientes
+            }
+
+            // Se cliente, ajusta a descrição para incluir nome
+            if ($user->perfil === 'cliente' && stripos($this->descricao, 'Usuário:') !== false) {
+                // Extrai nome de e-mail ou username
+                $nomeCliente = explode('@', $user->username)[0] ?? 'desconhecido';
+                $this->descricao = preg_replace(
+                    '/Usuário:\s*[^)]+/',
+                    'Usuário: cliente - ' . $nomeCliente,
+                    $this->descricao
+                );
+            }
+        }
+
+        return true;
+    }
+
     public function beforeDelete()
     {
         if (!parent::beforeDelete()) {
             return false;
         }
-    
+
         // Exemplo: impedir remoção de logs críticos
-        if (strpos(strtolower($this->descricao), 'stock') !== false || strpos(strtolower($this->descricao), 'estado') !== false) {
-            $this->addError('id_log', 'Este log está relacionado a ações críticas (como alteração de stock ou estado) e não pode ser excluído.');
+        if (
+            preg_match('/dispon[ií]vel/i', $this->descricao) ||
+            preg_match('/estado/i', $this->descricao)
+        ) {
+            $this->addError('id_log', 'Este log está relacionado a ações críticas (como alteração de disponibilidade ou estado) e não pode ser excluído.');
             return false;
         }
-    
+
         return true;
     }
-    
+
     /**
      * {@inheritdoc}
      */
@@ -81,13 +126,11 @@ class Logalteracoes extends \yii\db\ActiveRecord
     }
 
     /**
- * Nome do funcionário responsável (atalho).
- * @return string|null
- */
-public function getNomeFuncionario()
-{
-    return $this->funcionario->nome ?? null;
-}
-
-
+     * Nome do funcionário responsável (atalho).
+     * @return string|null
+     */
+    public function getNomeFuncionario()
+    {
+        return $this->funcionario->nome ?? null;
+    }
 }

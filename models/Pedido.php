@@ -73,85 +73,85 @@ class Pedido extends \yii\db\ActiveRecord
         return parent::beforeValidate();
     }
     public function beforeDelete()
-{
-    if (!parent::beforeDelete()) {
-        return false;
+    {
+        if (!parent::beforeDelete()) {
+            return false;
+        }
+
+        // Não excluir se tiver itens vinculados
+        if ($this->getItempedidos()->exists()) {
+            $this->addError('id_pedido', 'Este pedido possui itens e não pode ser excluído.');
+            return false;
+        }
+
+        // Não excluir se houver instalação associada
+        if ($this->getInstalacaos()->exists()) {
+            $this->addError('id_pedido', 'Este pedido possui uma instalação agendada.');
+            return false;
+        }
+
+        return true;
     }
 
-    // Não excluir se tiver itens vinculados
-    if ($this->getItempedidos()->exists()) {
-        $this->addError('id_pedido', 'Este pedido possui itens e não pode ser excluído.');
-        return false;
-    }
+    public function afterSave($insert, $changedAttributes)
+    {
+        parent::afterSave($insert, $changedAttributes);
+        if ($insert) {
+            foreach ($this->itempedidos as $item) {
+                $variacao = $item->variacaoproduto;
 
-    // Não excluir se houver instalação associada
-    if ($this->getInstalacaos()->exists()) {
-        $this->addError('id_pedido', 'Este pedido possui uma instalação agendada.');
-        return false;
-    }
+                if ($variacao) {
+                    $variacao->disponivel -= $item->quantidade;  // ALTERADO: stock -> disponivel
+                    $variacao->save(false);
 
-    return true;
-}
+                    // Verifica se precisa alertar sobre disponibilidade baixa
+                    if ($variacao->disponivel <= 5) {  // ALTERADO: stock -> disponivel
+                        $this->notificarDisponibilidadeBaixa($variacao);
+                    }
+                }
+            }
+        }    
 
-public function afterSave($insert, $changedAttributes)
-{
-    parent::afterSave($insert, $changedAttributes);
-    if ($insert) {
-        foreach ($this->itempedidos as $item) {
-            $variacao = $item->variacaoproduto;
-    
-            if ($variacao) {
-                $variacao->stock -= $item->quantidade;
-                $variacao->save(false);
-    
-                // Verifica se precisa alertar sobre stock baixo
-                if ($variacao->stock <= 5) {
-                    $this->notificarStockBaixo($variacao);
+        if ($insert) {
+            $funcionarios = \app\models\Funcionario::find()
+                ->where(['perfil' => ['secretario', 'gerente']])
+                ->andWhere(['ativo' => 1])
+                ->all();
+
+            foreach ($funcionarios as $funcionario) {
+                try {
+                    $cliente = $this->cliente;
+
+                    $mensagem = "Um novo pedido foi realizado por {$cliente->nome} (ID Cliente: {$cliente->id_cliente}).";
+                    $mensagem .= "\nPedido #{$this->id_pedido} no valor de €{$this->total}, efetuado em {$this->data_pedido}.";
+
+                    // Notificação no banco de dados
+                    $notificacao = new \app\models\Notificacao();
+                    $notificacao->titulo = 'Nova Encomenda';
+                    $notificacao->mensagem = $mensagem;
+                    $notificacao->tipo = 'encomenda';
+                    $notificacao->data_envio = date('Y-m-d H:i:s');
+                    $notificacao->id_funcionario = $funcionario->id_funcionario;
+                    $notificacao->id_referencia = $this->id_pedido;
+                    $notificacao->lida = 0;
+                    $notificacao->save(false);
+
+                    // E-mail
+                    $emailTexto = "Olá {$funcionario->nome},\n\n{$mensagem}\n\nAcesse o painel da Meganor para mais detalhes.\n\nAtenciosamente,\nMeganor";
+
+                    Yii::$app->mailer->compose()
+                        ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
+                        ->setTo($funcionario->email)
+                        ->setSubject("Nova Encomenda - Pedido #{$this->id_pedido}")
+                        ->setTextBody($emailTexto)
+                        ->send();
+
+                } catch (\Exception $e) {
+                    Yii::error("Erro ao notificar funcionário (ID {$funcionario->id_funcionario}): " . $e->getMessage());
                 }
             }
         }
-    }    
-
-    if ($insert) {
-        $funcionarios = \app\models\Funcionario::find()
-            ->where(['perfil' => ['secretario', 'gerente']])
-            ->andWhere(['ativo' => 1])
-            ->all();
-
-        foreach ($funcionarios as $funcionario) {
-            try {
-                $cliente = $this->cliente;
-
-                $mensagem = "Um novo pedido foi realizado por {$cliente->nome} (ID Cliente: {$cliente->id_cliente}).";
-                $mensagem .= "\nPedido #{$this->id_pedido} no valor de €{$this->total}, efetuado em {$this->data_pedido}.";
-
-                // Notificação no banco de dados
-                $notificacao = new \app\models\Notificacao();
-                $notificacao->titulo = 'Nova Encomenda';
-                $notificacao->mensagem = $mensagem;
-                $notificacao->tipo = 'encomenda';
-                $notificacao->data_envio = date('Y-m-d H:i:s');
-                $notificacao->id_funcionario = $funcionario->id_funcionario;
-                $notificacao->id_referencia = $this->id_pedido;
-                $notificacao->lida = 0;
-                $notificacao->save(false);
-
-                // E-mail
-                $emailTexto = "Olá {$funcionario->nome},\n\n{$mensagem}\n\nAcesse o painel da Meganor para mais detalhes.\n\nAtenciosamente,\nMeganor";
-
-                Yii::$app->mailer->compose()
-                    ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
-                    ->setTo($funcionario->email)
-                    ->setSubject("Nova Encomenda - Pedido #{$this->id_pedido}")
-                    ->setTextBody($emailTexto)
-                    ->send();
-
-            } catch (\Exception $e) {
-                Yii::error("Erro ao notificar funcionário (ID {$funcionario->id_funcionario}): " . $e->getMessage());
-            }
-        }
     }
-}
 
     /**
      * {@inheritdoc}
@@ -199,104 +199,106 @@ public function afterSave($insert, $changedAttributes)
     
         return array_combine($opcoesValidas, $opcoesValidas);
     }
-    private function notificarStockBaixo($variacao)
-{
-    $produto = $variacao->produto;
-    $nomeProduto = $produto ? $produto->nome : 'Produto Desconhecido';
+    private function notificarDisponibilidadeBaixa($variacao)
+    {
+        $produto = $variacao->produto;
+        $nomeProduto = $produto ? $produto->nome : 'Produto Desconhecido';
 
-    $mensagem = "⚠️ O produto '{$nomeProduto}' está com stock crítico: {$variacao->stock} unidades.";
+        $mensagem = "⚠️ O produto '{$nomeProduto}' está com disponibilidade crítica: {$variacao->disponivel} unidades."; // ALTERADO
 
-    $funcionarios = \app\models\Funcionario::find()
-        ->where(['perfil' => ['gerente', 'secretario']])
-        ->andWhere(['ativo' => 1])
-        ->all();
+        $funcionarios = \app\models\Funcionario::find()
+            ->where(['perfil' => ['gerente', 'secretario']])
+            ->andWhere(['ativo' => 1])
+            ->all();
 
-    foreach ($funcionarios as $func) {
-        // Evita duplicação: não notifica de novo se já existir
-        $existe = \app\models\Notificacao::find()
-            ->where(['id_funcionario' => $func->id_funcionario, 'id_referencia' => $variacao->id_variacaoproduto, 'tipo' => 'stock', 'lida' => 0])
-            ->exists();
+        foreach ($funcionarios as $func) {
+            // Evita duplicação: não notifica de novo se já existir
+            $existe = \app\models\Notificacao::find()
+                ->where(['id_funcionario' => $func->id_funcionario, 'id_referencia' => $variacao->id_variacaoproduto, 'tipo' => 'disponivel', 'lida' => 0]) // ALTERADO
+                ->exists();
 
-        if (!$existe) {
-            $notificacao = new \app\models\Notificacao();
-            $notificacao->titulo = '⚠️ Stock Baixo';
-            $notificacao->mensagem = $mensagem;
-            $notificacao->tipo = 'stock';
-            $notificacao->id_funcionario = $func->id_funcionario;
-            $notificacao->id_referencia = $variacao->id_variacaoproduto;
-            $notificacao->data_envio = date('Y-m-d H:i:s');
-            $notificacao->lida = 0;
-            $notificacao->save(false);
-        }
+            if (!$existe) {
+                $notificacao = new \app\models\Notificacao();
+                $notificacao->titulo = '⚠️ Disponibilidade Baixa'; // ALTERADO
+                $notificacao->mensagem = $mensagem;
+                $notificacao->tipo = 'disponivel'; // ALTERADO
+               
 
+
+
+              $notificacao->id_funcionario = $func->id_funcionario;
+              $notificacao->id_referencia = $variacao->id_variacaoproduto;
+              $notificacao->data_envio = date('Y-m-d H:i:s');
+              $notificacao->lida = 0;
+              $notificacao->save(false);
+}
         // E-mail
         Yii::$app->mailer->compose()
             ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
             ->setTo($func->email)
-            ->setSubject("⚠️ Estoque baixo: {$nomeProduto}")
+            ->setSubject("⚠️ Produto indisponivel no momento: {$nomeProduto}")  // pode manter assim ou alterar para "Disponibilidade baixa"
             ->setTextBody("Olá {$func->nome},\n\n{$mensagem}\n\nAcesse o sistema para mais detalhes.")
             ->send();
     }
 }
 
-    /**
-     * Gets query for [[Cliente]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getCliente()
-    {
-        return $this->hasOne(Cliente::class, ['id_cliente' => 'id_cliente']);
-    }
+/**
+ * Gets query for [[Cliente]].
+ *
+ * @return \yii\db\ActiveQuery
+ */
+public function getCliente()
+{
+    return $this->hasOne(Cliente::class, ['id_cliente' => 'id_cliente']);
+}
 
-    /**
-     * Gets query for [[Endereco]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getEndereco()
-    {
-        return $this->hasOne(Endereco::class, ['id_endereco' => 'id_endereco']);
-    }
+/**
+ * Gets query for [[Endereco]].
+ *
+ * @return \yii\db\ActiveQuery
+ */
+public function getEndereco()
+{
+    return $this->hasOne(Endereco::class, ['id_endereco' => 'id_endereco']);
+}
 
-    /**
-     * Gets query for [[Envio]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getEnvio()
-    {
-        return $this->hasOne(Metodoenvio::class, ['id_envio' => 'id_envio']);
-    }
+/**
+ * Gets query for [[Envio]].
+ *
+ * @return \yii\db\ActiveQuery
+ */
+public function getEnvio()
+{
+    return $this->hasOne(Metodoenvio::class, ['id_envio' => 'id_envio']);
+}
 
-    /**
-     * Gets query for [[Instalacaos]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getInstalacaos()
-    {
-        return $this->hasMany(Instalacao::class, ['id_pedido' => 'id_pedido']);
-    }
+/**
+ * Gets query for [[Instalacaos]].
+ *
+ * @return \yii\db\ActiveQuery
+ */
+public function getInstalacaos()
+{
+    return $this->hasMany(Instalacao::class, ['id_pedido' => 'id_pedido']);
+}
 
-    /**
-     * Gets query for [[Itempedidos]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getItempedidos()
-    {
-        return $this->hasMany(Itempedido::class, ['id_pedido' => 'id_pedido']);
-    }
+/**
+ * Gets query for [[Itempedidos]].
+ *
+ * @return \yii\db\ActiveQuery
+ */
+public function getItempedidos()
+{
+    return $this->hasMany(Itempedido::class, ['id_pedido' => 'id_pedido']);
+}
 
-    /**
-     * Gets query for [[Metodo]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getMetodo()
-    {
-        return $this->hasOne(Metodopagamento::class, ['id_metodo' => 'id_metodo']);
-    }
-
+/**
+ * Gets query for [[Metodo]].
+ *
+ * @return \yii\db\ActiveQuery
+ */
+public function getMetodo()
+{
+    return $this->hasOne(Metodopagamento::class, ['id_metodo' => 'id_metodo']);
+}
 }

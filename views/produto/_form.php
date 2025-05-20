@@ -37,7 +37,11 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
         <?= $form->field($model, 'marca')->textInput(['maxlength' => true, 'placeholder' => 'Marca']) ?>
         <?= $form->field($model, 'descricao')->textarea(['rows' => 4, 'placeholder' => 'Descrição']) ?>
         <?= $form->field($model, 'preco')->textInput(['type' => 'number', 'step' => '0.01', 'placeholder' => 'Preço']) ?>
-        <?= $form->field($model, 'stock')->textInput(['type' => 'number', 'placeholder' => 'Stock']) ?>
+        <?= $form->field($model, 'disponivel')->dropDownList(
+    [1 => 'Sim', 0 => 'Não'],
+    ['prompt' => 'Selecione a disponibilidade']
+) ?>
+
 
         <?= $form->field($model, 'id_categoria')->dropDownList(
             ArrayHelper::map(Categoria::find()->all(), 'id_categoria', 'nome'),

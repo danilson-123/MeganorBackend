@@ -15,8 +15,7 @@ class VariacaoprodutoSearch extends Variacaoproduto
     public $nome_produto;
     public $marca_produto;
     public $categoria_nome;
-    public $estoque_baixo;
-    
+    public $disponivel;
     public $clienteMode = false;
 
     /**
@@ -27,7 +26,7 @@ class VariacaoprodutoSearch extends Variacaoproduto
         return [
             [['id_variacao', 'id_produto'], 'integer'],
             [['cor', 'tamanho', 'marca', 'nome_produto', 'marca_produto', 'categoria_nome'], 'safe'],
-            [['estoque_baixo'], 'boolean'],
+            [['disponivel'], 'boolean'],
         ];
     }
 
@@ -73,8 +72,8 @@ class VariacaoprodutoSearch extends Variacaoproduto
             ->andFilterWhere(['like', 'produto.marca', $this->marca_produto])
             ->andFilterWhere(['like', 'categoria.nome', $this->categoria_nome]);
 
-        if ($this->estoque_baixo !== null && $this->estoque_baixo !== '') {
-            $query->andWhere($this->estoque_baixo ? ['<=', 'produto.stock', 3] : ['>', 'produto.stock', 3]);
+        if ($this->disponivel !== null && $this->disponivel !== '') {
+            $query->andWhere(['produto.disponivel' => $this->disponivel]);
         }
 
         return $dataProvider;

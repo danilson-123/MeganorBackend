@@ -1,4 +1,4 @@
-<?php
+<?php 
 
 namespace app\controllers;
 
@@ -10,7 +10,7 @@ use app\models\Produto;
 use app\models\Notificacao;
 use app\models\Funcionario;
 
-class StockController extends Controller
+class DisponibilidadeController extends Controller
 {
     public function behaviors()
     {
@@ -28,7 +28,7 @@ class StockController extends Controller
         ];
     }
 
-    public function actionVerificarBaixo($limite = 5)
+    public function actionVerificarBaixo()
     {
         $perfil = Yii::$app->user->identity->perfil ?? null;
 
@@ -36,12 +36,13 @@ class StockController extends Controller
             throw new ForbiddenHttpException('Acesso negado.');
         }
 
+        // Buscar produtos indisponíveis (disponivel = 0)
         $produtosCriticos = Produto::find()
-            ->where(['<', 'stock', $limite])
+            ->where(['disponivel' => 0])
             ->all();
 
         if (empty($produtosCriticos)) {
-            Yii::$app->session->setFlash('info', '📦 Todos os produtos estão com stock suficiente.');
+            Yii::$app->session->setFlash('info', '📦 Todos os produtos estão disponíveis.');
             return $this->redirect(Yii::$app->request->referrer ?: ['site/index']);
         }
 
@@ -52,23 +53,23 @@ class StockController extends Controller
 
         foreach ($funcionarios as $funcionario) {
             foreach ($produtosCriticos as $produto) {
-                $mensagem = "O produto '{$produto->nome}' (ID: {$produto->id_produto}) está com stock crítico: {$produto->stock} unidades.";
+                $mensagem = "O produto '{$produto->nome}' (ID: {$produto->id_produto}) está indisponível.";
 
                 // Verifica se já existe uma notificação igual não lida
                 $existe = Notificacao::find()
                     ->where([
                         'id_funcionario' => $funcionario->id_funcionario,
                         'id_referencia' => $produto->id_produto,
-                        'tipo' => 'stock',
+                        'tipo' => 'disponivel',
                         'lida' => 0
                     ])
                     ->exists();
 
                 if (!$existe) {
                     $notificacao = new Notificacao();
-                    $notificacao->titulo = '⚠️ Stock Baixo';
+                    $notificacao->titulo = '⚠️ Produto Indisponível';
                     $notificacao->mensagem = $mensagem;
-                    $notificacao->tipo = 'stock';
+                    $notificacao->tipo = 'disponivel';
                     $notificacao->data_envio = date('Y-m-d H:i:s');
                     $notificacao->id_funcionario = $funcionario->id_funcionario;
                     $notificacao->id_referencia = $produto->id_produto;
@@ -81,16 +82,16 @@ class StockController extends Controller
                     Yii::$app->mailer->compose()
                         ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
                         ->setTo($funcionario->email)
-                        ->setSubject("⚠️ Stock Baixo - {$produto->nome}")
+                        ->setSubject("⚠️ Produto Indisponível - {$produto->nome}")
                         ->setTextBody("Olá {$funcionario->nome},\n\n{$mensagem}\n\nAcesse o sistema para mais detalhes.")
                         ->send();
                 } catch (\Throwable $e) {
-                    Yii::error("Erro ao enviar alerta de stock baixo: " . $e->getMessage());
+                    Yii::error("Erro ao enviar alerta de produto indisponível: " . $e->getMessage());
                 }
             }
         }
 
-        Yii::$app->session->setFlash('success', '🔔 Verificação de stock realizada com sucesso. Notificações enviadas.');
+        Yii::$app->session->setFlash('success', '🔔 Verificação de disponibilidade realizada com sucesso. Notificações enviadas.');
         return $this->redirect(Yii::$app->request->referrer ?: ['site/index']);
     }
 }

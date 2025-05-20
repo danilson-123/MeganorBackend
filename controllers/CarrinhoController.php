@@ -74,7 +74,7 @@ class CarrinhoController extends Controller
                 $variacao = \app\models\Variacaoproduto::findOne($id_variacao);
                 $produto = $variacao->produto ?? null;
     
-                if ($produto && $produto->stock <= 0) {
+                if ($produto && $produto->disponivel) {
                     $jaRegistrado = \app\models\InteresseProduto::find()
                         ->where([
                             'id_cliente' => Yii::$app->user->identity->id,
@@ -90,7 +90,7 @@ class CarrinhoController extends Controller
                         $interesse->save(false);
                     }
     
-                    Yii::$app->session->setFlash('info', 'Este produto está esgotado. Você será notificado quando estiver disponível.');
+                    Yii::$app->session->setFlash('info', 'Este produto está indisponivel no momento. Você será notificado quando estiver disponível.');
                     return $this->redirect(['produto/view', 'id' => $produto->id_produto]);
                 }
             }

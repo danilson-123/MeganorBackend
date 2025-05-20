@@ -1,4 +1,4 @@
-<?php
+<?php 
 
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
@@ -40,7 +40,6 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
             <div class="col-md-4">
                 <?= $form->field($searchModel, 'filtroAvancado')->dropDownList([
                     'maisProcuradas' => 'Mais Procuradas',
-                    'stockBaixo' => 'Stock < 5',
                     'comProdutos' => 'Com Produtos',
                     'semProdutos' => 'Sem Produtos',
                 ], ['prompt' => 'Todas as Categorias'])->label('Filtro Geral') ?>

@@ -1,6 +1,7 @@
 <?php
 
 namespace app\models\search;
+
 use yii;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
@@ -14,20 +15,21 @@ class ProdutoSearch extends Produto
     public $filtro_geral; 
     public $preco_min;
     public $preco_max;
-    public $em_stock; 
+    public $disponivel; // Substituiu em_stock por disponivel
     public $marca;
     public $tag;
     public $clienteMode = false;
+
     /**
      * {@inheritdoc}
      */
     public function rules()
     {
         return [
-            [['id_produto', 'stock', 'id_categoria'], 'integer'],
+            [['id_produto', 'id_categoria'], 'integer'],
             [['nome', 'descricao', 'marca', 'filtro_geral', 'created_at', 'updated_at'], 'safe'],
             [['preco', 'preco_min', 'preco_max'], 'number'],
-            [['em_stock'], 'boolean'],
+            [['disponivel'], 'boolean'], // Substituiu em_stock por disponivel
             [['tag'], 'safe'],
         ];
     }
@@ -37,7 +39,6 @@ class ProdutoSearch extends Produto
      */
     public function scenarios()
     {
-        // bypass scenarios() implementation in the parent class
         return Model::scenarios();
     }
 
@@ -51,47 +52,46 @@ class ProdutoSearch extends Produto
      */
     public function search($params, $formName = null)
     {
-         $query = Produto::find()->joinWith(['categoria']);
+        $query = Produto::find()->joinWith(['categoria']);
+
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);
-    
+
         $this->load($params, $formName);
-    
+
         if (!$this->validate()) {
             return $dataProvider;
         }
-    
+
         // Filtros globais (comuns a todos)
         $query->andFilterWhere([
             'produto.id_produto' => $this->id_produto,
             'produto.preco' => $this->preco,
-            'produto.stock' => $this->stock,
             'produto.id_categoria' => $this->id_categoria,
         ]);
-    
+
         $query->andFilterWhere(['like', 'produto.nome', $this->nome]);
 
-        
         if (!empty($this->tag)) {
             $query->andFilterWhere(['like', 'categoria.nome', $this->tag]);
         }
-    
+
         // Filtros específicos para clientes
         if ($this->clienteMode) {
             if ($this->preco_min !== null && $this->preco_min !== '') {
                 $query->andWhere(['>=', 'preco', $this->preco_min]);
             }
-    
+
             if ($this->preco_max !== null && $this->preco_max !== '') {
                 $query->andWhere(['<=', 'preco', $this->preco_max]);
             }
-    
-            if ($this->em_stock !== null && $this->em_stock !== '') {
-                if ((int)$this->em_stock === 1) {
-                    $query->andWhere(['>', 'stock', 0]);
-                } elseif ((int)$this->em_stock === 0) {
-                    $query->andWhere(['<=', 'stock', 0]);
+
+            if ($this->disponivel !== null && $this->disponivel !== '') {
+                if ((int)$this->disponivel === 1) {
+                    $query->andWhere(['produto.disponivel' => 1]);
+                } elseif ((int)$this->disponivel === 0) {
+                    $query->andWhere(['produto.disponivel' => 0]);
                 }
             }
         } else {
@@ -106,9 +106,13 @@ class ProdutoSearch extends Produto
                 case 'atualizados_10':
                     $query->andWhere(['>=', 'updated_at', date('Y-m-d', strtotime('-10 days'))]);
                     break;
-                case 'sem_stock':
-                    $query->andWhere(['stock' => 0]);
+                case 'disponiveis':
+                   $query->andWhere(['produto.disponivel' => 1]);
                     break;
+                case 'indisponiveis':
+                   $query->andWhere(['produto.disponivel' => 0]);
+                    break;
+
                 case 'promocoes':
                     $query->joinWith('categoria')->andWhere(['like', 'categoria.nome', 'promo']);
                     break;
@@ -120,13 +124,11 @@ class ProdutoSearch extends Produto
                     break;
             }
         }
-    
+
         // Funciona para ambos os perfis
         $query->andFilterWhere(['like', 'marca', $this->marca]);
         $query->andFilterWhere(['like', 'descricao', $this->tag]);
-    
+
         return $dataProvider;
     }
-    
-    
 }

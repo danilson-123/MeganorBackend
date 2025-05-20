@@ -5,46 +5,51 @@ namespace app\commands;
 use yii\console\Controller;
 use Yii;
 
-class StockController extends Controller
+class DisponibilidadeController extends Controller
 {
-    public function actionVerificarBaixo($limite = 5)
+    /**
+     * Verifica produtos indisponíveis (stock = 0) e notifica os funcionários
+     */
+    public function actionVerificarIndisponiveis()
     {
-        $variacoesCriticas = \app\models\VariacaoProduto::find()
-            ->where(['<', 'stock', $limite])
+        // Buscar variações com stock igual a zero (indisponíveis)
+        $variacoesIndisponiveis = \app\models\VariacaoProduto::find()
+            ->where(['stock' => 0])
             ->all();
 
-        if (empty($variacoesCriticas)) {
-            echo "📦 Todos os produtos estão com stock suficiente.\n";
+        if (empty($variacoesIndisponiveis)) {
+            echo "📦 Todos os produtos estão disponíveis.\n";
             return;
         }
 
+        // Buscar funcionários (gerente e secretario) ativos para notificação
         $funcionarios = \app\models\Funcionario::find()
             ->where(['perfil' => ['gerente', 'secretario']])
             ->andWhere(['ativo' => 1])
             ->all();
 
         foreach ($funcionarios as $funcionario) {
-            foreach ($variacoesCriticas as $vp) {
+            foreach ($variacoesIndisponiveis as $vp) {
                 $produto = $vp->produto ?? null;
                 $nomeProduto = $produto ? $produto->nome : 'Produto Desconhecido';
 
-                $mensagem = "O produto '{$nomeProduto}' (ID Variação: {$vp->id_variacaoproduto}) está com stock crítico: {$vp->stock} unidades.";
+                $mensagem = "O produto '{$nomeProduto}' (ID Variação: {$vp->id_variacaoproduto}) está indisponível (stock: 0).";
 
-                // Evita duplicações
+                // Evita duplicações de notificações
                 $existe = \app\models\Notificacao::find()
                     ->where([
                         'id_funcionario' => $funcionario->id_funcionario,
                         'id_referencia' => $vp->id_variacaoproduto,
-                        'tipo' => 'stock',
+                        'tipo' => 'disponibilidade',
                         'lida' => 0
                     ])
                     ->exists();
 
                 if (!$existe) {
                     $notificacao = new \app\models\Notificacao();
-                    $notificacao->titulo = "⚠️ Stock Baixo";
+                    $notificacao->titulo = "⚠️ Produto Indisponível";
                     $notificacao->mensagem = $mensagem;
-                    $notificacao->tipo = 'stock';
+                    $notificacao->tipo = 'disponibilidade';
                     $notificacao->data_envio = date('Y-m-d H:i:s');
                     $notificacao->id_funcionario = $funcionario->id_funcionario;
                     $notificacao->id_referencia = $vp->id_variacaoproduto;
@@ -57,11 +62,11 @@ class StockController extends Controller
                     Yii::$app->mailer->compose()
                         ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
                         ->setTo($funcionario->email)
-                        ->setSubject("⚠️ Stock Baixo - {$nomeProduto}")
+                        ->setSubject("⚠️ Produto Indisponível - {$nomeProduto}")
                         ->setTextBody("Atenção {$funcionario->nome},\n\n{$mensagem}\n\nAcesse o sistema para mais detalhes.")
                         ->send();
                 } catch (\Throwable $e) {
-                    Yii::error("Erro ao enviar alerta de stock baixo: " . $e->getMessage());
+                    Yii::error("Erro ao enviar alerta de produto indisponível: " . $e->getMessage());
                 }
 
                 echo "🔔 Notificação enviada para: {$funcionario->nome}\n";

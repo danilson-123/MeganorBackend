@@ -8,12 +8,9 @@ use app\models\Avaliacao;
 use app\models\Itempedido;
 use app\models\Variacaoproduto;
 
-
-
 // Título da página
 $this->title = Yii::t('app', 'Painel Gerente');
 $this->registerCssFile('@web/css/meganor.css');
-
 
 // KPIs com cache (5 minutos)
 $cache = Yii::$app->cache;
@@ -26,7 +23,7 @@ $vendasMes = $cache->getOrSet('vendasMes', fn() =>
 // Evita N+1 queries
 $pedidos = Pedido::find()->with('cliente')->orderBy(['data_pedido' => SORT_DESC])->limit(5)->all();
 $avaliacoes = Avaliacao::find()->with(['cliente', 'produto'])->orderBy(['data_avaliacao' => SORT_DESC])->limit(5)->all();
-$produtosCriticos = Produto::find()->where(['<', 'stock', 5])->limit(5)->all();
+$produtosIndisponiveis = Produto::find()->where(['disponivel' => 0])->limit(5)->all();
 $clientesRecentes = Cliente::find()->orderBy(['data_registo' => SORT_DESC])->limit(5)->all();
 
 // Produtos mais vendidos
@@ -128,17 +125,17 @@ for ($i = 5; $i >= 0; $i--) {
     </div>
 </div>
 
-<!-- Produtos com Estoque Crítico -->
+<!-- Produtos Indisponíveis -->
 <div class="card mb-4 shadow-sm border-danger">
-    <div class="card-header bg-danger text-white fw-bold"><i class="bi bi-exclamation-triangle-fill"></i> Produtos com Estoque Crítico</div>
+    <div class="card-header bg-danger text-white fw-bold"><i class="bi bi-exclamation-triangle-fill"></i> Produtos Indisponíveis</div>
     <div class="card-body p-0">
         <table class="table table-bordered table-sm mb-0">
-            <thead class="table-light"><tr><th>Nome</th><th>Stock</th></tr></thead>
+            <thead class="table-light"><tr><th>Nome</th><th>Disponibilidade</th></tr></thead>
             <tbody>
-                <?php foreach ($produtosCriticos as $p): ?>
+                <?php foreach ($produtosIndisponiveis as $p): ?>
                 <tr>
                     <td><?= Html::encode($p->nome) ?></td>
-                    <td><?= Html::encode($p->stock) ?></td>
+                    <td><?= $p->disponivel ? 'Disponível' : 'Indisponível' ?></td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -182,8 +179,6 @@ for ($i = 5; $i >= 0; $i--) {
         <td><?= Html::encode($tp['total_vendido']) ?></td>
     </tr>
 <?php endforeach; ?>
-
-
             </tbody>
         </table>
     </div>

@@ -1,4 +1,4 @@
-<?php
+<?php 
 
 namespace app\models\search;
 use yii;
@@ -15,10 +15,11 @@ class ItempedidoSearch extends Itempedido
     public $quantidade_max;
     public $preco_min;
     public $preco_max;
-    public $estoque_baixo;
+    public $disponivel; // substituindo estoque_baixo
     public $cliente_nome;
     public $id_cliente;
     public $filtroGeral;
+
     /**
      * {@inheritdoc}
      */
@@ -29,7 +30,7 @@ class ItempedidoSearch extends Itempedido
             [['preco_unitario', 'preco_min', 'preco_max'], 'number'],
             [['quantidade_min', 'quantidade_max'], 'integer'],
             [['cliente_nome', 'filtroGeral'], 'safe'],
-            [['estoque_baixo'], 'boolean'],
+            [['disponivel'], 'boolean'], // substituído estoque_baixo
         ];
     }
 
@@ -50,48 +51,47 @@ class ItempedidoSearch extends Itempedido
      *
      * @return ActiveDataProvider
      */
-    
-     public function search($params)
-     {
+    public function search($params)
+    {
         $query = Itempedido::find()
-    ->joinWith(['pedido.cliente', 'variacao.produto'])
-    ->with(['pedido', 'variacao']);
+            ->joinWith(['pedido.cliente', 'variacao.produto'])
+            ->with(['pedido', 'variacao']);
 
-     
-         // Restringir para clientes: só ver itens dos seus pedidos
-         if (Yii::$app->user->identity->perfil === 'cliente') {
-             $query->andWhere(['pedido.id_cliente' => Yii::$app->user->identity->id]);
-         }
-     
-         $dataProvider = new ActiveDataProvider([
-             'query' => $query,
-             'sort' => ['defaultOrder' => ['id_item' => SORT_DESC]],
-         ]);
-     
-         $this->load($params);
-     
-         if (!$this->validate()) {
-             return $dataProvider;
-         }
-     
-         $query->andFilterWhere([
-             'id_item' => $this->id_item,
-             'id_pedido' => $this->id_pedido,
-             'id_variacao' => $this->id_variacao,
-             'quantidade' => $this->quantidade,
-             'preco_unitario' => $this->preco_unitario,
-         ]);
-         if ($this->cliente_nome) {
+        // Restringir para clientes: só ver itens dos seus pedidos
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $query->andWhere(['pedido.id_cliente' => Yii::$app->user->identity->id]);
+        }
+
+        $dataProvider = new ActiveDataProvider([
+            'query' => $query,
+            'sort' => ['defaultOrder' => ['id_item' => SORT_DESC]],
+        ]);
+
+        $this->load($params);
+
+        if (!$this->validate()) {
+            return $dataProvider;
+        }
+
+        $query->andFilterWhere([
+            'id_item' => $this->id_item,
+            'id_pedido' => $this->id_pedido,
+            'id_variacao' => $this->id_variacao,
+            'quantidade' => $this->quantidade,
+            'preco_unitario' => $this->preco_unitario,
+        ]);
+
+        if ($this->cliente_nome) {
             $query->joinWith(['pedido.cliente cl']);
             $query->andWhere(['like', 'cl.nome', $this->cliente_nome]);
         }
 
         switch ($this->filtroGeral) {
-            case 'estoque_baixo':
-                $query->andWhere(['<=', 'produto.stock', 5]);
+            case 'disponivel':
+                $query->andWhere(['>', 'produto.disponivel', 0]); // substituído stock > 5
                 break;
-            case 'estoque_normal':
-                $query->andWhere(['>', 'produto.stock', 5]);
+            case 'indisponivel':
+                $query->andWhere(['<=', 'produto.disponivel', 0]); // substituído stock <= 5
                 break;
             case 'poucos_itens':
                 $query->andWhere(['<=', 'itempedido.quantidade', 5]);
@@ -109,7 +109,8 @@ class ItempedidoSearch extends Itempedido
                 // Sem filtro adicional
                 break;
         }
+
         return $dataProvider;
-     }
+    }
 
 }

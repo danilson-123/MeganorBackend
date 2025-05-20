@@ -50,13 +50,13 @@ class ProdutoController extends Controller
         $searchModel = new ProdutoSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
 
-         // Detecta perfil
-    if (Yii::$app->user->identity->perfil === 'cliente') {
-        $searchModel->clienteMode = true;
-    }
+        // Detecta perfil
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $searchModel->clienteMode = true;
+        }
 
-    $dataProvider = $searchModel->search($this->request->queryParams);
-    $dataProvider->query->with(['categoria']);
+        $dataProvider = $searchModel->search($this->request->queryParams);
+        $dataProvider->query->with(['categoria']);
     
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -71,41 +71,41 @@ class ProdutoController extends Controller
         ]);
     }
 
-  public function actionCreate()
-{
-    if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
-        throw new ForbiddenHttpException('Apenas funcionários podem criar produtos.');
-    }
+    public function actionCreate()
+    {
+        if (!in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente'])) {
+            throw new ForbiddenHttpException('Apenas funcionários podem criar produtos.');
+        }
 
-    $model = new Produto();
+        $model = new Produto();
 
-    if ($this->request->isPost && $model->load($this->request->post())) {
-        $model->uploadFicheiro = \yii\web\UploadedFile::getInstance($model, 'uploadFicheiro');
+        if ($this->request->isPost && $model->load($this->request->post())) {
+            $model->uploadFicheiro = \yii\web\UploadedFile::getInstance($model, 'uploadFicheiro');
 
-        // Primeiro validamos todos os campos antes do upload
-        if ($model->validate()) {
-            // Se houver upload, processa imagem
-            if ($model->uploadFicheiro) {
-                $webpPath = $model->saveWebpImage($model->uploadFicheiro);
-                if ($webpPath) {
-                    $model->imagem = $webpPath;
-                    Auditoria::registrar('Upload de imagem do produto', 'Produto temporário | Ficheiro: ' . $model->imagem);
+            // Primeiro validamos todos os campos antes do upload
+            if ($model->validate()) {
+                // Se houver upload, processa imagem
+                if ($model->uploadFicheiro) {
+                    $webpPath = $model->saveWebpImage($model->uploadFicheiro);
+                    if ($webpPath) {
+                        $model->imagem = $webpPath;
+                        Auditoria::registrar('Upload de imagem do produto', 'Produto temporário | Ficheiro: ' . $model->imagem);
+                    }
+                }
+
+                if ($model->save()) {
+                    Auditoria::registrar('Criação de produto', 'ID: ' . $model->id_produto);
+                    return $this->redirect(['view', 'id' => $model->id_produto]);
                 }
             }
-
-            if ($model->save()) {
-                Auditoria::registrar('Criação de produto', 'ID: ' . $model->id_produto);
-                return $this->redirect(['view', 'id' => $model->id_produto]);
-            }
         }
-    }
 
-    if (Yii::$app->request->isPjax) {
-        return $this->renderPartial('_form', ['model' => $model]);
-    }
+        if (Yii::$app->request->isPjax) {
+            return $this->renderPartial('_form', ['model' => $model]);
+        }
 
-    return $this->render('create', ['model' => $model]);
-}
+        return $this->render('create', ['model' => $model]);
+    }
 
     public function actionUpdate($id)
     {
@@ -133,62 +133,59 @@ class ProdutoController extends Controller
                 return $this->redirect(['view', 'id' => $model->id_produto]);
             }
         }
-        
 
         if (Yii::$app->request->isPjax) {
             return $this->renderPartial('_form', ['model' => $model]);
         }
 
-
         return $this->render('update', ['model' => $model]);
     }
 
     public function actionAdicionarAoCarrinho($id)
-{
-    if (Yii::$app->user->isGuest || Yii::$app->user->identity->perfil !== 'cliente') {
-        throw new \yii\web\ForbiddenHttpException('Apenas clientes podem adicionar produtos ao carrinho.');
-    }
+    {
+        if (Yii::$app->user->isGuest || Yii::$app->user->identity->perfil !== 'cliente') {
+            throw new \yii\web\ForbiddenHttpException('Apenas clientes podem adicionar produtos ao carrinho.');
+        }
 
-    $clienteId = (int) explode('_', Yii::$app->user->identity->getId())[1];
+        $clienteId = (int) explode('_', Yii::$app->user->identity->getId())[1];
 
-    $produto = Produto::findOne($id);
-    if (!$produto || $produto->stock <= 0) {
-        throw new \yii\web\NotFoundHttpException('Produto não disponível.');
-    }
+        $produto = Produto::findOne($id);
+        if (!$produto || $produto->disponivel != 1) {
+            throw new \yii\web\NotFoundHttpException('Produto não disponível.');
+        }
 
-    $carrinho = \app\models\Carrinho::findOne(['id_cliente' => $clienteId]);
-    if (!$carrinho) {
-        throw new \yii\web\NotFoundHttpException('Carrinho do cliente não encontrado.');
-    }
+        $carrinho = \app\models\Carrinho::findOne(['id_cliente' => $clienteId]);
+        if (!$carrinho) {
+            throw new \yii\web\NotFoundHttpException('Carrinho do cliente não encontrado.');
+        }
 
-    $variacaoId = $produto->variacaoprodutos[0]->id_variacao ?? null;
-    if (!$variacaoId) {
-        throw new \yii\web\NotFoundHttpException('Variação do produto não encontrada.');
-    }
+        $variacaoId = $produto->variacaoprodutos[0]->id_variacao ?? null;
+        if (!$variacaoId) {
+            throw new \yii\web\NotFoundHttpException('Variação do produto não encontrada.');
+        }
 
-    $item = \app\models\Itemcarrinho::findOne([
-        'id_carrinho' => $carrinho->id_carrinho,
-        'id_variacao' => $variacaoId,
-    ]);
-
-    if ($item) {
-        $item->quantidade += 1;
-    } else {
-        $item = new \app\models\Itemcarrinho([
+        $item = \app\models\Itemcarrinho::findOne([
             'id_carrinho' => $carrinho->id_carrinho,
             'id_variacao' => $variacaoId,
-            'quantidade' => 1,
         ]);
+
+        if ($item) {
+            $item->quantidade += 1;
+        } else {
+            $item = new \app\models\Itemcarrinho([
+                'id_carrinho' => $carrinho->id_carrinho,
+                'id_variacao' => $variacaoId,
+                'quantidade' => 1,
+            ]);
+        }
+
+        $item->save(false);
+
+        \app\components\Auditoria::registrar('Cliente adicionou produto ao carrinho', "Cliente ID: $clienteId | Produto ID: $id");
+
+        Yii::$app->session->setFlash('success', 'Produto adicionado ao carrinho.');
+        return $this->redirect(['produto/view', 'id' => $id]);
     }
-
-    $item->save(false);
-
-    \app\components\Auditoria::registrar('Cliente adicionou produto ao carrinho', "Cliente ID: $clienteId | Produto ID: $id");
-
-    Yii::$app->session->setFlash('success', 'Produto adicionado ao carrinho.');
-    return $this->redirect(['produto/view', 'id' => $id]);
-}
-
 
     public function actionDelete($id)
     {
@@ -206,14 +203,13 @@ class ProdutoController extends Controller
     
         return $this->redirect(['index']);
     }
-    
 
     protected function findModel($id)
     {
         $model = Produto::find()
-        ->with(['categoria']) // Pré-carregamento da relação
-        ->where(['id_produto' => $id])
-        ->one();
+            ->with(['categoria']) // Pré-carregamento da relação
+            ->where(['id_produto' => $id])
+            ->one();
     
         if ($model === null) {
             throw new NotFoundHttpException('O produto solicitado não existe.');
@@ -222,5 +218,4 @@ class ProdutoController extends Controller
         // Produtos são públicos, não há restrição por cliente, mas mantemos padrão de consistência
         return $model;
     }
-    
 }

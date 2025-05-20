@@ -21,7 +21,7 @@ if (!in_array($perfil, ['cliente', 'secretario', 'gerente'])) {
     <?= $form->field($model, 'nome') ?>
     <?= $form->field($model, 'descricao') ?>
     <?= $form->field($model, 'preco') ?>
-    <?= $form->field($model, 'stock') ?>
+    <?= $form->field($model, '') ?>
 
     <div class="form-group">
         <?= Html::submitButton('Pesquisar', ['class' => 'btn btn-primary']) ?>

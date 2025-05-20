@@ -1,4 +1,4 @@
-<?php
+<?php 
 use yii\helpers\Html;
 use yii\grid\GridView;
 use yii\helpers\Url;
@@ -17,9 +17,9 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
     <?php if ($perfil !== 'cliente'): ?>
         <?= Html::a('Criar Item', Url::to(['itempedido/criar']), [
-    'class' => 'btn btn-success',
-    'data-pjax' => '0'
-]) ?>
+            'class' => 'btn btn-success',
+            'data-pjax' => '0'
+        ]) ?>
     <?php endif; ?>
 
     <div class="filtros-adicionais">
@@ -30,12 +30,14 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
         <?= $form->field($searchModel, 'filtroGeral')->dropDownList([
             '' => 'Todos',
-            'estoque_baixo' => 'Itens com estoque baixo (stock <= 5)',
-            'estoque_normal' => 'Itens com estoque normal (stock > 5)',
-            'poucos_itens' => 'Itens com poucos itens (quantidade <= 5)',
-            'muitos_itens' => 'Itens com muitos itens (quantidade > 5)',
-            'preco_baixo' => 'Itens com preço baixo (≤ 10€)',
-            'preco_alto' => 'Itens com preço alto (> 10€)',
+            'disponivel' => 'Itens Disponíveis',
+            'indisponivel' => 'Itens Indisponíveis',
+            //'estoque_baixo' => 'Itens com estoque baixo (stock <= 5)',  // removido pela adaptação
+            //'estoque_normal' => 'Itens com estoque normal (stock > 5)',  // removido pela adaptação
+            //'poucos_itens' => 'Itens com poucos itens (quantidade <= 5)', // removido pela adaptação
+            //'muitos_itens' => 'Itens com muitos itens (quantidade > 5)', // removido pela adaptação
+            //'preco_baixo' => 'Itens com preço baixo (≤ 10€)',            // mantido se desejar, opcional
+            //'preco_alto' => 'Itens com preço alto (> 10€)',              // mantido se desejar, opcional
         ], ['prompt' => 'Selecione o filtro geral']) ?>
 
         <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
@@ -70,12 +72,12 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                     'delete' => fn($model) => in_array($perfil, ['secretario', 'gerente']),
                 ],
                 'urlCreator' => function ($action, $model) {
-               $rotas = [
-               'view' => 'itempedido/view',
-               'update' => 'itempedido/atualizar',
-              'delete' => 'itempedido/remover',
-               ];
-                return Url::to([$rotas[$action], 'id' => $model->id_item]);
+                    $rotas = [
+                        'view' => 'itempedido/view',
+                        'update' => 'itempedido/atualizar',
+                        'delete' => 'itempedido/remover',
+                    ];
+                    return Url::to([$rotas[$action], 'id' => $model->id_item]);
                 },
 
             ],

@@ -35,16 +35,16 @@ if ($perfil === 'gerente') {
         ]); ?>
 
         <div class="row">
-            <div class="col-md-4">
-                <?= $form->field($searchModel, 'filtroGeral')->dropDownList([
-                    '' => 'Todos',
-                    'entidade_produto' => 'Alterações de Produtos',
-                    'entidade_cliente' => 'Alterações de Clientes',
-                    'descricao_stock' => 'Alterações de Stock',
-                    'descricao_estado' => 'Alterações de Estado',
-                    'hoje' => 'Alterações de Hoje',
-                ])->label('Filtro Geral') ?>
-            </div>
+           <div class="col-md-4">
+    <?= $form->field($searchModel, 'filtroEntidade')->dropDownList([
+        '' => 'Todos os Registros',
+        'sistema' => 'Logs do Sistema',
+        'cliente' => 'Logs de Cliente',
+        'logistica' => 'Logs de Logística',
+        'administrativa' => 'Administrativa',
+    ], ['prompt' => 'Escolha'])->label('Filtrar por Entidade') ?>
+</div>
+
         </div>
 
         <div class="form-group mt-2">

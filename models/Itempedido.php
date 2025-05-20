@@ -41,27 +41,26 @@ class Itempedido extends \yii\db\ActiveRecord
             [['id_variacao'], 'exist', 'skipOnError' => true, 'targetClass' => Variacaoproduto::class, 'targetAttribute' => ['id_variacao' => 'id_variacao']],
             [['quantidade'], 'integer', 'min' => 1, 'message' => 'A quantidade mínima é 1.'],
             [['preco_unitario'], 'number', 'min' => 0, 'message' => 'O preço deve ser positivo.'],
-            [['id_variacao'], 'validateEstoqueDisponivel'],
+           [['id_variacao'], 'validateProdutoDisponivel'],
 
         ];
     }
 
     /**
- * Verifica se há estoque suficiente para a quantidade solicitada
+ * Verifica se há  desponibilidade
  */
-public function validateEstoqueDisponivel($attribute, $params)
+public function validateProdutoDisponivel($attribute, $params)
 {
-    if ($this->id_variacao && $this->quantidade) {
-$variacao = \app\models\Variacaoproduto::find()
-    ->with('produto')
-    ->where(['id_variacao' => $this->id_variacao])
-    ->one();
+    if ($this->id_variacao) {
+        $variacao = \app\models\Variacaoproduto::find()
+            ->with('produto')
+            ->where(['id_variacao' => $this->id_variacao])
+            ->one();
 
+        $produto = $variacao->produto ?? null;
 
-if ($variacao && $variacao->produto && isset($variacao->produto->stock) && $this->quantidade > $variacao->produto->stock) {
+        if ($produto && !$produto->disponivel) {
             // REGISTRA INTERESSE
-            $produto = $variacao->produto;
-
             $jaExiste = \app\models\InteresseProduto::find()
                 ->where([
                     'id_cliente' => Yii::$app->user->identity->id,
@@ -74,12 +73,12 @@ if ($variacao && $variacao->produto && isset($variacao->produto->stock) && $this
                 $interesse = new \app\models\InteresseProduto();
                 $interesse->id_cliente = Yii::$app->user->identity->id;
                 $interesse->id_produto = $produto->id_produto;
-                        $interesse->save(false);
+                $interesse->save(false);
             }
 
             // CRIA NOTIFICAÇÃO NO SISTEMA
             $notificacao = new \app\models\Notificacao();
-            $notificacao->titulo = ' Produto Esgotado';
+            $notificacao->titulo = 'Produto Indisponível';
             $notificacao->mensagem = 'O cliente ' . Yii::$app->user->identity->nome . ' demonstrou interesse no produto "' . $produto->nome . '".';
             $notificacao->tipo = 'interesse';
             $notificacao->id_referencia = $produto->id_produto;
@@ -87,22 +86,26 @@ if ($variacao && $variacao->produto && isset($variacao->produto->stock) && $this
             $notificacao->id_cliente = Yii::$app->user->identity->id;
             $notificacao->save(false);
 
-            // Exibe erro ao usuário
-            $this->addError($attribute, 'Estoque insuficiente para esta quantidade.');
+            // Mensagem para o cliente
+            $this->addError($attribute, 'Este produto está indisponível no momento.');
         }
     }
 }
 
+
 public function afterSave($insert, $changedAttributes)
 {
     parent::afterSave($insert, $changedAttributes);
+
     $produto = $this->variacao->produto ?? null;
 
-    if ($produto) {
-        $produto->stock = max(0, $produto->stock - $this->quantidade); // evita negativo
-        $produto->save(false); // salva sem validação
+    if ($produto && $produto->disponivel) {
+        // Se a lógica de negócio disser que uma compra esgota o produto
+        $produto->disponivel = false;
+        $produto->save(false);
     }
 }
+
 
 
 public function beforeDelete()

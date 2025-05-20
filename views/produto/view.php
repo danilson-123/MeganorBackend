@@ -42,8 +42,15 @@ $this->title = $model->nome;
                         <td><strong>€ <?= number_format($model->preco, 2, ',', '.') ?></strong></td>
                     </tr>
                     <tr>
-                        <th>Stock:</th>
-                        <td><?= $model->stock ?> unidades</td>
+                        <th>Desponibilidade:</th>
+                        <td>
+                        <?php if ($model->disponivel): ?>
+                        <span class="badge bg-success">Disponível</span>
+                        <?php else: ?>
+                        <span class="badge bg-danger">Indisponível</span>
+                        <?php endif; ?>
+                        </td>
+
                     </tr>
                     <tr>
                         <th>Categoria:</th>
