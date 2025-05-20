@@ -42,45 +42,46 @@ class FuncionarioSearch extends Funcionario
      *
      * @return ActiveDataProvider
      */
-    public function search($params, $formName = null)
-    {
-        $query = Funcionario::find()
+   public function search($params, $formName = null)
+{
+    $query = Funcionario::find()
         ->with(['logalteracoes', 'notificacaos']); 
 
-        // add conditions that should always apply here
+    // Restrição para secretários: só vê o próprio registro
+   if (Yii::$app->user->identity->perfil === Funcionario::PERFIL_SECRETARIO) {
+    $query->andWhere(['id_funcionario' => Yii::$app->user->identity->id]);
+}
 
-        $dataProvider = new ActiveDataProvider([
-            'query' => $query,
-        ]);
 
-        $this->load($params, $formName);
+    $dataProvider = new ActiveDataProvider([
+        'query' => $query,
+    ]);
 
-        if (!$this->validate()) {
-            // uncomment the following line if you do not want to return any records when validation fails
-            // $query->where('0=1');
-            return $dataProvider;
-        }
+    $this->load($params, $formName);
 
-        // grid filtering conditions
-        $query->andFilterWhere([
-            'id_funcionario' => $this->id_funcionario,
-            'ativo' => $this->ativo,
-        ]);
-
-        $query->andFilterWhere(['like', 'nome', $this->nome])
-            ->andFilterWhere(['like', 'email', $this->email])
-            ->andFilterWhere(['like', 'perfil', $this->perfil]);
-
-            // Filtro adicional: ativo/inativo
-        if ($this->filtroStatus !== null && $this->filtroStatus !== '') {
-            $query->andWhere(['ativo' => $this->filtroStatus]);
-        }
-
-        // Filtro adicional: perfil
-        if ($this->filtroPerfil !== null && $this->filtroPerfil !== '') {
-            $query->andWhere(['perfil' => $this->filtroPerfil]);
-        }
-
+    if (!$this->validate()) {
         return $dataProvider;
     }
+
+    // grid filtering conditions
+    $query->andFilterWhere([
+        'id_funcionario' => $this->id_funcionario,
+        'ativo' => $this->ativo,
+    ]);
+
+    $query->andFilterWhere(['like', 'nome', $this->nome])
+        ->andFilterWhere(['like', 'email', $this->email])
+        ->andFilterWhere(['like', 'perfil', $this->perfil]);
+
+    if ($this->filtroStatus !== null && $this->filtroStatus !== '') {
+        $query->andWhere(['ativo' => $this->filtroStatus]);
+    }
+
+    if ($this->filtroPerfil !== null && $this->filtroPerfil !== '') {
+        $query->andWhere(['perfil' => $this->filtroPerfil]);
+    }
+
+    return $dataProvider;
+}
+
 }

@@ -41,57 +41,58 @@ class PermissaoSearch extends Permissao
      *
      * @return ActiveDataProvider
      */
-    public function search($params, $formName = null)
-    {
-        $query = Permissao::find()->joinWith('funcionario');
-    
-        // SECRETÁRIO vê apenas as suas permissões
-        if (Yii::$app->user->identity->perfil === 'secretario') {
-            $query->andWhere(['id_funcionario' => Yii::$app->user->identity->id]);
-        }
-    
-        $dataProvider = new ActiveDataProvider([
-            'query' => $query,
-        ]);
-    
-        $this->load($params, $formName);
-    
-        if (!$this->validate()) {
-            return $dataProvider;
-        }
-    
-        $query->andFilterWhere([
-            'permissao.id_permissao' => $this->id_permissao,
-            'permissao.id_funcionario' => $this->id_funcionario,
-        ]);
-    
-        if ($this->filtro_geral) {
-            switch ($this->filtro_geral) {
-                case 'atribuidas':
-                    $query->andWhere(['IS NOT', 'id_funcionario', null]);
-                    break;
-                case 'livres':
-                    $query->andWhere(['id_funcionario' => null]);
-                    break;
-                case 'gerir_produtos':
-                    $query->andWhere(['like', 'descricao', 'Gerir Produtos']);
-                    break;
-                case 'gerir_encomendas':
-                    $query->andWhere(['like', 'descricao', 'Gerir Encomendas']);
-                    break;
-                case 'ultimos_7':
-                    $query->andWhere(['>=', 'created_at', date('Y-m-d', strtotime('-7 days'))]);
-                    break;
-                case 'ultimos_30':
-                    $query->andWhere(['>=', 'created_at', date('Y-m-d', strtotime('-30 days'))]);
-                    break;
-            }
-        }
+   public function search($params, $formName = null)
+{
+    $query = Permissao::find()->alias('p')->joinWith('funcionario f');
 
-        $query->andFilterWhere(['like', 'permissao.descricao', $this->descricao])
-        ->andFilterWhere(['like', 'funcionario.nome', $this->nome_funcionario]);
-    
+    // SECRETÁRIO vê apenas as suas permissões
+    if (Yii::$app->user->identity->perfil === 'secretario') {
+        $query->andWhere(['p.id_funcionario' => Yii::$app->user->identity->id]);
+    }
+
+    $dataProvider = new ActiveDataProvider([
+        'query' => $query,
+    ]);
+
+    $this->load($params, $formName);
+
+    if (!$this->validate()) {
         return $dataProvider;
     }
+
+    $query->andFilterWhere([
+        'p.id_permissao' => $this->id_permissao,
+        'p.id_funcionario' => $this->id_funcionario,
+    ]);
+
+    if ($this->filtro_geral) {
+        switch ($this->filtro_geral) {
+            case 'atribuidas':
+                $query->andWhere(['IS NOT', 'p.id_funcionario', null]);
+                break;
+            case 'livres':
+                $query->andWhere(['p.id_funcionario' => null]);
+                break;
+            case 'gerir_produtos':
+                $query->andWhere(['like', 'p.descricao', 'Gerir Produtos']);
+                break;
+            case 'gerir_encomendas':
+                $query->andWhere(['like', 'p.descricao', 'Gerir Encomendas']);
+                break;
+            case 'ultimos_7':
+                $query->andWhere(['>=', 'p.created_at', date('Y-m-d', strtotime('-7 days'))]);
+                break;
+            case 'ultimos_30':
+                $query->andWhere(['>=', 'p.created_at', date('Y-m-d', strtotime('-30 days'))]);
+                break;
+        }
+    }
+
+    $query->andFilterWhere(['like', 'p.descricao', $this->descricao])
+          ->andFilterWhere(['like', 'f.nome', $this->nome_funcionario]);
+
+    return $dataProvider;
+}
+
     
 }

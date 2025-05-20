@@ -15,7 +15,7 @@ if ($perfil !== 'gerente') {
 
 
 $this->title = 'Criar Cliente';
-$$this->params['breadcrumbs'][] = ['label' => 'Clientes', 'url' => Url::to(['cliente/index'])];
+$this->params['breadcrumbs'][] = ['label' => 'Clientes', 'url' => Url::to(['cliente/index'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <?php Pjax::begin(['id' => 'pjax-create-cliente', 'enablePushState' => false]); ?>

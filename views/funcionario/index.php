@@ -22,15 +22,17 @@ if ($perfil === 'gerente') {
 
 <div class="funcionario-index container">
 
-    <!-- Título centralizado -->
     <h1 class="mb-4 text-center"><?= Html::encode($this->title) ?></h1>
 
-    <!-- Botão hambúrguer (mobile) -->
+    <!-- Botão hambúrguer (mobile) só para não-secretario -->
+    <?php if ($perfil !== 'secretario'): ?>
     <button class="btn btn-outline-dark mb-3 d-md-none" type="button" id="toggle-filtros">
         <i class="bi bi-list"></i> Filtros
     </button>
+    <?php endif; ?>
 
-    <!-- Filtros -->
+    <!-- Filtros só para perfis que não são secretário -->
+    <?php if ($perfil !== 'secretario'): ?>
     <div id="filtros-container" class="card card-body mb-3 d-none d-md-block">
         <?php $form = ActiveForm::begin([
             'method' => 'get',
@@ -68,13 +70,14 @@ if ($perfil === 'gerente') {
 
         <?php ActiveForm::end(); ?>
     </div>
+    <?php endif; ?>
 
-    <!-- Tabela -->
+    <!-- Grid de Funcionários -->
     <?php Pjax::begin(['id' => 'pjax-funcionario-grid']); ?>
     <div class="table-responsive shadow-sm border border-dark rounded">
         <?= GridView::widget([
             'dataProvider' => $dataProvider,
-            'filterModel' => null,
+            'filterModel' => null, // filtros no formulário personalizado
             'tableOptions' => ['class' => 'table table-striped table-bordered mb-0'],
             'columns' => [
                 ['class' => 'yii\grid\SerialColumn'],

@@ -15,7 +15,11 @@ $this->registerCssFile('@web/css/meganor.css');
 // KPIs com cache (5 minutos)
 $cache = Yii::$app->cache;
 $totalEncomendas = $cache->getOrSet('totalEncomendas', fn() => Pedido::find()->count(), 300);
-$encomendasNovas = $cache->getOrSet('encomendasNovas', fn() => Pedido::find()->where(['status' => 'novo'])->count(), 300);
+$encomendasNovas = $cache->getOrSet('encomendasNovas', function() {
+    return Pedido::find()
+        ->where(['status' => ['pendente', 'confirmado']])
+        ->count();
+}, 300);
 $clientesTotais = $cache->getOrSet('clientesTotais', fn() => Cliente::find()->count(), 300);
 $vendasMes = $cache->getOrSet('vendasMes', fn() =>
     Pedido::find()->where(['between', 'data_pedido', date('Y-m-01'), date('Y-m-t')])->sum('total'), 300);

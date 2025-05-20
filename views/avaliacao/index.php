@@ -3,14 +3,18 @@
 use app\models\Avaliacao;
 use yii\helpers\Html;
 use yii\helpers\Url;
-use yii\grid\ActionColumn;
 use yii\grid\GridView;
+use yii\grid\ActionColumn;
 use yii\widgets\ActiveForm;
 use yii\widgets\Pjax;
 
 $this->title = 'Avaliações';
 $this->params['breadcrumbs'][] = $this->title;
 $perfil = Yii::$app->user->identity->perfil ?? null;
+
+if ($perfil === 'cliente') {
+    $this->blocks['headerButtons'] = Html::a('Criar Avaliação', ['avaliacao/create'], ['class' => 'btn-criar']);
+}
 ?>
 
 <div class="avaliacao-index container">
@@ -18,10 +22,6 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     <h1 class="mb-4 text-center text-uppercase" style="color: #000; font-weight: bold;">
         <?= Html::encode($this->title) ?>
     </h1>
-
-    <?php if ($perfil === 'cliente') {
-        $this->blocks['headerButtons'] = Html::a('Criar Avaliação', ['avaliacao/create'], ['class' => 'btn-criar']);
-    } ?>
 
     <!-- Filtros personalizados -->
     <div class="card card-body mb-4 border border-dark shadow-sm" id="filtros-container">
@@ -92,19 +92,22 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                 ],
                 [
                     'class' => ActionColumn::class,
-                    'template' => '{view} {update} {delete}',
-                    'visibleButtons' => [
-                        'view' => function ($model) {
+                    'template' => '{view}',
+                    'buttons' => [
+                        'view' => function ($url, $model) {
                             $user = Yii::$app->user->identity;
-                            return $user->perfil === 'gerente' ||
+                            $canView = $user->perfil === 'gerente' ||
                                 $user->perfil === 'secretario' ||
                                 ($user->perfil === 'cliente' && $model->id_cliente === $user->id);
+                            if (!$canView) return '';
+                            return Html::a('<i class="fas fa-eye"></i> Ver', $url, [
+                                'class' => 'btn btn-sm btn-ver',
+                                'title' => 'Ver Avaliação',
+                            ]);
                         },
-                        'update' => fn($model) => in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente']),
-                        'delete' => fn($model) => in_array(Yii::$app->user->identity->perfil, ['secretario', 'gerente']),
                     ],
                     'urlCreator' => fn($action, Avaliacao $model) =>
-                        Url::to(["avaliacao/{$action}", 'id' => $model->id_avaliacao]),
+                        Url::to(["avaliacao/view", 'id' => $model->id_avaliacao]),
                 ],
             ],
         ]); ?>
@@ -113,6 +116,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 </div>
 
 <style>
+/* Botão de criação */
 .btn-criar {
     background-color: #dc3545;
     color: white;
@@ -126,18 +130,39 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     background-color: #c82333;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
+
+/* Botão "ver" */
+.btn-ver {
+    background-color: #dc3545;
+    color: white;
+    font-weight: bold;
+    border: 2px solid black;
+    padding: 4px 10px;
+    border-radius: 6px;
+    transition: background-color 0.3s ease;
+    text-decoration: none;
+}
+.btn-ver:hover {
+    background-color: #c82333;
+    color: white;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* Tabela */
 .table thead {
     background-color: #f8f9fa;
     font-weight: bold;
 }
 .table th, .table td {
     vertical-align: middle !important;
+    font-size: 0.95rem;
 }
+
+/* Campos com hover e foco vermelho */
 input.form-control:hover,
 select.form-control:hover,
 textarea.form-control:hover {
     border-color: #dc3545 !important;
     box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
 }
-
 </style>
