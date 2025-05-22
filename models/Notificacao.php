@@ -96,6 +96,35 @@ public function beforeDelete()
             'id_referencia' => 'Referência',
         ];
     }
+public static function getNaoVisualizadasPorFuncionario($idFuncionario)
+{
+    return self::find()
+        ->where(['lida' => 0])
+        ->andWhere(['id_funcionario' => $idFuncionario])
+        ->count();
+}
+
+public function getMensagemFormatada()
+{
+    $usuario = Yii::$app->user->identity;
+
+    // Cliente vê a mensagem original
+    if ($usuario->perfil === 'cliente') {
+        return $this->mensagem;
+    }
+
+    // Funcionário visualiza notificações destinadas a clientes
+    if ($this->id_cliente !== null && $this->tipo === 'encomenda') {
+        if (!empty($this->id_referencia)) {
+            return "Pedido #{$this->id_referencia} teve o status atualizado para: Enviado.";
+        }
+        return "Um pedido de cliente teve o status atualizado.";
+    }
+
+    // Para mensagens, sistema, etc., mostrar a mensagem normal
+    return $this->mensagem;
+}
+
 
     /**
      * Gets query for [[Cliente]].

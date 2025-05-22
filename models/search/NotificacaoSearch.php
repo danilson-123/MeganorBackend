@@ -48,51 +48,49 @@ public $nome_funcionario;
 public function search($params, $formName = null)
 {
     $query = Notificacao::find()
-        ->joinWith(['cliente c', 'funcionario f']); // aliases para evitar ambiguidade
+        ->joinWith(['cliente c', 'funcionario f']); // joins para filtros de nome
 
     $user = Yii::$app->user->identity;
 
-    // Filtro de cliente logado
+    // SEGURANÇA: Filtra sempre por cliente logado
     if ($user->perfil === 'cliente') {
         $query->andWhere(['notificacao.id_cliente' => $user->id]);
     }
 
-    // Filtro de funcionário excluído
-    if (!empty($this->excludeFuncionario)) {
-        $query->andWhere(['<>', 'notificacao.id_funcionario', $this->excludeFuncionario]);
+    // SEGURANÇA: Filtra sempre por funcionário logado (exibe notificações destinadas a ele)
+    if (in_array($user->perfil, ['gerente', 'secretario'])) {
+        $query->andWhere(['notificacao.id_funcionario' => $user->id]);
     }
 
-    // Configuração do provider
-    $dataProvider = new ActiveDataProvider([
-        'query' => $query,
-        'pagination' => ['pageSize' => 20],
-        'sort' => ['defaultOrder' => ['data_envio' => SORT_DESC]],
-    ]);
-
+    // Carrega parâmetros (GET ou POST)
     $this->load($params, $formName);
 
+    // Validação falhou? Retorna tudo que já foi filtrado acima
     if (!$this->validate()) {
-        return $dataProvider;
+        return new ActiveDataProvider([
+            'query' => $query,
+            'pagination' => ['pageSize' => 20],
+            'sort' => ['defaultOrder' => ['data_envio' => SORT_DESC]],
+        ]);
     }
 
-    // Filtros diretos
+    // Filtros adicionais diretos
     $query->andFilterWhere([
         'notificacao.id_notificacao' => $this->id_notificacao,
-        'notificacao.data_envio' => $this->data_envio,
         'notificacao.lida' => $this->lida,
         'notificacao.id_cliente' => $this->id_cliente,
-        'notificacao.id_funcionario' => $this->id_funcionario,
+        'notificacao.data_envio' => $this->data_envio,
     ]);
 
-    // Filtros de texto
+    // Filtros por texto
     $query->andFilterWhere(['like', 'notificacao.titulo', $this->titulo])
         ->andFilterWhere(['like', 'notificacao.mensagem', $this->mensagem])
         ->andFilterWhere(['like', 'notificacao.tipo', $this->tipo])
         ->andFilterWhere(['like', 'c.nome', $this->nome_cliente])
         ->andFilterWhere(['like', 'f.nome', $this->nome_funcionario]);
 
-    // Filtro geral personalizado
-    if ($this->filtro_geral) {
+    // Filtros por "filtro_geral"
+    if (!empty($this->filtro_geral)) {
         switch ($this->filtro_geral) {
             case 'lidas':
                 $query->andWhere(['notificacao.lida' => 1]);
@@ -109,16 +107,19 @@ public function search($params, $formName = null)
             case 'ultimos_30':
                 $query->andWhere(['>=', 'notificacao.data_envio', date('Y-m-d', strtotime('-30 days'))]);
                 break;
-            case 'promocao':
-            case 'encomenda':
-            case 'sistema':
-            case 'mensagem':
+            default:
+                // tipos: promocao, encomenda, sistema, mensagem
                 $query->andWhere(['notificacao.tipo' => $this->filtro_geral]);
                 break;
         }
     }
 
-    return $dataProvider;
+    // Retorna o provider final
+    return new ActiveDataProvider([
+        'query' => $query,
+        'pagination' => ['pageSize' => 20],
+        'sort' => ['defaultOrder' => ['data_envio' => SORT_DESC]],
+    ]);
 }
 
     

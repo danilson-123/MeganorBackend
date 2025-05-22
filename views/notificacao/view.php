@@ -35,9 +35,12 @@ if ($isMensagem) {
                     <tr>
                         <th><?= $isMensagem ? 'Resposta do Funcionário' : 'Mensagem' ?>:</th>
                         <td>
-                            <?= nl2br(Html::encode(
-                                $isMensagem && $respostaMensagem ? $respostaMensagem->resposta : $model->mensagem
-                            )) ?>
+                           <?= nl2br(Html::encode(
+    $isMensagem && $respostaMensagem
+        ? $respostaMensagem->resposta
+        : $model->mensagemFormatada
+)) ?>
+
                         </td>
                     </tr>
                     <tr>

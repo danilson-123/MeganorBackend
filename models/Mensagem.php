@@ -110,6 +110,17 @@ class Mensagem extends \yii\db\ActiveRecord
 
         return 'uploads/mensagem/' . $nomeBase . '.webp';
     }
+    public static function getNaoVisualizadasPorFuncionario($idFuncionario)
+{
+    return self::find()
+        ->where(['not in', 'id_mensagem', (new \yii\db\Query())
+            ->select('id_mensagem')
+            ->from('mensagem_visualizada')
+            ->where(['id_funcionario' => $idFuncionario])
+        ])
+        ->count();
+}
+
     /**
      * Gets query for [[Cliente]].
      *

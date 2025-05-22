@@ -301,4 +301,13 @@ public function getMetodo()
 {
     return $this->hasOne(Metodopagamento::class, ['id_metodo' => 'id_metodo']);
 }
+/**
+ * contagem de pedidos para badg
+ *
+ */
+public static function getTotalPendentes()
+{
+    return self::find()->where(['status' => 'Pendente'])->count();
+}
+
 }

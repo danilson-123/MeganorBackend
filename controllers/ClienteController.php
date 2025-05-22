@@ -10,6 +10,7 @@ use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
 use yii\web\ForbiddenHttpException;
+use app\models\ClienteVisualizado;
 
 class ClienteController extends Controller
 {
@@ -64,12 +65,31 @@ class ClienteController extends Controller
 }
 
 
-    public function actionView($id)
-    {
-        return $this->render('view', [
-            'model' => $this->findModel($id),
-        ]);
+   public function actionView($id)
+{
+    $model = $this->findModel($id);
+
+    if (in_array(Yii::$app->user->identity->perfil, ['gerente', 'secretario'])) {
+        $funcionarioId = explode('_', Yii::$app->user->id)[1] ?? null;
+
+        if ($funcionarioId !== null) {
+            $jaVisualizou = \app\models\ClienteVisualizado::find()
+                ->where(['cliente_id' => $id, 'funcionario_id' => $funcionarioId])
+                ->exists();
+
+            if (!$jaVisualizou) {
+                $registro = new \app\models\ClienteVisualizado([
+                    'cliente_id' => $id,
+                    'funcionario_id' => $funcionarioId,
+                ]);
+                $registro->save(false);
+            }
+        }
     }
+
+    return $this->render('view', ['model' => $model]);
+}
+
 
     public function actionCreate()
     {

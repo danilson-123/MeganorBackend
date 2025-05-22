@@ -123,6 +123,17 @@ public function removePasswordResetToken()
     $this->expira_em = null;
 }
 
+public static function getNaoVisualizadosPorFuncionario($idFuncionario)
+{
+    return self::find()
+        ->where(['not in', 'id_cliente', (new \yii\db\Query())
+            ->select('cliente_id')
+            ->from('cliente_visualizado')
+            ->where(['funcionario_id' => $idFuncionario])
+        ])
+        ->count();
+}
+
 
     /**
      * Gets query for [[Avaliacaos]].

@@ -79,13 +79,14 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                 [
                     'attribute' => 'mensagem',
                     'format' => 'ntext',
-                    'value' => function ($model) {
-                        if ($model->tipo === 'mensagem' && $model->id_referencia) {
-                            $mensagem = \app\models\Mensagem::findOne($model->id_referencia);
-                            return $mensagem ? $mensagem->resposta : '(mensagem não encontrada)';
-                        }
-                        return $model->mensagem;
-                    },
+                   'value' => function ($model) {
+    if ($model->tipo === 'mensagem' && $model->id_referencia) {
+        $mensagem = \app\models\Mensagem::findOne($model->id_referencia);
+        return $mensagem ? $mensagem->resposta : '(mensagem não encontrada)';
+    }
+    return $model->mensagemFormatada;
+},
+
                     'headerOptions' => ['style' => 'font-weight: bold; color: black;'],
                 ],
                 [

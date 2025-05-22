@@ -88,20 +88,36 @@ class AvaliacaoController extends Controller
      * @return string
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionView($id)
-    {
-        $model = $this->findModel($id);
-    
-        // Cliente só pode ver a própria avaliação
-        if (Yii::$app->user->identity->perfil === 'cliente' &&
-            $model->id_cliente !== Yii::$app->user->identity->id) {
-            throw new ForbiddenHttpException('Você não tem permissão para visualizar esta avaliação.');
+  public function actionView($id)
+{
+    $model = $this->findModel($id);
+
+    $usuario = Yii::$app->user->identity;
+    $idFuncionario = is_numeric($usuario->id) ? $usuario->id : explode('_', $usuario->id)[1] ?? null;
+
+    // Apenas funcionários registram visualização
+    if ($idFuncionario && in_array($usuario->perfil, ['gerente', 'secretario'])) {
+        $jaVisualizada = \app\models\AvaliacaoVisualizada::find()
+            ->where(['id_avaliacao' => $model->id_avaliacao, 'id_funcionario' => $idFuncionario])
+            ->exists();
+
+        if (!$jaVisualizada) {
+            $registro = new \app\models\AvaliacaoVisualizada([
+                'id_avaliacao' => $model->id_avaliacao,
+                'id_funcionario' => $idFuncionario,
+            ]);
+            $registro->save(false);
         }
-    
-        return $this->render('view', [
-            'model' => $model,
-        ]);
     }
+
+    // Cliente só pode ver a própria avaliação
+    if ($usuario->perfil === 'cliente' && $model->id_cliente !== $usuario->id) {
+        throw new ForbiddenHttpException('Você não tem permissão para visualizar esta avaliação.');
+    }
+
+    return $this->render('view', ['model' => $model]);
+}
+
     
     
     

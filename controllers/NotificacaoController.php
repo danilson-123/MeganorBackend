@@ -5,6 +5,7 @@ namespace app\controllers;
 use Yii;
 use app\models\Notificacao;
 use app\models\search\NotificacaoSearch;
+use app\models\NotificacaoVisualizada;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -79,12 +80,31 @@ $dataProvider->query->with(['cliente', 'funcionario']);
 
     public function actionView($id)
 {
+    
     $model = $this->findModel($id);
+    $usuario = Yii::$app->user->identity;
+    $idFuncionario = is_numeric($usuario->id) ? $usuario->id : explode('_', $usuario->id)[1] ?? null;
 
-    // Marcar como lida se ainda não foi lida
-    if ((int)$model->lida === 0) {
-        $model->lida = 1;
-        $model->save(false); // salva sem validar, apenas esse campo
+    // Apenas funcionários marcam como visualizada
+    if ($idFuncionario && in_array($usuario->perfil, ['gerente', 'secretario'])) {
+        // 1. Atualizar flag `lida = 1`
+        if ((int)$model->lida === 0) {
+            $model->lida = 1;
+            $model->save(false);
+        }
+
+        // 2. Inserir no log de visualização, se ainda não existir
+        $jaVisualizada = NotificacaoVisualizada::find()
+            ->where(['id_notificacao' => $model->id_notificacao, 'id_funcionario' => $idFuncionario])
+            ->exists();
+
+        if (!$jaVisualizada) {
+            $registro = new NotificacaoVisualizada([
+                'id_notificacao' => $model->id_notificacao,
+                'id_funcionario' => $idFuncionario,
+            ]);
+            $registro->save(false);
+        }
     }
 
     // Cliente só pode ver sua notificação

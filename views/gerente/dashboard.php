@@ -189,10 +189,78 @@ for ($i = 5; $i >= 0; $i--) {
 </div>
 
 <!-- Botões -->
-<div class="mb-5 d-flex gap-2">
-    <a href="<?= Url::to(['relatorio/exportar-pdf']) ?>" class="btn btn-outline-primary"><i class="bi bi-file-earmark-pdf"></i> Exportar PDF</a>
-    <a href="<?= Url::to(['relatorio/exportar-excel']) ?>" class="btn btn-outline-success"><i class="bi bi-file-earmark-excel"></i> Exportar Excel</a>
+<div class="card p-4 shadow-sm mb-5 border border-dark">
+    <h5 class="mb-3"><i class="bi bi-funnel-fill"></i> Exportar Relatório</h5>
+
+    <form id="export-form" method="get" action="<?= Url::to(['relatorio/exportar-pdf']) ?>" class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Tipo de Relatório</label>
+            <select name="tipo" id="tipo-relatorio" class="form-select" required>
+                <option value="">-- Escolha --</option>
+                <option value="pedidos">Pedidos</option>
+                <option value="produtos">Produtos</option>
+            </select>
+        </div>
+
+        <!-- Filtros dinâmicos -->
+        <div id="filtro-pedidos" class="col-md-4 d-none">
+            <label class="form-label">IDs do Pedido (ex: 1,3,8)</label>
+            <input type="text" name="id" class="form-control" placeholder="IDs separados por vírgula">
+        </div>
+
+        <div id="trimestre-pedidos" class="col-md-4 d-none">
+            <label class="form-label">Ou por Trimestre</label>
+            <select name="trimestre" class="form-select">
+                <option value="">-- Selecione --</option>
+                <?php for ($ano = date('Y'); $ano >= 2022; $ano--): ?>
+                    <?php for ($t = 1; $t <= 4; $t++): ?>
+                        <option value="<?= $ano ?>-T<?= $t ?>"><?= $ano ?> - Trimestre <?= $t ?></option>
+                    <?php endfor; ?>
+                <?php endfor; ?>
+            </select>
+        </div>
+
+        <div id="filtro-produtos" class="col-md-4 d-none">
+            <label class="form-label">Categoria</label>
+            <select name="categoria" class="form-select">
+                <option value="">Todos</option>
+                <?php foreach (\app\models\Categoria::find()->orderBy('nome')->all() as $cat): ?>
+                    <option value="<?= $cat->id_categoria ?>"><?= Html::encode($cat->nome) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-outline-danger w-100">
+                <i class="bi bi-file-earmark-pdf-fill"></i> PDF
+            </button>
+        </div>
+    </form>
 </div>
+
+<?php
+// JS inline
+$this->registerJs(<<<JS
+    $('#tipo-relatorio').on('change', function() {
+        const tipo = $(this).val();
+        const form = $('#export-form');
+
+        if (tipo === 'pedidos') {
+            $('#filtro-pedidos, #trimestre-pedidos').removeClass('d-none');
+            $('#filtro-produtos').addClass('d-none');
+            form.attr('action', '/relatorio/exportar-pdf');
+        } else if (tipo === 'produtos') {
+            $('#filtro-pedidos, #trimestre-pedidos').addClass('d-none');
+            $('#filtro-produtos').removeClass('d-none');
+            form.attr('action', '/relatorio/exportar-produtos-pdf');
+        } else {
+            $('.d-none').addClass('d-none');
+            form.attr('action', '#');
+        }
+    });
+JS);
+?>
+
 
 <!-- Gráfico (defer) -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>

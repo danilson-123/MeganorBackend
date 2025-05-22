@@ -133,6 +133,17 @@ public function saveWebpImage($upload)
     return 'uploads/avaliacao/' . $nomeBase . '.webp';
 }
 
+public static function getNaoVisualizadasPorFuncionario($idFuncionario)
+{
+    return self::find()
+        ->where(['not in', 'id_avaliacao', (new \yii\db\Query())
+            ->select('id_avaliacao')
+            ->from('avaliacao_visualizada')
+            ->where(['id_funcionario' => $idFuncionario])
+        ])
+        ->count();
+}
+
 
     /**
      * Gets query for [[Cliente]].

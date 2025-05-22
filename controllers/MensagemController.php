@@ -6,6 +6,7 @@ use Yii;
 use app\models\Mensagem;
 use app\models\Notificacao;
 use app\models\Funcionario;
+use app\models\MensagemVisualizada;
 use app\models\search\MensagemSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -61,16 +62,35 @@ class MensagemController extends Controller
     }
 
     public function actionView($id)
-    {
-        $model = $this->findModel($id);
+{
+    $model = $this->findModel($id);
+    $usuario = Yii::$app->user->identity;
+    $idFuncionario = is_numeric($usuario->id) ? $usuario->id : null;
 
-        if (Yii::$app->user->identity->perfil === 'cliente' &&
-            $model->id_cliente !== Yii::$app->user->identity->id) {
-            throw new ForbiddenHttpException('Você não tem permissão para visualizar esta mensagem.');
+    //REGISTRA VISUALIZAÇÃO SE FOR FUNCIONÁRIO
+    if ($idFuncionario && in_array($usuario->perfil, ['gerente', 'secretario'])) {
+        $jaVisualizada = \app\models\MensagemVisualizada::find()
+            ->where(['id_mensagem' => $model->id_mensagem, 'id_funcionario' => $idFuncionario])
+            ->exists();
+
+        if (!$jaVisualizada) {
+            $registro = new \app\models\MensagemVisualizada([
+                'id_mensagem' => $model->id_mensagem,
+                'id_funcionario' => $idFuncionario,
+            ]);
+            $registro->save(false);
         }
-
-        return $this->render('view', compact('model'));
     }
+
+    // CLIENTE SÓ VÊ SUA PRÓPRIA MENSAGEM
+    if ($usuario->perfil === 'cliente' &&
+        $model->id_cliente !== $usuario->id) {
+        throw new \yii\web\ForbiddenHttpException('Você não tem permissão para visualizar esta mensagem.');
+    }
+
+    return $this->render('view', compact('model'));
+}
+
 
     public function actionCreate()
     {
