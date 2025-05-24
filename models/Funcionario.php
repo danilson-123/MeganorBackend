@@ -191,5 +191,12 @@ public function beforeDelete()
     public function setPerfilToGerente()
     {
         $this->perfil = self::PERFIL_GERENTE;
-    }
+    }   
+
+ public function temPermissao($tipo)
+{
+    return in_array($tipo, array_column($this->permissaos, 'descricao'));
+}
+
+
 }

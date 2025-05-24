@@ -33,6 +33,37 @@ class FuncionarioController extends Controller
                         'allow' => true,
                         'roles' => ['gerente'],
                     ],
+                    [
+    'allow' => true,
+    'roles' => ['@'],
+    'matchCallback' => function () {
+        $user = Yii::$app->user->identity;
+
+        if ($user->perfil === 'gerente') return true;
+
+        if ($user->perfil === 'secretario') {
+            $funcionario = \app\models\Funcionario::findOne($user->id);
+            $action = Yii::$app->controller->action->id;
+
+            if ($action === 'create') {
+                return $funcionario && $funcionario->temPermissao(\app\models\Permissao::FUNCIONARIO_CRIAR);
+            }
+
+            if ($action === 'update') {
+                return $funcionario && $funcionario->temPermissao(\app\models\Permissao::FUNCIONARIO_ATUALIZAR);
+            }
+
+            if (in_array($action, ['index', 'view'])) {
+                return true;
+            }
+
+            return false;
+        }
+
+        return false;
+    },
+],
+
                 ],
             ],
             'verbs' => [
@@ -66,9 +97,16 @@ class FuncionarioController extends Controller
 
     public function actionCreate()
 {
-    if (Yii::$app->user->identity->perfil !== 'gerente') {
-        throw new ForbiddenHttpException('Apenas gerentes podem criar funcionários.');
-    }
+    $usuarioLogado = \app\models\Funcionario::find()
+    ->with('permissaos')
+    ->where(['id_funcionario' => Yii::$app->user->identity->id])
+    ->one();
+
+$temPermissao = $usuarioLogado && $usuarioLogado->temPermissao(\app\models\Permissao::FUNCIONARIO_CRIAR);
+
+if ($usuarioLogado->perfil !== 'gerente' && !$temPermissao) {
+    throw new \yii\web\ForbiddenHttpException('Você não tem permissão para criar funcionários.');
+}
 
     $model = new Funcionario();
 
@@ -88,26 +126,30 @@ class FuncionarioController extends Controller
     return $this->render('create', ['model' => $model]);
 }
 
-
 public function actionUpdate($id)
 {
     $model = $this->findModel($id);
+    $usuarioLogado = Funcionario::find()
+        ->with('permissaos')
+        ->where(['id_funcionario' => Yii::$app->user->identity->id])
+        ->one();
 
-    if (Yii::$app->user->identity->perfil !== 'gerente') {
-        throw new ForbiddenHttpException('Apenas gerentes podem atualizar funcionários.');
+    $temPermissao = $usuarioLogado && $usuarioLogado->temPermissao(\app\models\Permissao::FUNCIONARIO_ATUALIZAR);
+
+    if ($usuarioLogado->perfil !== 'gerente' && !$temPermissao) {
+        throw new \yii\web\ForbiddenHttpException('Você não tem permissão para atualizar funcionários.');
     }
 
-    if ($this->request->isPost && $model->load($this->request->post())) {
+    if (Yii::$app->request->isPost && $model->load(Yii::$app->request->post())) {
 
         if (!empty($model->senha)) {
-            $model->setPassword($model->senha); // gera o hash corretamente
+            $model->setPassword($model->senha);
         } else {
-            // impede sobrescrever com valor vazio
             $model->senha = $model->getOldAttribute('senha');
         }
 
         if ($model->save(false)) {
-            Auditoria::registrar('Atualização de funcionário', 'ID: ' . $model->id_funcionario);
+            \app\components\Auditoria::registrar('Atualização de funcionário', 'ID: ' . $model->id_funcionario);
             return $this->redirect(['view', 'id' => $model->id_funcionario]);
         }
     }
@@ -118,6 +160,7 @@ public function actionUpdate($id)
 
     return $this->render('update', ['model' => $model]);
 }
+
 
 
     public function actionDelete($id)

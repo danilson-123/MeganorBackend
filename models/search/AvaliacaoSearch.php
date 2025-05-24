@@ -59,9 +59,12 @@ class AvaliacaoSearch extends Avaliacao
             $query->andWhere(['a.id_cliente' => Yii::$app->user->identity->id]);
         }
     
-        $dataProvider = new ActiveDataProvider([
-            'query' => $query,
-        ]);
+         $dataProvider = new ActiveDataProvider([
+        'query' => $query,
+        'sort' => [
+            'defaultOrder' => ['id_avaliacao' => SORT_DESC], // aqui está o ordenamento
+        ],
+    ]);
     
         $this->load($params, $formName);
     

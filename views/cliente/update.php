@@ -8,10 +8,13 @@ use yii\helpers\Url;
 /** @var app\models\Cliente $model */
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
-if ($perfil !== 'gerente') {
-    echo "<div class='alert alert-danger'>Apenas o gerente pode editar clientes.</div>";
+$ownAccount = Yii::$app->user->identity->perfil === 'cliente' && Yii::$app->user->identity->id == $model->id_cliente;
+
+if (!Yii::$app->user->identity || !$ownAccount) {
+    echo "<div class='alert alert-danger'>Você não tem permissão para editar este cliente.</div>";
     return;
 }
+
 
 $this->title = 'Atualizar Cliente: ' . $model->id_cliente;
 $this->params['breadcrumbs'][] = ['label' => 'Clientes', 'url' => Url::to(['cliente/index'])];

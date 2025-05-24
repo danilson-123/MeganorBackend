@@ -2,12 +2,21 @@
 
 use yii\helpers\Html;
 use yii\helpers\Url;
-
-$perfil = Yii::$app->user->identity->perfil ?? null;
+use app\models\Funcionario;
+use app\models\Permissao;
 
 $this->title = 'Funcionário #' . $model->id_funcionario;
 $this->params['breadcrumbs'][] = ['label' => 'Funcionários', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
+
+$usuarioLogado = Funcionario::find()
+    ->with('permissaos')
+    ->where(['id_funcionario' => Yii::$app->user->identity->id])
+    ->one();
+
+$permiteAtualizar = $usuarioLogado && $usuarioLogado->temPermissao(Permissao::FUNCIONARIO_ATUALIZAR);
+$permiteEliminar = $usuarioLogado && $usuarioLogado->isPerfilGerente();
+
 ?>
 
 <div class="funcionario-view container mt-4">
@@ -48,19 +57,25 @@ $this->params['breadcrumbs'][] = $this->title;
                 </ul>
 
                 <!-- Botões -->
-                <div class="mt-4 text-center">
-                    <?php if ($perfil === 'gerente'): ?>
-                        <?= Html::a('Atualizar', ['atualizar', 'id' => $model->id_funcionario], ['class' => 'btn btn-primary me-2']) ?>
-                        <?= Html::a('Eliminar', ['remover', 'id' => $model->id_funcionario], [
-                            'class' => 'btn btn-danger me-2',
-                            'data' => [
-                                'confirm' => 'Tem certeza que deseja eliminar este funcionário?',
-                                'method' => 'post',
-                            ],
-                        ]) ?>
-                    <?php endif; ?>
-                    <?= Html::a('Voltar à Lista', ['index'], ['class' => 'btn btn-secondary']) ?>
-                </div>
+               <!-- Botões -->
+<div class="mt-4 text-center">
+    <?php if ($permiteAtualizar): ?>
+        <?= Html::a('Atualizar', ['update', 'id' => $model->id_funcionario], ['class' => 'btn btn-primary me-2']) ?>
+    <?php endif; ?>
+
+    <?php if ($permiteEliminar && $usuarioLogado->id_funcionario !== $model->id_funcionario): ?>
+        <?= Html::a('Eliminar', ['delete', 'id' => $model->id_funcionario], [
+            'class' => 'btn btn-danger me-2',
+            'data' => [
+                'confirm' => 'Tem certeza que deseja eliminar este funcionário?',
+                'method' => 'post',
+            ],
+        ]) ?>
+    <?php endif; ?>
+
+    <?= Html::a('Voltar à Lista', ['index'], ['class' => 'btn btn-secondary']) ?>
+</div>
+
             </div>
         </div>
     </div>

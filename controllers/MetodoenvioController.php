@@ -10,40 +10,58 @@ use yii\web\NotFoundHttpException;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
 use yii\web\ForbiddenHttpException;
+use app\components\Auditoria;
+
 
 class MetodoenvioController extends Controller
 {
-    public function behaviors()
-    {
-        return [
-            'access' => [
-                'class' => AccessControl::class,
-                'only' => ['index', 'view', 'create', 'update', 'delete'],
-                'rules' => [
-                    [
-                        'allow' => true,
-                        'roles' => ['gerente'],
-                    ],
-                    [
-                        'allow' => true,
-                        'actions' => ['index', 'view'],
-                        'roles' => ['secretario'],
-                    ],
-                    [
-                        'allow' => true,
-                        'actions' => ['index', 'view'],
-                        'roles' => ['cliente'],
-                    ],
-                ],
+  public function behaviors()
+{
+    return [
+        'access' => [
+            'class' => AccessControl::class,
+            'only' => ['index', 'view', 'create', 'update', 'delete'],
+            'rules' => [
+                [
+                    'allow' => true,
+                    'roles' => ['@'],
+                    'matchCallback' => function () {
+                        $user = Yii::$app->user->identity;
+                        $funcionario = \app\models\Funcionario::find()
+                            ->with('permissaos')
+                            ->where(['id_funcionario' => $user->id])
+                            ->one();
+
+                        $action = Yii::$app->controller->action->id;
+
+                        if ($user->perfil === 'gerente') return true;
+
+                        if ($user->perfil === 'secretario') {
+                            if ($action === 'create') {
+                                return $funcionario->temPermissao(\app\models\Permissao::METODOENVIO_CRIAR);
+                            }
+
+                            if ($action === 'update') {
+                                return $funcionario->temPermissao(\app\models\Permissao::METODOENVIO_ATUALIZAR);
+                            }
+
+                            if (in_array($action, ['index', 'view'])) {
+                                return true;
+                            }
+                        }
+
+                        return false;
+                    }
+                ]
             ],
-            'verbs' => [
-                'class' => VerbFilter::class,
-                'actions' => [
-                    'delete' => ['POST'],
-                ],
-            ],
-        ];
-    }
+        ],
+        'verbs' => [
+            'class' => VerbFilter::class,
+            'actions' => ['delete' => ['POST']],
+        ],
+    ];
+}
+
 
     public function actionIndex()
     {
@@ -63,52 +81,59 @@ class MetodoenvioController extends Controller
             'model' => $this->findModel($id),
         ]);
     }
+public function actionCreate()
+{
+    $usuario = \app\models\Funcionario::find()
+        ->with('permissaos')
+        ->where(['id_funcionario' => Yii::$app->user->identity->id])
+        ->one();
 
-    public function actionCreate()
-    {
-        if (Yii::$app->user->identity->perfil !== 'gerente') {
-            throw new ForbiddenHttpException('Apenas gerentes podem criar métodos de envio.');
-        }
+    $temPermissao = $usuario && $usuario->temPermissao(\app\models\Permissao::METODOENVIO_CRIAR);
 
-        $model = new Metodoenvio();
-
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            Auditoria::registrar('Criação de metodo de envio', 'ID: ' . $model->id_envio);
-            return $this->redirect(['view', 'id' => $model->id_envio]);
-        }
-
-        if (Yii::$app->request->isPjax) {
-            return $this->renderPartial('_form', ['model' => $model]);
-        }
-
-
-        return $this->render('create', [
-            'model' => $model,
-        ]);
+    if ($usuario->perfil !== 'gerente' && !$temPermissao) {
+        throw new ForbiddenHttpException('Você não tem permissão para criar métodos de envio.');
     }
 
-    public function actionUpdate($id)
-    {
-        if (Yii::$app->user->identity->perfil !== 'gerente') {
-            throw new ForbiddenHttpException('Apenas gerentes podem atualizar métodos de envio.');
-        }
+    $model = new Metodoenvio();
 
-        $model = $this->findModel($id);
-
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            Auditoria::registrar('Atualização de metodo de envio', 'ID: ' . $model->id_envio);
-            return $this->redirect(['view', 'id' => $model->id_envio]);
-        }
-
-        if (Yii::$app->request->isPjax) {
-            return $this->renderPartial('_form', ['model' => $model]);
-        }
-
-        return $this->render('update', [
-            'model' => $model,
-        ]);
+    if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+        \app\components\Auditoria::registrar('Criação de método de envio', 'ID: ' . $model->id_envio);
+        return $this->redirect(['view', 'id' => $model->id_envio]);
     }
 
+    if (Yii::$app->request->isPjax) {
+        return $this->renderPartial('_form', ['model' => $model]);
+    }
+
+    return $this->render('create', ['model' => $model]);
+}
+
+public function actionUpdate($id)
+{
+    $usuario = \app\models\Funcionario::find()
+        ->with('permissaos')
+        ->where(['id_funcionario' => Yii::$app->user->identity->id])
+        ->one();
+
+    $temPermissao = $usuario && $usuario->temPermissao(\app\models\Permissao::METODOENVIO_ATUALIZAR);
+
+    if ($usuario->perfil !== 'gerente' && !$temPermissao) {
+        throw new ForbiddenHttpException('Você não tem permissão para atualizar métodos de envio.');
+    }
+
+    $model = $this->findModel($id);
+
+    if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+        \app\components\Auditoria::registrar('Atualização de método de envio', 'ID: ' . $model->id_envio);
+        return $this->redirect(['view', 'id' => $model->id_envio]);
+    }
+
+    if (Yii::$app->request->isPjax) {
+        return $this->renderPartial('_form', ['model' => $model]);
+    }
+
+    return $this->render('update', ['model' => $model]);
+}
     public function actionDelete($id)
     {
         if (Yii::$app->user->identity->perfil !== 'gerente') {

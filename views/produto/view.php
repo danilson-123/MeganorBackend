@@ -9,7 +9,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 $this->title = $model->nome;
 \yii\web\YiiAsset::register($this);
 ?>
-<div class="produto-view container mt-4">
+
 
     <div class="card shadow p-4 rounded">
         <div class="row">

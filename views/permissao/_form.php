@@ -30,7 +30,11 @@ if ($perfil !== 'gerente') {
         <?php endif; ?>
 
         <?= $form->field($model, 'id_funcionario')->textInput(['placeholder' => 'ID do Funcionário']) ?>
-        <?= $form->field($model, 'descricao')->textInput(['maxlength' => true, 'placeholder' => 'Descrição da Permissão']) ?>
+       <?= $form->field($model, 'descricao')->dropDownList(
+    \app\models\Permissao::getTiposDisponiveis(),
+    ['prompt' => 'Selecione uma Permissão']
+) ?>
+
 
         <div class="form-group text-center mt-4">
             <?= Html::submitButton('Salvar', ['class' => 'btn btn-sm btn-salvar px-4']) ?>

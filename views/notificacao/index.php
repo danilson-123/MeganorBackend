@@ -18,9 +18,6 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
         <?= Html::encode($this->title) ?>
     </h1>
 
-    <?php if ($perfil !== 'cliente') {
-        $this->blocks['headerButtons'] = Html::a('Criar Notificação', ['notificacao/criar'], ['class' => 'btn-criar']);
-    } ?>
 
     <!-- Filtros -->
     <div class="card card-body mb-4 border border-dark shadow-sm" id="filtros-container">

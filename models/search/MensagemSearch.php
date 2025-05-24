@@ -59,8 +59,11 @@ class MensagemSearch extends Mensagem
         }
 
         $dataProvider = new ActiveDataProvider([
-            'query' => $query,
-        ]);
+    'query' => $query,
+    'sort' => [
+        'defaultOrder' => ['id_mensagem' => SORT_DESC], // <-- ordena do mais recente para o mais antigo
+    ],
+]);
     
         $this->load($params, $formName);
     

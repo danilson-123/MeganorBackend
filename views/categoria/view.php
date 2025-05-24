@@ -11,7 +11,6 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 
 <div class="categoria-view container mt-4">
-
     <div class="card shadow p-4 rounded">
         <div class="row">
             <div class="col-md-12">
@@ -43,11 +42,12 @@ $this->params['breadcrumbs'][] = $this->title;
                     </tr>
                 </table>
 
-                <div class="mt-3">
+                <!-- Botões centralizados -->
+                <div class="mt-4 text-center">
                     <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
                         <?= Html::a('Atualizar Categoria', ['atualizar', 'id' => $model->id_categoria], ['class' => 'btn btn-primary me-2']) ?>
                         <?= Html::a('Eliminar', ['eliminar', 'id' => $model->id_categoria], [
-                            'class' => 'btn btn-danger',
+                            'class' => 'btn btn-danger me-2',
                             'data' => [
                                 'confirm' => 'Tem certeza que deseja eliminar esta categoria?',
                                 'method' => 'post',
@@ -59,7 +59,6 @@ $this->params['breadcrumbs'][] = $this->title;
             </div>
         </div>
     </div>
-
 </div>
 
 <style>

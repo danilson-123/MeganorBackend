@@ -38,7 +38,7 @@ class Produto extends \yii\db\ActiveRecord
     {
         return [
             [['nome', 'descricao', 'preco', 'disponivel', 'id_categoria'], 'default', 'value' => null],
-            [['nome', 'descricao', 'preco', 'disponivel', 'id_categoria'], 'required'], 
+            [['nome','marca', 'descricao', 'preco', 'disponivel', 'id_categoria'], 'required'], 
             [['descricao'], 'string'],
             [['preco'], 'number'],
             [['disponivel', 'id_categoria'], 'integer'],
@@ -46,15 +46,22 @@ class Produto extends \yii\db\ActiveRecord
             [['created_at', 'updated_at'], 'safe'],
             [['nome', 'marca'], 'string', 'max' => 100],
             [['id_categoria'], 'exist', 'skipOnError' => true, 'targetClass' => Categoria::class, 'targetAttribute' => ['id_categoria' => 'id_categoria']],
+            [['nome'], 'unique', 'message' => 'Já existe um produto com este nome.'],
            [
-                ['uploadFicheiro'],
-                'file',
-                'skipOnEmpty' => function ($model) {
-                    return !$model->isNewRecord && !empty($model->imagem);
-                },
-                'extensions' => 'jpg, jpeg, png',
-                'maxSize' => 1024 * 1024 * 2,
-            ],
+    ['uploadFicheiro'],
+    'file',
+    'skipOnEmpty' => false,
+    'extensions' => 'jpg, jpeg, png',
+    'maxSize' => 1024 * 1024 * 2,
+    'when' => function ($model) {
+        return $model->isNewRecord;
+    },
+    'whenClient' => "function (attribute, value) {
+        return $('#produto-id_produto').val() === '';
+    }",
+    'message' => 'Por favor, envie uma imagem do produto.',
+],
+
         ];
     }
 

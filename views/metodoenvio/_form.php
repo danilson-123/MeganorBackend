@@ -3,13 +3,30 @@
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 use yii\widgets\Pjax;
+use app\models\Funcionario;
+use app\models\Permissao;
 
-$perfil = Yii::$app->user->identity->perfil ?? null;
+$usuario = \app\models\Funcionario::find()
+    ->with('permissaos')
+    ->where(['id_funcionario' => Yii::$app->user->identity->id])
+    ->one();
 
-if ($perfil !== 'gerente') {
-    echo "<div class='alert alert-danger text-center mt-5'>Apenas o gerente pode editar métodos de envio.</div>";
-    return;
+$perfil = $usuario->perfil ?? null;
+$temPermissaoCriar = $usuario && $usuario->temPermissao(\app\models\Permissao::METODOENVIO_CRIAR);
+$temPermissaoAtualizar = $usuario && $usuario->temPermissao(\app\models\Permissao::METODOENVIO_ATUALIZAR);
+
+if ($model->isNewRecord) {
+    if ($perfil !== 'gerente' && !$temPermissaoCriar) {
+        echo "<div class='alert alert-danger text-center mt-5'>Apenas gerentes ou funcionários com permissão podem criar métodos de envio.</div>";
+        return;
+    }
+} else {
+    if ($perfil !== 'gerente' && !$temPermissaoAtualizar) {
+        echo "<div class='alert alert-danger text-center mt-5'>Apenas gerentes ou funcionários com permissão podem atualizar métodos de envio.</div>";
+        return;
+    }
 }
+
 ?>
 
 <?php Pjax::begin(['id' => 'pjax-metodoenvio-form', 'enablePushState' => false]); ?>

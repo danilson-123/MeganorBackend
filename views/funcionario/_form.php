@@ -3,11 +3,32 @@
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 use yii\widgets\Pjax;
+use app\models\Funcionario;
+use app\models\Permissao;
 
-$perfil = Yii::$app->user->identity->perfil ?? null;
-if ($perfil !== 'gerente') {
-    echo "<div class='alert alert-danger text-center mt-5'>Acesso negado. Apenas gerentes podem cadastrar funcionários.</div>";
-    return;
+// Usuário logado
+$usuario = Funcionario::find()
+    ->with('permissaos')
+    ->where(['id_funcionario' => Yii::$app->user->identity->id])
+    ->one();
+
+$perfil = $usuario->perfil ?? null;
+$temPermissaoAtualizar = $usuario && $usuario->temPermissao(Permissao::FUNCIONARIO_ATUALIZAR);
+$temPermissaoCriar = $usuario && $usuario->temPermissao(Permissao::FUNCIONARIO_CRIAR);
+
+// Bloco de controle de acesso
+if ($model->isNewRecord) {
+    // Criação: precisa ser gerente ou ter permissão FUNCIONARIO_CRIAR
+    if ($perfil !== 'gerente' && !$temPermissaoCriar) {
+        echo "<div class='alert alert-danger text-center mt-5'>Acesso negado. Apenas gerentes ou funcionários com permissão podem criar funcionários.</div>";
+        return;
+    }
+} else {
+    // Atualização: mantém como já estava
+    if ($perfil !== 'gerente' && !$temPermissaoAtualizar) {
+        echo "<div class='alert alert-danger text-center mt-5'>Acesso negado. Apenas gerentes ou funcionários com permissão de atualização podem editar funcionários.</div>";
+        return;
+    }
 }
 ?>
 

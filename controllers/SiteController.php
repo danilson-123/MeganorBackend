@@ -121,12 +121,6 @@ class SiteController extends Controller
      */
     public function actionLogout()
     {
-        // Auditoria de logout
-        if (!Yii::$app->user->isGuest) {
-            $username = Yii::$app->user->identity->username ?? 'desconhecido';
-            $perfil = Yii::$app->user->identity->perfil ?? 'n/a';
-            \app\components\Auditoria::registrar('Logout', "Usuário: $username ($perfil)");
-        }
     
         Yii::$app->user->logout();
     
@@ -135,6 +129,11 @@ class SiteController extends Controller
 
     public function actionPedirRedefinicao()
 {
+    //blockear funcionarios garantindo segurança
+    $perfil = Yii::$app->user->identity->perfil ?? null;
+    if (in_array($perfil, ['gerente', 'secretario'])) {
+        throw new \yii\web\ForbiddenHttpException('Funcionários não têm permissão para redefinir a palavra-passe.');
+    }
     $modelo = new PedidoRedefinirSenhaForm();
 
     if ($modelo->load(Yii::$app->request->post()) && $modelo->enviarEmail()) {
@@ -147,6 +146,11 @@ class SiteController extends Controller
 
 public function actionRedefinirSenha($token)
 {
+    //blockear funcionarios
+     $perfil = Yii::$app->user->identity->perfil ?? null;
+    if (in_array($perfil, ['gerente', 'secretario'])) {
+        throw new \yii\web\ForbiddenHttpException('Funcionários não têm permissão para redefinir a palavra-passe.');
+    }
     try {
         $modelo = new RedefinirSenhaForm($token);
     } catch (\yii\web\BadRequestHttpException $e) {

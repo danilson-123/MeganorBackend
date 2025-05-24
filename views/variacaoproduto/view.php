@@ -16,9 +16,7 @@ $variacoesDoProduto = Variacaoproduto::find()
     ->where(['id_produto' => $model->id_produto])
     ->all();
 
-// Agrupar cores e tamanhos únicos
 $coresDisponiveis = array_unique(array_filter(ArrayHelper::getColumn($variacoesDoProduto, 'cor')));
-$tamanhosDisponiveis = array_unique(array_filter(ArrayHelper::getColumn($variacoesDoProduto, 'tamanho')));
 ?>
 
 <div class="variacaoproduto-view container mt-4">
@@ -51,21 +49,29 @@ $tamanhosDisponiveis = array_unique(array_filter(ArrayHelper::getColumn($variaco
                         <td><?= implode(', ', array_map([Html::class, 'encode'], $coresDisponiveis)) ?></td>
                     </tr>
                     <tr>
-                        <th>Tamanhos disponíveis:</th>
-                        <td><?= implode(', ', array_map([Html::class, 'encode'], $tamanhosDisponiveis)) ?></td>
-                    </tr>
-                    <tr>
                         <th>Produto:</th>
                         <td><?= Html::encode($model->produto->nome ?? '-') ?></td>
                     </tr>
                 </table>
 
-                <div class="mt-3">
-                    <?php if ($perfil === 'gerente'): ?>
-                        <?= Html::a('Atualizar Variação', ['atualizar', 'id' => $model->id_variacao], ['class' => 'btn btn-primary me-2']) ?>
+                <div class="mt-3 d-flex gap-2">
+                    <?php if (in_array($perfil, ['gerente', 'secretario'])): ?>
+                        <?= Html::a('Atualizar Variação', ['update', 'id' => $model->id_variacao], ['class' => 'btn btn-primary']) ?>
                     <?php endif; ?>
+
+                    <?php if ($perfil === 'gerente'): ?>
+                        <?= Html::a('Remover', ['delete', 'id' => $model->id_variacao], [
+                            'class' => 'btn btn-danger',
+                            'data' => [
+                                'confirm' => 'Tem certeza de que deseja remover esta variação?',
+                                'method' => 'post',
+                            ],
+                        ]) ?>
+                    <?php endif; ?>
+
                     <?= Html::a('Voltar à Lista', ['index'], ['class' => 'btn btn-secondary']) ?>
                 </div>
+
             </div>
         </div>
     </div>

@@ -14,7 +14,7 @@ if ($perfil !== 'gerente') {
     $this->params['breadcrumbs'][] = $this->title;
 }
 
-if ($perfil === 'secretario') {
+if (in_array($perfil, ['gerente', 'secretario'])) {
     $this->blocks['headerButtons'] = Html::a('Criar Variação', ['variacaoproduto/criar'], ['class' => 'btn-criar']);
 }
 ?>
@@ -76,7 +76,6 @@ if ($perfil === 'secretario') {
             ];
         }
         $variacoesAgrupadas[$idProduto]['cores'][] = $variacao->cor;
-        $variacoesAgrupadas[$idProduto]['tamanhos'][] = $variacao->tamanho;
     }
     ?>
 
@@ -104,7 +103,6 @@ if ($perfil === 'secretario') {
 
                         <p class="card-text text-muted small descricao-limitada">
                             <strong>Cores:</strong> <?= Html::encode($cores) ?><br>
-                            <strong>Tamanhos:</strong> <?= Html::encode($tamanhos) ?>
                         </p>
 
                         <p class="card-text"><strong>Categoria:</strong> <?= Html::encode($produto->categoria->nome ?? 'Sem categoria') ?></p>

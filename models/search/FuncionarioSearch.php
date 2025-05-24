@@ -14,9 +14,7 @@ class FuncionarioSearch extends Funcionario
 {
     public $filtroStatus;  
     public $filtroPerfil;
-    /**
-     * {@inheritdoc}
-     */
+
     public function rules()
     {
         return [
@@ -25,63 +23,56 @@ class FuncionarioSearch extends Funcionario
         ];
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function scenarios()
     {
-        // bypass scenarios() implementation in the parent class
         return Model::scenarios();
     }
 
-    /**
-     * Creates data provider instance with search query applied
-     *
-     * @param array $params
-     * @param string|null $formName Form name to be used into `->load()` method.
-     *
-     * @return ActiveDataProvider
-     */
-   public function search($params, $formName = null)
-{
-    $query = Funcionario::find()
-        ->with(['logalteracoes', 'notificacaos']); 
+    public function search($params, $formName = null)
+    {
+        $query = Funcionario::find()
+            ->with(['logalteracoes', 'notificacaos']);
 
-    // Restrição para secretários: só vê o próprio registro
-   if (Yii::$app->user->identity->perfil === Funcionario::PERFIL_SECRETARIO) {
-    $query->andWhere(['id_funcionario' => Yii::$app->user->identity->id]);
-}
+        // Restrição para secretários: só vê o próprio registro, a menos que tenha permissão
+        if (Yii::$app->user->identity->perfil === Funcionario::PERFIL_SECRETARIO) {
+            $usuario = Funcionario::find()
+                ->with('permissaos')
+                ->where(['id_funcionario' => Yii::$app->user->identity->id])
+                ->one();
 
+            if (!$usuario || !$usuario->temPermissao(\app\models\Permissao::FUNCIONARIO_ATUALIZAR)) {
+                $query->andWhere(['id_funcionario' => $usuario->id_funcionario ?? 0]);
+            }
+        }
 
-    $dataProvider = new ActiveDataProvider([
-        'query' => $query,
-    ]);
+        $dataProvider = new ActiveDataProvider([
+            'query' => $query,
+        ]);
 
-    $this->load($params, $formName);
+        $this->load($params, $formName);
 
-    if (!$this->validate()) {
+        if (!$this->validate()) {
+            return $dataProvider;
+        }
+
+        // grid filtering conditions
+        $query->andFilterWhere([
+            'id_funcionario' => $this->id_funcionario,
+            'ativo' => $this->ativo,
+        ]);
+
+        $query->andFilterWhere(['like', 'nome', $this->nome])
+            ->andFilterWhere(['like', 'email', $this->email])
+            ->andFilterWhere(['like', 'perfil', $this->perfil]);
+
+        if ($this->filtroStatus !== null && $this->filtroStatus !== '') {
+            $query->andWhere(['ativo' => $this->filtroStatus]);
+        }
+
+        if ($this->filtroPerfil !== null && $this->filtroPerfil !== '') {
+            $query->andWhere(['perfil' => $this->filtroPerfil]);
+        }
+
         return $dataProvider;
     }
-
-    // grid filtering conditions
-    $query->andFilterWhere([
-        'id_funcionario' => $this->id_funcionario,
-        'ativo' => $this->ativo,
-    ]);
-
-    $query->andFilterWhere(['like', 'nome', $this->nome])
-        ->andFilterWhere(['like', 'email', $this->email])
-        ->andFilterWhere(['like', 'perfil', $this->perfil]);
-
-    if ($this->filtroStatus !== null && $this->filtroStatus !== '') {
-        $query->andWhere(['ativo' => $this->filtroStatus]);
-    }
-
-    if ($this->filtroPerfil !== null && $this->filtroPerfil !== '') {
-        $query->andWhere(['perfil' => $this->filtroPerfil]);
-    }
-
-    return $dataProvider;
-}
-
 }

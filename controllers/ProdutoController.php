@@ -82,22 +82,27 @@ class ProdutoController extends Controller
         if ($this->request->isPost && $model->load($this->request->post())) {
             $model->uploadFicheiro = \yii\web\UploadedFile::getInstance($model, 'uploadFicheiro');
 
-            // Primeiro validamos todos os campos antes do upload
             if ($model->validate()) {
-                // Se houver upload, processa imagem
-                if ($model->uploadFicheiro) {
-                    $webpPath = $model->saveWebpImage($model->uploadFicheiro);
-                    if ($webpPath) {
-                        $model->imagem = $webpPath;
-                        Auditoria::registrar('Upload de imagem do produto', 'Produto temporário | Ficheiro: ' . $model->imagem);
-                    }
-                }
+    if ($model->uploadFicheiro) {
+        $webpPath = $model->saveWebpImage($model->uploadFicheiro);
+        if ($webpPath) {
+            $model->imagem = $webpPath;
+            Auditoria::registrar('Upload de imagem do produto', 'Produto temporário | Ficheiro: ' . $model->imagem);
+        }
+    }
 
-                if ($model->save()) {
-                    Auditoria::registrar('Criação de produto', 'ID: ' . $model->id_produto);
-                    return $this->redirect(['view', 'id' => $model->id_produto]);
-                }
-            }
+    if ($model->save()) {
+        Auditoria::registrar('Criação de produto', 'ID: ' . $model->id_produto);
+        Yii::$app->session->setFlash('success', 'Produto criado com sucesso!');
+        return $this->redirect(['view', 'id' => $model->id_produto]);
+    } else {
+        Yii::error('Erro ao salvar produto: ' . json_encode($model->getErrors()), __METHOD__);
+        Yii::$app->session->setFlash('error', 'Erro ao salvar produto.');
+    }
+} else {
+    Yii::$app->session->setFlash('error', 'Erro de validação nos dados.');
+}
+
         }
 
         if (Yii::$app->request->isPjax) {

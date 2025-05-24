@@ -171,30 +171,11 @@ class AvaliacaoController extends Controller
      * @return string|\yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionUpdate($id)
+public function actionUpdate($id)
 {
-    $model = $this->findModel($id); // Primeiro carrega o model
-
-    // Cliente não pode atualizar, apenas gerente e secretário
-    if (
-        Yii::$app->user->identity->perfil === 'cliente' &&
-        $model->id_cliente !== Yii::$app->user->identity->id
-    ) {
-        throw new ForbiddenHttpException('Você não tem permissão para atualizar esta avaliação.');
-    }
-
-    if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-        return $this->redirect(['view', 'id' => $model->id_avaliacao]);
-    }
-
-    if (Yii::$app->request->isPjax) {
-        return $this->renderPartial('_form', ['model' => $model]);
-    }
-    
-    return $this->render('update', [
-        'model' => $model,
-    ]);
+    throw new \yii\web\ForbiddenHttpException('A atualização de avaliações não é permitida.');
 }
+
 
     
 

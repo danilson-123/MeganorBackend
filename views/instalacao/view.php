@@ -69,9 +69,10 @@ $this->params['breadcrumbs'][] = $this->title;
 
                 <!-- Botões -->
                 <div class="mt-3">
-                    <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
-                        <?= Html::a('Atualizar', ['atualizar', 'id' => $model->id_instalacao], ['class' => 'btn btn-primary me-2']) ?>
-                    <?php endif; ?>
+                  <?php if (in_array($perfil, ['secretario', 'gerente']) && strtolower($model->status) !== 'concluida'): ?>
+    <?= Html::a('Atualizar', ['atualizar', 'id' => $model->id_instalacao], ['class' => 'btn btn-primary me-2']) ?>
+<?php endif; ?>
+
                     <?php if ($perfil === 'gerente'): ?>
                         <?= Html::a('Remover', ['remover', 'id' => $model->id_instalacao], [
                             'class' => 'btn btn-danger me-2',

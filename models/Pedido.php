@@ -60,6 +60,10 @@ class Pedido extends \yii\db\ActiveRecord
             }, 'whenClient' => "function (attribute, value) {
                 return $('#user-perfil').val() === 'cliente';
             }", 'message' => 'Este campo é obrigatório para clientes.'],
+            [['id_envio'], 'required', 'when' => function ($model) {
+    return $model->status === 'Enviado';
+}, 'message' => 'Selecione o método de envio ao escolher o status Enviado.']
+
         ];
     }
     public function beforeValidate()
@@ -69,6 +73,7 @@ class Pedido extends \yii\db\ActiveRecord
             $this->pagamento_confirmado = 0;
             $this->data_confirmacao_pagamento = null;
         }
+        
     
         return parent::beforeValidate();
     }
@@ -171,6 +176,18 @@ class Pedido extends \yii\db\ActiveRecord
             'data_confirmacao_pagamento' => 'Data Confirmacao Pagamento',
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',
+            ['id_endereco', function ($attribute) {
+             if (Yii::$app->user->identity->perfil === 'cliente') {
+             $pertence = \app\models\Endereco::find()
+             ->where(['id_endereco' => $this->$attribute, 'id_cliente' => Yii::$app->user->identity->id])
+             ->exists();
+
+               if (!$pertence) {
+               $this->addError($attribute, 'Este endereço não pertence a você.');
+             }
+             }
+          }],
+
         ];
     }
     public static function getStatusList($statusAtual = null)
@@ -236,7 +253,7 @@ class Pedido extends \yii\db\ActiveRecord
         Yii::$app->mailer->compose()
             ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
             ->setTo($func->email)
-            ->setSubject("⚠️ Produto indisponivel no momento: {$nomeProduto}")  // pode manter assim ou alterar para "Disponibilidade baixa"
+            ->setSubject("⚠️ Produto indisponivel no momento: {$nomeProduto}")  
             ->setTextBody("Olá {$func->nome},\n\n{$mensagem}\n\nAcesse o sistema para mais detalhes.")
             ->send();
     }

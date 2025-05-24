@@ -7,13 +7,17 @@ use yii\widgets\Pjax;
 use yii\grid\GridView;
 use yii\grid\ActionColumn;
 use app\models\Permissao;
+use app\models\search\PermissaoSearch;
+
+/** @var yii\web\View $this */
+/** @var app\models\search\PermissaoSearch $searchModel */
+/** @var yii\data\ActiveDataProvider $dataProvider */
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
 $this->title = 'Permissões';
 $this->params['breadcrumbs'][] = $this->title;
 
-// Botão no topo (navbar)
 if ($perfil === 'gerente') {
     $this->blocks['headerButtons'] = Html::a('Nova Permissão', ['permissao/criar'], ['class' => 'btn-criar']);
 }
@@ -21,17 +25,14 @@ if ($perfil === 'gerente') {
 
 <div class="permissao-index container">
 
-    <!-- Título -->
     <h1 class="mb-4 text-center text-uppercase" style="color: #000; font-weight: bold;">
         <?= Html::encode($this->title) ?>
     </h1>
 
-    <!-- Botão hambúrguer (mobile) -->
     <button class="btn btn-outline-dark mb-3 d-md-none" type="button" id="toggle-filtros">
         <i class="bi bi-list"></i> Filtros
     </button>
 
-    <!-- Filtros -->
     <div id="filtros-container" class="card card-body mb-3 d-none d-md-block">
         <?php $form = ActiveForm::begin([
             'method' => 'get',
@@ -39,33 +40,34 @@ if ($perfil === 'gerente') {
         ]); ?>
 
         <div class="row">
-            <div class="col-md-4">
-                <?= $form->field($searchModel, 'filtro_geral')->dropDownList([
-                    '' => 'Todas as Permissões',
-                    'atribuidas' => 'Somente Permissões Atribuídas',
-                    'livres' => 'Somente Permissões Livres',
-                    'gerir_produtos' => 'Permissões: Gerir Produtos',
-                    'gerir_encomendas' => 'Permissões: Gerir Encomendas',
-                    'ultimos_7' => 'Criadas nos Últimos 7 Dias',
-                    'ultimos_30' => 'Criadas nos Últimos 30 Dias',
-                ], ['prompt' => 'Escolha um filtro'])->label('Filtro Geral') ?>
+            <div class="col-md-6">
+                <?= $form->field($searchModel, 'descricao')
+                    ->dropDownList(PermissaoSearch::permissoesExistentes(), [
+                        'prompt' => 'Todas as Permissões',
+                    ])->label('Permissão') ?>
+            </div>
+
+            <div class="col-md-6">
+                <?= $form->field($searchModel, 'id_funcionario')
+                    ->dropDownList(PermissaoSearch::funcionariosComPermissao(), [
+                        'prompt' => 'Todos os Funcionários',
+                    ])->label('Funcionário') ?>
             </div>
         </div>
 
         <div class="form-group mt-2">
-            <?= Html::submitButton('Aplicar Filtro', ['class' => 'btn-criar']) ?>
+            <?= Html::submitButton('Aplicar Filtros', ['class' => 'btn-criar']) ?>
             <?= Html::a('Limpar Filtros', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
         </div>
 
         <?php ActiveForm::end(); ?>
     </div>
 
-    <!-- Tabela -->
     <?php Pjax::begin(['id' => 'pjax-permissao-grid']); ?>
     <div class="table-responsive shadow-sm border border-dark rounded">
         <?= GridView::widget([
             'dataProvider' => $dataProvider,
-            'filterModel' => null, // ← Removido filtro individual por coluna
+            'filterModel' => null,
             'tableOptions' => ['class' => 'table table-striped table-bordered mb-0'],
             'columns' => [
                 ['class' => 'yii\grid\SerialColumn'],
@@ -76,9 +78,7 @@ if ($perfil === 'gerente') {
                 ],
                 [
                     'label' => 'Funcionário',
-                    'value' => function ($model) {
-                        return Html::encode($model->funcionario->nome ?? '(não atribuído)');
-                    },
+                    'value' => fn($model) => Html::encode($model->funcionario->nome ?? '(não atribuído)'),
                     'format' => 'raw',
                     'contentOptions' => ['style' => 'white-space: nowrap;'],
                 ],
@@ -102,7 +102,6 @@ if ($perfil === 'gerente') {
 
 <!-- Estilo -->
 <style>
-/* Botão criar */
 .btn-criar {
     background-color: #dc3545;
     color: white;
@@ -116,8 +115,6 @@ if ($perfil === 'gerente') {
     background-color: #c82333;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
-
-/* Botão "ver" */
 .btn-ver {
     background-color: #dc3545;
     color: white;
@@ -133,8 +130,6 @@ if ($perfil === 'gerente') {
     color: white;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
-
-/* Tabela */
 .table thead {
     background-color: #f8f9fa;
     font-weight: bold;
@@ -143,15 +138,20 @@ if ($perfil === 'gerente') {
     vertical-align: middle !important;
     font-size: 0.95rem;
 }
-
-/* Card filtros */
+.table thead th a {
+    color: #000 !important;
+    text-decoration: none !important;
+    font-weight: bold;
+}
+.table thead th a:hover {
+    color: #000 !important;
+    text-decoration: none !important;
+}
 #filtros-container.card {
     border: 2px solid #000;
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
-
-/* Inputs hover/focus */
 #filtros-container input,
 #filtros-container select {
     border: 1px solid #ccc;
@@ -169,18 +169,6 @@ if ($perfil === 'gerente') {
     outline: none;
     box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
 }
-/* Remover azul e sublinhado das colunas ordenáveis */
-.table thead th a {
-    color: #000 !important;
-    text-decoration: none !important;
-    font-weight: bold;
-}
-
-.table thead th a:hover {
-    color: #000 !important;
-    text-decoration: none !important;
-}
-
 </style>
 
 <!-- Script toggle filtros mobile -->

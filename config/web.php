@@ -10,6 +10,7 @@ $config = [
     'id' => 'basic',
     'basePath' => dirname(__DIR__),
     'bootstrap' => ['log'],
+    'timeZone' => 'Europe/Lisbon',
     'aliases' => [
         '@bower' => '@vendor/bower-asset',
         '@npm'   => '@vendor/npm-asset',
@@ -32,6 +33,25 @@ $config = [
         'user' => [
             'identityClass' => 'app\models\User',
             'enableAutoLogin' => true,
+             'on afterLogin' => function ($event) {
+        $user = $event->identity;
+
+        // Ação apenas para clientes
+        if ($user->perfil === 'cliente') {
+            $cliente = \app\models\Cliente::findOne(['id_cliente' => $user->id]);
+
+            if ($cliente) {
+                // Desativar se último acesso foi há mais de 3 meses
+                if ($cliente->ultimo_acesso && strtotime($cliente->ultimo_acesso) < strtotime('-3 months')) {
+                    $cliente->ativo = 0;
+                }
+
+                // Atualiza o último acesso para agora
+                $cliente->ultimo_acesso = date('Y-m-d H:i:s');
+                $cliente->save(false); // salvar sem validação
+               }
+            }
+            },
         ],
         'errorHandler' => [
             'errorAction' => 'site/error',

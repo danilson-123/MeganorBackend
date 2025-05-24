@@ -13,7 +13,7 @@ $this->params['breadcrumbs'][] = $this->title;
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
 // Botão no topo (headerButtons)
-if ($perfil === 'gerente') {
+if (in_array($perfil, ['gerente', 'secretario'])) {
     $this->blocks['headerButtons'] = Html::a(
         'Criar Método de Pagamento',
         ['metodopagamento/criar'],

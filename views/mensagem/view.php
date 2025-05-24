@@ -65,24 +65,23 @@ $this->params['breadcrumbs'][] = $this->title;
 
                 <!-- Botões -->
                 <div class="text-center mt-4">
-                    <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
-                       
-                        <?= Html::a('Remover', ['remover', 'id' => $model->id_mensagem], [
-                            'class' => 'btn btn-danger me-2',
-                            'data' => [
-                                'confirm' => 'Tem certeza que deseja excluir esta mensagem?',
-                                'method' => 'post',
-                            ],
-                        ]) ?>
-                    <?php endif; ?>
-                    <?= Html::a('Voltar à Lista', ['index'], ['class' => 'btn btn-secondary']) ?>
-                </div>
+    <?php if (in_array($perfil, ['secretario', 'gerente']) && !$model->respondido): ?>
+        <?= Html::a('Responder', ['responder', 'id' => $model->id_mensagem], ['class' => 'btn btn-primary d-inline-block me-2']) ?>
+    <?php endif; ?>
 
-                <?php if (in_array($perfil, ['secretario', 'gerente']) && !$model->respondido): ?>
-                    <div class="text-center mt-3">
-                        <?= Html::a('Responder', ['responder', 'id' => $model->id_mensagem], ['class' => 'btn btn-success']) ?>
-                    </div>
-                <?php endif; ?>
+    <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
+        <?= Html::a('Remover', ['remover', 'id' => $model->id_mensagem], [
+            'class' => 'btn btn-danger d-inline-block me-2',
+            'data' => [
+                'confirm' => 'Tem certeza que deseja excluir esta mensagem?',
+                'method' => 'post',
+            ],
+        ]) ?>
+    <?php endif; ?>
+
+    <?= Html::a('Voltar à Lista', ['index'], ['class' => 'btn btn-secondary d-inline-block']) ?>
+</div>
+
             </div>
         </div>
     </div>

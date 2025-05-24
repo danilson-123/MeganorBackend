@@ -6,8 +6,6 @@ use yii\widgets\Pjax;
 
 ?>
 
-<?php Pjax::begin(['id' => 'pjax-variacao-form', 'enablePushState' => false]); ?>
-
 <div class="d-flex justify-content-center align-items-center" style="min-height: 90vh;">
     <div class="card p-4 shadow" style="width: 100%; max-width: 600px; border-radius: 12px; border: 2px solid black;">
 
@@ -29,10 +27,6 @@ use yii\widgets\Pjax;
 
         <?= $form->field($model, 'cor')->textInput(['maxlength' => true, 'placeholder' => 'Cor']) ?>
 
-        <?= $form->field($model, 'tamanho')->textInput(['maxlength' => true, 'placeholder' => 'Tamanho']) ?>
-
-        <?= $form->field($model, 'marca')->textInput(['maxlength' => true, 'placeholder' => 'Marca']) ?>
-
         <div class="form-group text-center mt-4">
             <?= Html::submitButton('Salvar', ['class' => 'btn btn-sm btn-salvar px-4']) ?>
         </div>
@@ -41,8 +35,6 @@ use yii\widgets\Pjax;
 
     </div>
 </div>
-
-<?php Pjax::end(); ?>
 
 <style>
 .btn-salvar {

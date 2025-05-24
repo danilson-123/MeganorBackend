@@ -13,12 +13,12 @@ use yii\filters\AccessControl;
 
 class LogalteracoesController extends Controller
 {
-    public function behaviors()
+      public function behaviors()
     {
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['index', 'view', 'create', 'update', 'delete'],
+                'only' => ['index', 'view', 'delete'], // 🔧 create/update removidos aqui
                 'rules' => [
                     [
                         'allow' => true,
@@ -27,7 +27,7 @@ class LogalteracoesController extends Controller
                     ],
                     [
                         'allow' => true,
-                        'actions' => ['create', 'update', 'delete'],
+                        'actions' => ['delete'],
                         'roles' => ['gerente'],
                     ],
                 ],
@@ -59,45 +59,15 @@ class LogalteracoesController extends Controller
     }
 
     public function actionCreate()
-    {
-        if (Yii::$app->user->identity->perfil !== 'gerente') {
-            throw new ForbiddenHttpException('Apenas gerentes podem criar logs de alterações.');
-        }
+{
+    throw new \yii\web\ForbiddenHttpException('A criação manual de logs não é permitida. O sistema registra automaticamente.');
+}
 
-        $model = new Logalteracoes();
-        $model->data = date('Y-m-d H:i:s');
-        $model->id_funcionario = Yii::$app->user->identity->id;
+public function actionUpdate($id)
+{
+    throw new \yii\web\ForbiddenHttpException('A edição manual de logs não é permitida. O sistema registra automaticamente.');
+}
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id_log]);
-        }
-
-        if (Yii::$app->request->isPjax) {
-            return $this->renderPartial('_form', ['model' => $model]);
-        }
-
-        return $this->render('create', ['model' => $model]);
-    }
-
-    public function actionUpdate($id)
-    {
-        if (Yii::$app->user->identity->perfil !== 'gerente') {
-            throw new ForbiddenHttpException('Apenas gerentes podem editar logs.');
-        }
-
-        $model = $this->findModel($id);
-
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id_log]);
-        }
-
-        if (Yii::$app->request->isPjax) {
-            return $this->renderPartial('_form', ['model' => $model]);
-        }
-
-
-        return $this->render('update', ['model' => $model]);
-    }
 
     public function actionDelete($id)
     {

@@ -12,10 +12,6 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
 $this->title = 'Logs de Alterações';
 $this->params['breadcrumbs'][] = $this->title;
-
-if ($perfil === 'gerente') {
-    $this->blocks['headerButtons'] = Html::a('Criar Log', ['logalteracoes/criar'], ['class' => 'btn-criar']);
-}
 ?>
 
 <div class="logalteracoes-index container">
@@ -39,7 +35,6 @@ if ($perfil === 'gerente') {
     <?= $form->field($searchModel, 'filtroEntidade')->dropDownList([
         '' => 'Todos os Registros',
         'sistema' => 'Logs do Sistema',
-        'cliente' => 'Logs de Cliente',
         'logistica' => 'Logs de Logística',
         'administrativa' => 'Administrativa',
     ], ['prompt' => 'Escolha'])->label('Filtrar por Entidade') ?>

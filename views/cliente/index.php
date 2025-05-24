@@ -33,30 +33,35 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
         ]); ?>
 
         <div class="row">
-            <div class="col-md-4">
-                <?= $form->field($searchModel, 'filtroAvancado')->dropDownList([
-                    '' => 'Todos os Clientes',
-                    'ativos' => 'Clientes Ativos',
-                    'inativos' => 'Clientes Inativos',
-                    'mais_compras' => 'Clientes com Mais Compras',
-                    'enviaram_mensagem' => 'Clientes que Enviaram Mensagem',
-                ], ['prompt' => 'Escolha'])->label('Filtro Avançado') ?>
-            </div>
+    <div class="col-md-3">
+        <?= $form->field($searchModel, 'id_cliente')->input('number')->label('ID do Cliente') ?>
+    </div>
+    <div class="col-md-3">
+        <?= $form->field($searchModel, 'filtroAvancado')->dropDownList([
+            '' => 'Todos os Clientes',
+            'ativos' => 'Clientes Ativos',
+            'inativos' => 'Clientes Inativos',
+            'mais_compras' => 'Clientes com Mais Compras',
+            'enviaram_mensagem' => 'Clientes que Enviaram Mensagem',
+        ], ['prompt' => 'Escolha'])->label('Filtro Avançado') ?>
+    </div>
+    <div class="col-md-3">
+        <?= $form->field($searchModel, 'data_registo_inicio')->input('date')->label('Registo De:') ?>
+    </div>
+    <div class="col-md-3">
+        <?= $form->field($searchModel, 'data_registo_fim')->input('date')->label('Registo Até:') ?>
+    </div>
+</div>
 
-            <div class="col-md-3">
-                <?= $form->field($searchModel, 'data_registo_inicio')->input('date')->label('Registo De:') ?>
-            </div>
-            <div class="col-md-3">
-                <?= $form->field($searchModel, 'data_registo_fim')->input('date')->label('Registo Até:') ?>
-            </div>
+<div class="row">
+    <div class="col-md-3">
+        <?= $form->field($searchModel, 'ultimo_acesso_inicio')->input('date')->label('Último Acesso De:') ?>
+    </div>
+    <div class="col-md-3">
+        <?= $form->field($searchModel, 'ultimo_acesso_fim')->input('date')->label('Último Acesso Até:') ?>
+    </div>
+</div>
 
-            <div class="col-md-3">
-                <?= $form->field($searchModel, 'ultimo_acesso_inicio')->input('date')->label('Último Acesso De:') ?>
-            </div>
-            <div class="col-md-3">
-                <?= $form->field($searchModel, 'ultimo_acesso_fim')->input('date')->label('Último Acesso Até:') ?>
-            </div>
-        </div>
 
         <div class="form-group mt-2">
             <?= Html::submitButton('Aplicar Filtro', ['class' => 'btn-criar']) ?>

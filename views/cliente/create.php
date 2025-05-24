@@ -8,10 +8,17 @@ use yii\helpers\Url;
 /** @var app\models\Cliente $model */
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
-if ($perfil !== 'gerente') {
-    echo "<div class='alert alert-danger'>Apenas o gerente pode criar clientes.</div>";
+if (Yii::$app->user->isGuest) {
+    echo "<div class='alert alert-danger'>Você precisa estar autenticado para acessar.</div>";
     return;
 }
+
+// Em create.php: permitir apenas não autenticados
+if (Yii::$app->controller->action->id === 'create' && !Yii::$app->user->isGuest) {
+    echo "<div class='alert alert-danger'>Apenas visitantes podem criar uma conta.</div>";
+    return;
+}
+
 
 
 $this->title = 'Criar Cliente';

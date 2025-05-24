@@ -1,7 +1,7 @@
 <?php
 
 namespace app\models;
-
+use yii\db\ActiveRecord;
 use Yii;
 
 /**
@@ -15,6 +15,10 @@ use Yii;
  */
 class Permissao extends \yii\db\ActiveRecord
 {
+ const FUNCIONARIO_CRIAR = 'funcionarioCriar';
+ const FUNCIONARIO_ATUALIZAR = 'funcionarioAtualizar';
+ const METODOENVIO_CRIAR = 'metodoenvioCriar';
+ const METODOENVIO_ATUALIZAR = 'metodoenvioAtualizar';
 
 
     /**
@@ -36,6 +40,16 @@ class Permissao extends \yii\db\ActiveRecord
             [['descricao'], 'string', 'max' => 100],
             [['id_funcionario'], 'exist', 'skipOnError' => true, 'targetClass' => Funcionario::class, 'targetAttribute' => ['id_funcionario' => 'id_funcionario']],
             [['descricao'], 'validatePermissaoUnica'],
+        ];
+    }
+
+      public static function getTiposDisponiveis()
+    {
+        return [
+            self::FUNCIONARIO_CRIAR => 'Criar Funcionário',
+            self::FUNCIONARIO_ATUALIZAR => 'Atualizar Funcionário',
+            self::METODOENVIO_CRIAR => 'Criar Método de Envio',
+            self::METODOENVIO_ATUALIZAR => 'Atualizar Método de Envio',
         ];
     }
 /**

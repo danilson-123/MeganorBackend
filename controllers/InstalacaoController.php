@@ -114,6 +114,9 @@ class InstalacaoController extends Controller
             throw new ForbiddenHttpException('Acesso negado.');
         }
     
+         if (strtolower($model->status) === 'concluida') {
+        throw new ForbiddenHttpException('Instalações concluídas não podem ser alteradas.');
+        }
         $statusAnterior = strtolower($model->status);
     
         if ($model->load(Yii::$app->request->post())) {

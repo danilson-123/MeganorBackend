@@ -25,7 +25,7 @@ class VariacaoprodutoSearch extends Variacaoproduto
     {
         return [
             [['id_variacao', 'id_produto'], 'integer'],
-            [['cor', 'tamanho', 'marca', 'nome_produto', 'marca_produto', 'categoria_nome'], 'safe'],
+            [['cor', 'nome_produto', 'categoria_nome', 'marca_produto'], 'safe'],
             [['disponivel'], 'boolean'],
         ];
     }
@@ -66,11 +66,9 @@ class VariacaoprodutoSearch extends Variacaoproduto
         ]);
 
         $query->andFilterWhere(['like', 'cor', $this->cor])
-            ->andFilterWhere(['like', 'tamanho', $this->tamanho])
-            ->andFilterWhere(['like', 'marca', $this->marca])
             ->andFilterWhere(['like', 'produto.nome', $this->nome_produto])
-            ->andFilterWhere(['like', 'produto.marca', $this->marca_produto])
-            ->andFilterWhere(['like', 'categoria.nome', $this->categoria_nome]);
+            ->andFilterWhere(['like', 'categoria.nome', $this->categoria_nome])
+            ->andFilterWhere(['like', 'produto.marca', $this->marca_produto]);
 
         if ($this->disponivel !== null && $this->disponivel !== '') {
             $query->andWhere(['produto.disponivel' => $this->disponivel]);

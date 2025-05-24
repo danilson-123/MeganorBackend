@@ -36,12 +36,11 @@ class Variacaoproduto extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['id_produto', 'cor', 'tamanho', 'marca'], 'default', 'value' => null],
+            [['id_produto', 'cor'], 'default', 'value' => null],
             [['id_produto'], 'integer'],
-            [['cor', 'tamanho'], 'string', 'max' => 50],
-            [['marca'], 'string', 'max' => 100],
+            [['cor'], 'string', 'max' => 50],
             [['id_produto'], 'exist', 'skipOnError' => true, 'targetClass' => Produto::class, 'targetAttribute' => ['id_produto' => 'id_produto']],
-            [['id_produto', 'cor', 'tamanho', 'marca'], 'unique', 'targetAttribute' => ['id_produto', 'cor', 'tamanho', 'marca'], 'message' => 'Essa combinação de variação já existe.'],
+            [['id_produto', 'cor'], 'unique', 'targetAttribute' => ['id_produto', 'cor'], 'message' => 'Essa variação já existe para esse produto.'],
         ];
     }
     public function beforeDelete()
@@ -71,11 +70,9 @@ class Variacaoproduto extends \yii\db\ActiveRecord
     public function attributeLabels()
     {
         return [
-            'id_variacao' => 'Id Variacao',
+            'id_variacao' => 'Id Variação',
             'id_produto' => 'Id Produto',
             'cor' => 'Cor',
-            'tamanho' => 'Tamanho',
-            'marca' => 'marca',
         ];
     }
 

@@ -106,23 +106,33 @@ foreach ($carrinho->itemcarrinhos as $item) {
 }
 $model->total = $total;
 
-    if ($model->load(Yii::$app->request->post()) && $model->save()) {
+   if ($model->load(Yii::$app->request->post())) {
+    // Validação extra: garantir que o endereço pertence ao cliente logado
+    $enderecoValido = \app\models\Endereco::find()
+        ->where(['id_endereco' => $model->id_endereco, 'id_cliente' => $idCliente])
+        ->exists();
 
+    if (!$enderecoValido) {
+        Yii::$app->session->setFlash('error', 'Você não pode usar um endereço que não lhe pertence.');
+        return $this->redirect(['create']);
+    }
+
+    if ($model->save()) {
         // Criar os itens do pedido a partir do carrinho
         foreach ($carrinho->itemcarrinhos as $item) {
             $itemPedido = new \app\models\Itempedido();
             $itemPedido->id_pedido = $model->id_pedido;
             $itemPedido->id_variacao = $item->id_variacao;
             $itemPedido->quantidade = $item->quantidade;
-    $itemPedido->preco_unitario = $item->variacao->produto->preco; 
+            $itemPedido->preco_unitario = $item->variacao->produto->preco;
             $itemPedido->save(false);
         }
 
-        // Limpar carrinho
         \app\models\Itemcarrinho::deleteAll(['id_carrinho' => $carrinho->id_carrinho]);
 
         return $this->redirect(['view', 'id' => $model->id_pedido]);
     }
+}
 
     return $this->render('create', ['model' => $model]);
 }
@@ -136,6 +146,10 @@ $model->total = $total;
         if ($perfil === 'cliente') {
             throw new ForbiddenHttpException('Clientes não podem atualizar pedidos.');
         }
+        //Impede acesso por URL se o status for finalizado
+    if (in_array($model->status, ['Entregue', 'Cancelado'])) {
+        throw new \yii\web\ForbiddenHttpException('Este pedido não pode mais ser modificado pois está Entregue ou Cancelado.');
+    }
     
         $anterior = $model->status;
         $model->updated_at = date('Y-m-d H:i:s');
@@ -179,7 +193,7 @@ $model->total = $total;
             $model->id_cliente = $model->getOldAttribute('id_cliente');
             $model->id_endereco = $model->getOldAttribute('id_endereco');
             $model->id_metodo = $model->getOldAttribute('id_metodo');
-            $model->id_envio = $model->getOldAttribute('id_envio');
+          //  $model->id_envio = $model->getOldAttribute('id_envio');
             $model->data_pedido = $model->getOldAttribute('data_pedido');
     
             if ($model->save()) {

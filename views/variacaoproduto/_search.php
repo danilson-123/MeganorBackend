@@ -31,8 +31,6 @@ if (!in_array($perfil, ['cliente', 'secretario', 'gerente'])) {
     ?>
 
     <?= $form->field($model, 'cor') ?>
-    <?= $form->field($model, 'tamanho') ?>
-    <?= $form->field($model, 'motor') ?>
 
     <div class="form-group">
         <?= Html::submitButton('Pesquisar', ['class' => 'btn btn-primary']) ?>

@@ -14,7 +14,8 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
 }
 ?>
 
-<?php Pjax::begin(['id' => 'pjax-produto-form', 'enablePushState' => false]); ?>
+<!-- Removi pjax  -->
+
 
 <div class="d-flex justify-content-center align-items-center" style="min-height: 90vh;">
     <div class="card p-4 shadow" style="width: 100%; max-width: 600px; border-radius: 12px; border: 2px solid black;">
@@ -64,7 +65,7 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
     </div>
 </div>
 
-<?php Pjax::end(); ?>
+<!-- Removi pjax  -->
 
 <style>
 .btn-salvar {

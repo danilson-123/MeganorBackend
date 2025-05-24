@@ -30,6 +30,18 @@ class ClienteController extends Controller
                         'allow' => true,
                         'roles' => ['gerente'],
                     ],
+                    [
+                        'allow' => true,
+                        'actions' => ['create'],
+                        'roles' => ['?'], // apenas visitantes
+                    ],
+                   [
+                        'allow' => true,
+                        'actions' => ['update'],
+                        'roles' => ['@'],
+                   ],
+
+
                 ],
             ],
             'verbs' => [
@@ -91,43 +103,37 @@ class ClienteController extends Controller
 }
 
 
-    public function actionCreate()
-    {
-        if (Yii::$app->user->identity->perfil !== 'gerente') {
-            throw new ForbiddenHttpException('Apenas o gerente pode criar clientes.');
-        }
-    
-        $model = new Cliente();
-    
-        if ($this->request->isPost && $model->load($this->request->post())) {
-    
-            // Aplica hashing de senha ANTES de salvar
-            $model->setPassword($model->senha);
-    
-            if ($model->save()) {
-                return $this->redirect(['view', 'id' => $model->id_cliente]);
-            }
-        }
-    
-        if (Yii::$app->request->isPjax) {
-            return $this->renderPartial('_form', ['model' => $model]);
-        }
-    
-        return $this->render('create', [
-            'model' => $model,
-        ]);
+  public function actionCreate()
+{
+    if (!Yii::$app->user->isGuest) {
+        throw new ForbiddenHttpException('Apenas utilizadores não autenticados podem criar uma conta.');
     }
-    
 
-    public function actionUpdate($id)
-    {
-        if (Yii::$app->user->identity->perfil !== 'gerente') {
-            throw new ForbiddenHttpException('Apenas o gerente pode atualizar clientes.');
+    $model = new Cliente();
+
+    if ($model->load(Yii::$app->request->post())) {
+        $model->setPassword($model->senha); // gera hash
+        if ($model->save()) {
+            return $this->redirect(['site/login']); // ou página de login
         }
+    }
 
+    return $this->render('create', [
+        'model' => $model,
+    ]);
+}
+
+    
+public function actionUpdate($id)
+{
+    $perfil = Yii::$app->user->identity->perfil ?? null;
+    $userId = Yii::$app->user->identity->id ?? null;
+
+    // Permitir se for cliente autenticado editando o próprio perfil
+    if ($perfil === 'cliente' && $userId == $id) {
         $model = $this->findModel($id);
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) { 
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             Auditoria::registrar('Atualização do cliente', 'ID: ' . $model->id_cliente);
             return $this->redirect(['view', 'id' => $model->id_cliente]);
         }
@@ -135,11 +141,16 @@ class ClienteController extends Controller
         if (Yii::$app->request->isPjax) {
             return $this->renderPartial('_form', ['model' => $model]);
         }
-        
+
         return $this->render('update', [
             'model' => $model,
         ]);
     }
+
+    // Caso contrário, negar acesso
+    throw new ForbiddenHttpException('Você não tem permissão para editar este cliente.');
+}
+
 
     public function actionDelete($id)
     {

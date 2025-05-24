@@ -11,7 +11,7 @@ $this->params['breadcrumbs'][] = 'Atualizar';
 ?>
 <?php Pjax::begin(['id' => 'pjax-update-pedido', 'enablePushState' => false]); ?>
 <div class="pedido-update">
-    <h1><?= Html::encode($this->title) ?></h1>
+  
     <?= $this->render('_form', ['model' => $model]) ?>
 </div>
 <?php Pjax::end(); ?>

@@ -14,7 +14,6 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
     return;
 }
 ?>
-<?php Pjax::begin(['id' => 'pjax-create-produto', 'enablePushState' => false]); ?>
 <div class="produto-create">
 
     <h1><?= Html::encode($this->title) ?></h1>
@@ -24,4 +23,3 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
     ]) ?>
 
 </div>
-<?php Pjax::end(); ?>

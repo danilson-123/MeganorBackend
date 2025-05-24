@@ -14,15 +14,27 @@ $perfisLista = Funcionario::optsPerfil();
 $this->title = 'Funcionários';
 $this->params['breadcrumbs'][] = $this->title;
 
-// Botão no topo (navbar) visível apenas para gerente
-if ($perfil === 'gerente') {
-    $this->blocks['headerButtons'] = Html::a('Criar Funcionário', ['funcionario/criar'], ['class' => 'btn-criar']);
+?>
+<?php
+$usuario = \app\models\Funcionario::findOne(Yii::$app->user->identity->id ?? null);
+$permiteCriar = $usuario && $usuario->temPermissao(\app\models\Permissao::FUNCIONARIO_CRIAR);
+$permiteAtualizar = $usuario && $usuario->temPermissao(\app\models\Permissao::FUNCIONARIO_ATUALIZAR);
+
+// Botão no topo (navbar) visível apenas para gerente ou com permissão
+if ($perfil === 'gerente' || $permiteCriar) {
+    $this->blocks['headerButtons'] = Html::a(
+        'Criar Funcionário',
+        ['create'],
+        ['class' => 'btn btn-danger fw-bold', 'style' => 'border-radius: 8px; padding: 8px 16px;']
+    );
 }
 ?>
+
 
 <div class="funcionario-index container">
 
     <h1 class="mb-4 text-center"><?= Html::encode($this->title) ?></h1>
+
 
     <!-- Botão hambúrguer (mobile) só para não-secretario -->
     <?php if ($perfil !== 'secretario'): ?>
@@ -106,19 +118,42 @@ if ($perfil === 'gerente') {
                     'format' => 'boolean',
                     'contentOptions' => ['style' => 'text-align: center; font-weight: bold;'],
                 ],
-                [
-                    'class' => ActionColumn::class,
-                    'template' => '{view}',
-                    'buttons' => [
-                        'view' => function ($url, $model) {
-                            return Html::a('<i class="fas fa-eye"></i> Ver', $url, [
-                                'class' => 'btn btn-sm btn-ver',
-                                'title' => 'Ver Funcionário',
-                            ]);
-                        },
-                    ],
-                    'urlCreator' => fn($action, $model) => Url::to(['funcionario/view', 'id' => $model->id_funcionario]),
-                ],
+              [
+    'class' => ActionColumn::class,
+    'template' => '{view}',
+   'visibleButtons' => [
+    'update' => function ($model) use ($perfil, $permiteAtualizar, $usuario) {
+        // Gerente vê tudo
+        if ($perfil === 'gerente') {
+            return true;
+        }
+
+        // Secretário só vê se tiver permissão e não for ele mesmo
+        if ($perfil === 'secretario' && $permiteAtualizar) {
+            return $usuario->id_funcionario !== $model->id_funcionario;
+        }
+
+        return false;
+    },
+],
+
+    'buttons' => [
+        'view' => function ($url, $model) {
+            return Html::a('<i class="fas fa-eye"></i> Ver', $url, [
+                'class' => 'btn btn-sm btn-ver me-1',
+                'title' => 'Ver Funcionário',
+            ]);
+        },
+        'update' => function ($url, $model) {
+            return Html::a('<i class="fas fa-edit"></i> Atualizar', ['funcionario/update', 'id' => $model->id_funcionario], [
+                'class' => 'btn btn-sm btn-primary',
+                'title' => 'Atualizar Funcionário',
+            ]);
+        },
+    ],
+    'urlCreator' => fn($action, $model) => Url::to(['funcionario/' . $action, 'id' => $model->id_funcionario]),
+],
+
             ],
         ]); ?>
     </div>

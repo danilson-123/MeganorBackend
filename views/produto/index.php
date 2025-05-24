@@ -16,9 +16,9 @@ if ($perfil !== 'gerente') {
 
 ?>
 <?php
-// Botões personalizados do header para gerente
-if ($perfil === 'gerente') {
-    $this->blocks['headerButtons'] =Html::a('Criar Produto', ['produto/criar'], ['class' => 'btn-criar']);
+// Botões personalizados do header para gerente e secretario
+if (in_array($perfil, ['gerente', 'secretario'])) {
+    $this->blocks['headerButtons'] = Html::a('Criar Produto', ['produto/create'], ['class' => 'btn-criar']);
 }
 ?>
 <div class="produto-index container">

@@ -33,16 +33,18 @@ class Instalacao extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['id_pedido', 'data_agendada', 'status'], 'default', 'value' => null],
-            [['concluida'], 'default', 'value' => 0],
-            [['id_pedido', 'concluida'], 'integer'],
-            [['data_agendada'], 'safe'],
-            [['status'], 'string', 'max' => 50],
-            [['id_pedido'], 'exist', 'skipOnError' => true, 'targetClass' => Pedido::class, 'targetAttribute' => ['id_pedido' => 'id_pedido']],
-            [['id_pedido'], 'validateInstalacaoDuplicada'],
-            [['imagem'], 'string', 'max' => 255],
-            [['uploadFicheiro'], 'file', 'skipOnEmpty' => true, 'extensions' => 'jpg, jpeg, png', 'maxSize' => 1024 * 1024 * 2],
-        ];
+    [['id_pedido', 'data_agendada', 'status'], 'required'], // ← Torna esses campos obrigatórios
+    [['id_pedido', 'data_agendada', 'status'], 'default', 'value' => null],
+    [['concluida'], 'default', 'value' => 0],
+    [['id_pedido', 'concluida'], 'integer'],
+    [['data_agendada'], 'safe'],
+    [['status'], 'string', 'max' => 50],
+    [['id_pedido'], 'exist', 'skipOnError' => true, 'targetClass' => Pedido::class, 'targetAttribute' => ['id_pedido' => 'id_pedido']],
+    [['id_pedido'], 'validateInstalacaoDuplicada'],
+    [['imagem'], 'string', 'max' => 255],
+    [['uploadFicheiro'], 'file', 'skipOnEmpty' => true, 'extensions' => 'jpg, jpeg, png', 'maxSize' => 1024 * 1024 * 2],
+];
+
     }
 
     public function saveWebpImage($upload)
@@ -107,12 +109,22 @@ public function afterSave($insert, $changedAttributes)
 }
 public function beforeSave($insert)
 {
-    if (parent::beforeSave($insert)) {
-        $this->concluida = strtolower($this->status) === 'concluida' ? 1 : 0;
-        return true;
+    if (!parent::beforeSave($insert)) {
+        return false;
     }
-    return false;
+
+    // Bloqueia qualquer edição se o registro atual já está como concluído
+    if (!$insert && strtolower($this->getOldAttribute('status')) === 'concluida') {
+        $this->addError('status', 'Instalações concluídas não podem ser modificadas.');
+        return false;
+    }
+
+    // Atualiza flag "concluida"
+    $this->concluida = strtolower($this->status) === 'concluida' ? 1 : 0;
+
+    return true;
 }
+
 
 public function beforeDelete()
 {

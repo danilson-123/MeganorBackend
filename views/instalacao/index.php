@@ -45,19 +45,11 @@ if (in_array($perfil, ['gerente', 'secretario'])) {
             </div>
 
             <div class="col-md-3">
-                <?= $form->field($searchModel, 'filtroConclusao')->dropDownList([
-                    '' => 'Todas',
-                    '1' => 'Concluídas',
-                    '0' => 'Não Concluídas',
-                ])->label('Filtro Conclusão') ?>
-            </div>
-
-            <div class="col-md-3">
                 <?= $form->field($searchModel, 'pedido_id')->textInput(['placeholder' => 'ID do Pedido'])->label('Pedido Id') ?>
             </div>
 
             <div class="col-md-3">
-                <?= $form->field($searchModel, 'data_agendada_inicio')->input('date')->label('Data Agendada Início') ?>
+                <?= $form->field($searchModel, 'data_agendada_inicio')->input('date')->label('Data Agendada Ini') ?>
             </div>
 
             <div class="col-md-3">
@@ -65,7 +57,7 @@ if (in_array($perfil, ['gerente', 'secretario'])) {
             </div>
         </div>
 
-        <div class="form-group mt-2">
+        <div class="form-group mt-3">
             <?= Html::submitButton('Filtrar', ['class' => 'btn-criar']) ?>
             <?= Html::a('Limpar Filtros', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
         </div>

@@ -6,10 +6,30 @@ use yii\grid\GridView;
 use yii\grid\ActionColumn;
 use yii\widgets\Pjax;
 use app\models\Metodoenvio;
+use app\models\Funcionario;
+use app\models\Permissao;
 
 $this->title = 'Métodos de Envio';
 $this->params['breadcrumbs'][] = $this->title;
-$perfil = Yii::$app->user->identity->perfil ?? null;
+
+// Recupera o usuário logado
+$usuario = Funcionario::find()
+    ->with('permissaos')
+    ->where(['id_funcionario' => Yii::$app->user->identity->id ?? null])
+    ->one();
+
+$perfil = $usuario->perfil ?? null;
+$permiteCriar = $usuario && $usuario->temPermissao(Permissao::METODOENVIO_CRIAR);
+$permiteAtualizar = $usuario && $usuario->temPermissao(Permissao::METODOENVIO_ATUALIZAR);
+
+// Botão topo (navbar)
+if ($perfil === 'gerente' || $permiteCriar) {
+    $this->blocks['headerButtons'] = Html::a(
+        'Criar Método de Envio',
+        ['create'],
+        ['class' => 'btn btn-danger fw-bold', 'style' => 'border-radius: 8px; padding: 8px 16px;']
+    );
+}
 ?>
 
 <div class="metodoenvio-index container">
@@ -17,17 +37,6 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     <h1 class="mb-4 text-center text-uppercase" style="color: #000; font-weight: bold;">
         <?= Html::encode($this->title) ?>
     </h1>
-
-    <?php
-if ($perfil === 'gerente') {
-    $this->blocks['headerButtons'] = Html::a(
-        'Criar Método de Envio',
-        ['metodoenvio/criar'],
-        ['class' => 'btn-criar']
-    );
-}
-?>
-
 
     <?php Pjax::begin(['id' => 'pjax-metodoenvio-grid']); ?>
     <div class="table-responsive shadow-sm border border-dark rounded">
@@ -55,7 +64,7 @@ if ($perfil === 'gerente') {
                     'class' => ActionColumn::class,
                     'template' => '{view} {update} {delete}',
                     'visibleButtons' => [
-                        'update' => fn() => $perfil === 'gerente',
+                        'update' => fn() => $perfil === 'gerente' || $permiteAtualizar,
                         'delete' => fn() => $perfil === 'gerente',
                     ],
                     'buttons' => [

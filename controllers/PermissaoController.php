@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use Yii;
 use app\models\Permissao;
+use app\components\Auditoria;
 use app\models\search\PermissaoSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;

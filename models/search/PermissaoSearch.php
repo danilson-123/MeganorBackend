@@ -1,98 +1,78 @@
 <?php
 
 namespace app\models\search;
+
 use yii;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use app\models\Permissao;
+use app\models\Funcionario;
+use yii\helpers\ArrayHelper;
 
-/**
- * PermissaoSearch represents the model behind the search form of `app\models\Permissao`.
- */
 class PermissaoSearch extends Permissao
 {
-    public $filtro_geral; 
-    public $nome_funcionario;
-    /**
-     * {@inheritdoc}
-     */
+    public $id_funcionario;
+    public $descricao;
+
     public function rules()
     {
         return [
-            [['id_permissao', 'id_funcionario'], 'integer'],
-            [['descricao', 'filtro_geral', 'nome_funcionario'], 'safe'],
+            [['id_funcionario'], 'integer'],
+            [['descricao'], 'safe'],
         ];
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function scenarios()
     {
-        // bypass scenarios() implementation in the parent class
         return Model::scenarios();
     }
 
-    /**
-     * Creates data provider instance with search query applied
-     *
-     * @param array $params
-     * @param string|null $formName Form name to be used into `->load()` method.
-     *
-     * @return ActiveDataProvider
-     */
-   public function search($params, $formName = null)
-{
-    $query = Permissao::find()->alias('p')->joinWith('funcionario f');
+    public function search($params, $formName = null)
+    {
+        $query = Permissao::find()->alias('p')->joinWith('funcionario f');
 
-    // SECRETÁRIO vê apenas as suas permissões
-    if (Yii::$app->user->identity->perfil === 'secretario') {
-        $query->andWhere(['p.id_funcionario' => Yii::$app->user->identity->id]);
-    }
+        // Secretário só vê as suas permissões
+        if (Yii::$app->user->identity->perfil === 'secretario') {
+            $query->andWhere(['p.id_funcionario' => Yii::$app->user->identity->id]);
+        }
 
-    $dataProvider = new ActiveDataProvider([
-        'query' => $query,
-    ]);
+        $dataProvider = new ActiveDataProvider([
+            'query' => $query,
+        ]);
 
-    $this->load($params, $formName);
+        $this->load($params, $formName);
 
-    if (!$this->validate()) {
+        if (!$this->validate()) {
+            return $dataProvider;
+        }
+
+        $query->andFilterWhere(['p.id_funcionario' => $this->id_funcionario])
+              ->andFilterWhere(['p.descricao' => $this->descricao]);
+
         return $dataProvider;
     }
 
-    $query->andFilterWhere([
-        'p.id_permissao' => $this->id_permissao,
-        'p.id_funcionario' => $this->id_funcionario,
-    ]);
-
-    if ($this->filtro_geral) {
-        switch ($this->filtro_geral) {
-            case 'atribuidas':
-                $query->andWhere(['IS NOT', 'p.id_funcionario', null]);
-                break;
-            case 'livres':
-                $query->andWhere(['p.id_funcionario' => null]);
-                break;
-            case 'gerir_produtos':
-                $query->andWhere(['like', 'p.descricao', 'Gerir Produtos']);
-                break;
-            case 'gerir_encomendas':
-                $query->andWhere(['like', 'p.descricao', 'Gerir Encomendas']);
-                break;
-            case 'ultimos_7':
-                $query->andWhere(['>=', 'p.created_at', date('Y-m-d', strtotime('-7 days'))]);
-                break;
-            case 'ultimos_30':
-                $query->andWhere(['>=', 'p.created_at', date('Y-m-d', strtotime('-30 days'))]);
-                break;
-        }
+    public static function permissoesExistentes()
+    {
+        return ArrayHelper::map(
+            Permissao::find()->select('descricao')->distinct()->all(),
+            'descricao',
+            function ($item) {
+                return Permissao::getTiposDisponiveis()[$item->descricao] ?? $item->descricao;
+            }
+        );
     }
 
-    $query->andFilterWhere(['like', 'p.descricao', $this->descricao])
-          ->andFilterWhere(['like', 'f.nome', $this->nome_funcionario]);
-
-    return $dataProvider;
-}
-
-    
+    public static function funcionariosComPermissao()
+    {
+        return ArrayHelper::map(
+            Funcionario::find()
+                ->innerJoinWith('permissaos')
+                ->distinct()
+                ->orderBy('nome')
+                ->all(),
+            'id_funcionario',
+            'nome'
+        );
+    }
 }

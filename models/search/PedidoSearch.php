@@ -53,9 +53,13 @@ public $nome_metodo;
         $query->andWhere(['pedido.id_cliente' => Yii::$app->user->identity->id]);
     }
 
-    $dataProvider = new ActiveDataProvider([
-        'query' => $query,
-    ]);
+   $dataProvider = new ActiveDataProvider([
+    'query' => $query,
+    'sort' => [
+        'defaultOrder' => ['id_pedido' => SORT_DESC], // <-- ordena do mais recente para o mais antigo
+    ],
+]);
+
 
     $this->load($params, $formName);
 

@@ -36,12 +36,6 @@ $this->title = 'Entrar no Sistema';
         <div class="form-group mt-3">
             <?= Html::submitButton('Entrar', ['class' => 'btn btn-danger w-100']) ?>
         </div>
-
-        <div class="mt-3 text-center">
-            <?= Html::a('Esqueceu a palavra-passe?', ['site/pedir-redefinicao']) ?>
-        </div>
-
-        
         <?php ActiveForm::end(); ?>
     </div>
 </div>

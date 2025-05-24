@@ -13,7 +13,6 @@ use app\models\Instalacao;
 class InstalacaoSearch extends Instalacao
 {
     public $filtroStatus;
-    public $filtroConclusao;
     public $pedido_id;
     public $data_agendada_inicio;
 public $data_agendada_fim;
@@ -58,9 +57,12 @@ public $data_agendada_fim;
             $query->andWhere(['pedido.id_cliente' => Yii::$app->user->identity->id]);
         }
     
-        $dataProvider = new ActiveDataProvider([
-            'query' => $query,
-        ]);
+              $dataProvider = new ActiveDataProvider([
+    'query' => $query,
+    'sort' => [
+        'defaultOrder' => ['id_instalacao' => SORT_DESC], // <-- ordena do mais recente para o mais antigo
+    ],
+]);
     
         $this->load($params);
     
@@ -81,10 +83,6 @@ public $data_agendada_fim;
 
         if ($this->filtroStatus) {
             $query->andWhere(['instalacao.status' => $this->filtroStatus]);
-        }
-
-        if ($this->filtroConclusao !== null && $this->filtroConclusao !== '') {
-            $query->andWhere(['instalacao.concluida' => $this->filtroConclusao]);
         }
 
         if ($this->pedido_id) {

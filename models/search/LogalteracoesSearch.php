@@ -53,9 +53,12 @@ class LogalteracoesSearch extends Logalteracoes
             $query->andWhere(['like', 'funcionario.nome', $this->nome_funcionario]);
         }        
     
-        $dataProvider = new ActiveDataProvider([
-            'query' => $query,
-        ]);
+          $dataProvider = new ActiveDataProvider([
+    'query' => $query,
+    'sort' => [
+        'defaultOrder' => ['id_log' => SORT_DESC], // <-- ordena do mais recente para o mais antigo
+    ],
+]);
     
         $this->load($params, $formName);
     
@@ -76,9 +79,6 @@ class LogalteracoesSearch extends Logalteracoes
     switch ($this->filtroEntidade) {
         case 'sistema':
             $query->andWhere(['entidade' => 'Logs do Sistema']);
-            break;
-        case 'cliente':
-            $query->andWhere(['entidade' => 'Logs de Cliente']);
             break;
         case 'logistica':
             $query->andWhere(['entidade' => 'Logs de Logística']);
