@@ -21,7 +21,9 @@
         "symfony/mailer": "^7.2",
         "vlucas/phpdotenv": "^5.6",
         "mpdf/mpdf": "^8.2",
-        "phpoffice/phpspreadsheet": "^4.2"
+        "phpoffice/phpspreadsheet": "^4.2",
+        "paragonie/sodium_compat": "^2.1",
+        "lcobucci/jwt": "4.3"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",

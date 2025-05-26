@@ -23,10 +23,22 @@ $config = [
         'class' => 'app\components\RbacAccessHelper',
     ],
 
+   'jwt' => function () {
+        return new \app\components\JwtService($_ENV['JWT_SECRET_KEY']);
+    },
+
         'request' => [
             // !!! insert a secret key in the following (if it is empty) - this is required by cookie validation
             'cookieValidationKey' => 'oZ5Cg0HQgav8nJUgYE8QCHepUpJq5geZ',
+              'parsers' => [
+        'application/json' => 'yii\web\JsonParser',
+    ]       ,
         ],
+        'response' => [
+    'format' => yii\web\Response::FORMAT_HTML, // padrão HTML; JSON configurado automaticamente no controller API
+    'charset' => 'UTF-8',
+   ],
+
         'cache' => [
             'class' => 'yii\caching\FileCache',
         ],
@@ -83,6 +95,8 @@ $config = [
             'showScriptName' => false,
             'enableStrictParsing' => false,
             'rules' => [
+                 ['class' => 'yii\rest\UrlRule', 'controller' => 'api/avaliacao', 'pluralize' => false],
+                ['class' => 'yii\rest\UrlRule', 'controller' => ['api/auth'], 'pluralize' => false],
                 'avaliacao' => 'avaliacao/index',
                 'avaliacao/<id:\d+>' => 'avaliacao/view',
                 'avaliacao/atualizar/<id:\d+>' => 'avaliacao/update',
@@ -176,7 +190,8 @@ $config = [
                 '<controller:\w+>/<id:\d+>' => '<controller>/view',
                 '<controller:\w+>/<action:\w+>/<id:\d+>' => '<controller>/<action>',
                 '<controller:\w+>/<action:\w+>' => '<controller>/<action>',
-            ]
+    
+            ]            
             
         ],
 
@@ -198,6 +213,12 @@ $config = [
 ],
 
         
+    ],
+     'modules' => [
+       'api' => [
+    'class' => 'app\modules\api\Module',
+],
+
     ],
     'params' => $params,
 ];

@@ -56,8 +56,12 @@ public function validateProdutoComprado($attribute, $params)
 {
     if ($this->id_cliente && $this->id_variacao) {
         $produtoComprado = \app\models\Itempedido::find()
-            ->joinWith('pedido')
-            ->where(['pedido.id_cliente' => $this->id_cliente, 'itempedido.id_variacao' => $this->id_variacao])
+            ->alias('item')
+            ->joinWith('pedido pedido')
+            ->where([
+                'pedido.id_cliente' => $this->id_cliente,
+                'item.id_variacao' => $this->id_variacao,
+            ])
             ->exists();
 
         if (!$produtoComprado) {
@@ -65,6 +69,7 @@ public function validateProdutoComprado($attribute, $params)
         }
     }
 }
+
 
 
     /**

@@ -6,6 +6,7 @@ use Yii;
 use yii\base\BaseObject;
 use yii\db\ActiveRecord;
 use yii\web\IdentityInterface;
+use sizeg\jwt\JwtValidationData;
 
 class User extends BaseObject implements IdentityInterface
 {
@@ -55,9 +56,41 @@ class User extends BaseObject implements IdentityInterface
     
 
     public static function findIdentityByAccessToken($token, $type = null)
-    {
-        return null; // Se não usar token, ignore
+{
+    try {
+        /** @var \app\components\JwtService $jwt */
+        $jwt = Yii::$app->jwt;
+        $parsedToken = $jwt->parseToken($token);
+
+        if (!$jwt->validateToken($token)) {
+            return null;
+        }
+
+        $claims = $parsedToken->claims();
+        $userId = $claims->get('uid');
+        $perfil = $claims->get('perfil');
+
+        if ($perfil !== 'cliente') {
+            return null;
+        }
+
+        $cliente = \app\models\Cliente::findOne(['id_cliente' => $userId, 'ativo' => 1]);
+        if ($cliente) {
+            return new self([
+                'id' => $cliente->id_cliente,
+                'email' => $cliente->email,
+                'senha' => $cliente->senha,
+                'perfil' => 'cliente',
+            ]);
+        }
+
+    } catch (\Throwable $e) {
+        Yii::error("Erro no JWT: " . $e->getMessage(), __METHOD__);
+        return null;
     }
+
+    return null;
+}
 
     public static function findByUsername($username)
 {
@@ -154,7 +187,17 @@ public function getId()
     }
 
     return 'Usuário';
+}  
+
+public function getRealId()
+{
+    if (str_contains($this->id, '_')) {
+        return (int) explode('_', $this->id)[1];
+    }
+
+    return (int) $this->id;
 }
+
 
 
 }  
