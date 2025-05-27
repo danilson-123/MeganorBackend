@@ -45,16 +45,17 @@ class Endereco extends \yii\db\ActiveRecord
             [['rua', 'cidade', 'codigo_postal', 'pais'], 'required'],
         ];
     }
-
-    public function beforeDelete()
+public function beforeDelete()
 {
     if (!parent::beforeDelete()) {
         return false;
     }
 
-    if (Pedido::find()->where(['id_endereco' => $this->id_endereco])->exists()) {
-        $this->addError('id_endereco', 'Este endereço está vinculado a um pedido e não pode ser apagado.');
-        return false;
+    foreach ($this->pedidos as $pedido) {
+        if (in_array($pedido->status, ['pendente', 'confirmado', 'enviado'])) {
+            $this->addError('id_endereco', 'Este endereço está vinculado a um pedido ativo e não pode ser apagado.');
+            return false;
+        }
     }
 
     return true;

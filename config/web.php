@@ -34,10 +34,16 @@ $config = [
         'application/json' => 'yii\web\JsonParser',
     ]       ,
         ],
-        'response' => [
-    'format' => yii\web\Response::FORMAT_HTML, // padrão HTML; JSON configurado automaticamente no controller API
+       'response' => [
+    'format' => function () {
+        // Se for chamada à API, responde JSON
+        if (Yii::$app->controller && strpos(Yii::$app->controller->id, 'api') !== false) {
+            return \yii\web\Response::FORMAT_JSON;
+        }
+        return \yii\web\Response::FORMAT_HTML;
+    },
     'charset' => 'UTF-8',
-   ],
+],
 
         'cache' => [
             'class' => 'yii\caching\FileCache',
@@ -99,6 +105,16 @@ $config = [
                 ['class' => 'yii\rest\UrlRule', 'controller' => 'api/carrinho', 'pluralize' => false],
                 ['class' => 'yii\rest\UrlRule', 'controller' => 'api/itemcarrinho', 'pluralize' => false],
                 ['class' => 'yii\rest\UrlRule', 'controller' => ['api/auth'], 'pluralize' => false],
+                ['class' => 'yii\rest\UrlRule', 'controller' => 'api/endereco', 'pluralize' => false],
+               [
+                 'class' => 'yii\rest\UrlRule',
+                 'controller' => 'api/notificacao',
+                 'pluralize' => false,
+                 'extraPatterns' => [
+                 'POST ocultar-varias' => 'ocultar-varias',
+                  ],
+                ],
+
                 ['class' => 'yii\rest\UrlRule', 'controller' => 'api/produto', 'pluralize' => false,
                  'extraPatterns' => [
                  'POST adicionar-ao-carrinho/<id:\d+>' => 'adicionar-ao-carrinho',

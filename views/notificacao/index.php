@@ -86,24 +86,37 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
                     'headerOptions' => ['style' => 'font-weight: bold; color: black;'],
                 ],
-                [
-                    'class' => ActionColumn::class,
-                    'template' => '{view}',
-                    'visibleButtons' => [
-                        'view' => function ($model) {
-                            $user = Yii::$app->user->identity;
-                            return $user->perfil === 'gerente' ||
-                                   $user->perfil === 'secretario' ||
-                                   ($user->perfil === 'cliente' && $model->id_cliente === $user->id);
-                        },
-                    ],
-                    'buttons' => [
-                        'view' => function ($url, $model) {
-                            return Html::a('Ver', $url, ['class' => 'btn btn-sm btn-ver']);
-                        },
-                    ],
-                    'urlCreator' => fn($action, $model) => Url::to(['notificacao/view', 'id' => $model->id_notificacao]),
+              [
+    'class' => ActionColumn::class,
+    'template' => Yii::$app->user->identity->perfil === 'cliente' ? '{view} {ocultar}' : '{view}',
+    'visibleButtons' => [
+        'view' => function ($model) {
+            $user = Yii::$app->user->identity;
+            return $user->perfil === 'gerente' ||
+                   $user->perfil === 'secretario' ||
+                   ($user->perfil === 'cliente' && $model->id_cliente === $user->id);
+        },
+        'ocultar' => function ($model) {
+            return Yii::$app->user->identity->perfil === 'cliente';
+        },
+    ],
+    'buttons' => [
+        'view' => function ($url, $model) {
+            return Html::a('Ver', $url, ['class' => 'btn btn-sm btn-ver']);
+        },
+        'ocultar' => function ($url, $model) {
+            return Html::a('Ocultar', ['delete', 'id' => $model->id_notificacao], [
+                'class' => 'btn btn-sm btn-warning',
+                'data' => [
+                    'confirm' => 'Deseja realmente ocultar esta notificação?',
+                    'method' => 'post',
                 ],
+               ]);
+              },
+              ],
+                 'urlCreator' => fn($action, $model) => Url::to(['notificacao/' . $action, 'id' => $model->id_notificacao]),
+             ],
+
             ],
         ]); ?>
     </div>

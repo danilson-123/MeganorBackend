@@ -24,7 +24,7 @@ class NotificacaoController extends Controller
                     // CLIENTE: pode ver apenas suas próprias
                     [
                         'allow' => true,
-                        'actions' => ['index', 'view'],
+                        'actions' => ['index', 'view','delete'],
                         'roles' => ['cliente'],
                     ],
                     // SECRETÁRIO: acesso total
@@ -126,20 +126,42 @@ public function actionUpdate($id)
     throw new \yii\web\ForbiddenHttpException('A edição de notificações não é permitida.');
 }
 
-    public function actionDelete($id)
+ public function actionDelete($id)
 {
-    if (Yii::$app->user->identity->perfil === 'cliente') {
-        throw new ForbiddenHttpException('Clientes não podem apagar notificações.');
+    $model = $this->findModel($id);
+    $user = Yii::$app->user->identity;
+
+    // Cliente apenas oculta a notificação
+    if ($user->perfil === 'cliente') {
+        $jaOcultada = \app\models\NotificacaoOcultaCliente::find()
+            ->where([
+                'id_notificacao' => $model->id_notificacao,
+                'id_cliente' => $user->id,
+            ])
+            ->exists();
+
+        if (!$jaOcultada) {
+            $oculta = new \app\models\NotificacaoOcultaCliente([
+                'id_notificacao' => $model->id_notificacao,
+                'id_cliente' => $user->id,
+            ]);
+            $oculta->save(false);
+        }
+
+        Yii::$app->session->setFlash('success', 'Notificação ocultada com sucesso.');
+        return $this->redirect(['index']);
     }
 
-    $model = $this->findModel($id);
-
+    // Funcionário pode excluir de verdade (respeita o beforeDelete)
     if (!$model->delete()) {
         Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+    } else {
+        Yii::$app->session->setFlash('success', 'Notificação apagada com sucesso.');
     }
 
     return $this->redirect(['index']);
 }
+
 
 
     protected function findModel($id)

@@ -53,9 +53,16 @@ public function search($params, $formName = null)
     $user = Yii::$app->user->identity;
 
     // SEGURANÇA: Filtra sempre por cliente logado
-    if ($user->perfil === 'cliente') {
-        $query->andWhere(['notificacao.id_cliente' => $user->id]);
-    }
+  if ($user->perfil === 'cliente') {
+    $query->andWhere(['notificacao.id_cliente' => $user->id])
+        ->andWhere(['NOT IN', 'notificacao.id_notificacao',
+            (new \yii\db\Query())
+                ->select('id_notificacao')
+                ->from('notificacao_oculta_cliente')
+                ->where(['id_cliente' => $user->id])
+        ]);
+}
+
 
     // SEGURANÇA: Filtra sempre por funcionário logado (exibe notificações destinadas a ele)
     if (in_array($user->perfil, ['gerente', 'secretario'])) {

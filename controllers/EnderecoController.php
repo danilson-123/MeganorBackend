@@ -75,7 +75,15 @@ class EnderecoController extends Controller
     {
         if (Yii::$app->user->identity->perfil !== 'cliente') {
             throw new ForbiddenHttpException('Apenas clientes podem criar endereços.');
-        }
+         }
+          $clienteId = Yii::$app->user->identity->id;
+         // Verifica quantos endereços o cliente já possui
+        $totalEnderecos = Endereco::find()->where(['id_cliente' => $clienteId])->count();
+
+    if ($totalEnderecos >= 2) {
+        Yii::$app->session->setFlash('error', 'Você não pode cadastrar mais de dois endereços.');
+        return $this->redirect(['index']);
+    }
 
         $model = new Endereco();
         $model->id_cliente = Yii::$app->user->identity->id;
@@ -91,22 +99,26 @@ class EnderecoController extends Controller
         return $this->render('create', ['model' => $model]);
     }
 
-    public function actionUpdate($id)
-    {
-        $model = $this->findModel($id);
-        $this->verificarPermissao($model);
+  public function actionUpdate($id)
+{
+    $model = $this->findModel($id);
+    $this->verificarPermissao($model);
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+    // Verificar se está associado a algum pedido com status diferente de 'pendente'
+    foreach ($model->pedidos as $pedido) {
+        if ($pedido->status !== 'pendente') {
+            Yii::$app->session->setFlash('error', 'Endereço associado a pedido que já foi processado. Não pode ser editado.');
             return $this->redirect(['view', 'id' => $model->id_endereco]);
         }
-
-        if (Yii::$app->request->isPjax) {
-            return $this->renderPartial('_form', ['model' => $model]);
-        }
-    
-
-        return $this->render('update', ['model' => $model]);
     }
+
+    if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+        return $this->redirect(['view', 'id' => $model->id_endereco]);
+    }
+
+    return $this->render('update', ['model' => $model]);
+}
+
 
     public function actionDelete($id)
     {
