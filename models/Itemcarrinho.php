@@ -38,7 +38,9 @@ class Itemcarrinho extends \yii\db\ActiveRecord
             [['id_carrinho'], 'exist', 'skipOnError' => true, 'targetClass' => Carrinho::class, 'targetAttribute' => ['id_carrinho' => 'id_carrinho']],
             [['id_variacao'], 'exist', 'skipOnError' => true, 'targetClass' => Variacaoproduto::class, 'targetAttribute' => ['id_variacao' => 'id_variacao']],
             [['quantidade'], 'integer', 'min' => 1, 'message' => 'A quantidade deve ser no mínimo 1.'],
-          [['id_variacao'], 'validateProdutoDisponivel'], // nova regra personalizada
+            [['id_variacao'], 'validateProdutoDisponivel'],
+            [['id_variacao'], 'validateVariacaoDoMesmoProduto'],
+
         ];
     }
 
@@ -72,6 +74,29 @@ public function beforeDelete()
     return true;
 }
 
+public function validateVariacaoDoMesmoProduto($attribute, $params)
+{
+    if ($this->id_variacao && $this->id_item) {
+        $itemOriginal = self::findOne($this->id_item);
+
+        if ($itemOriginal && $itemOriginal->variacao && $this->variacao) {
+            $produtoOriginal = $itemOriginal->variacao->id_produto;
+            $produtoNovo = $this->variacao->id_produto;
+
+            if ($produtoOriginal !== $produtoNovo) {
+                $this->addError($attribute, 'A nova variação não pertence ao mesmo produto do item original.');
+            }
+        }
+    }
+}
+
+
+public function scenarios()
+{
+    $scenarios = parent::scenarios();
+    $scenarios[self::SCENARIO_DEFAULT] = ['quantidade', 'id_variacao']; // permite alterar os dois
+    return $scenarios;
+}
     
     /**
      * {@inheritdoc}

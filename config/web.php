@@ -96,6 +96,8 @@ $config = [
             'enableStrictParsing' => false,
             'rules' => [
                 ['class' => 'yii\rest\UrlRule', 'controller' => 'api/avaliacao', 'pluralize' => false],
+                ['class' => 'yii\rest\UrlRule', 'controller' => 'api/carrinho', 'pluralize' => false],
+                ['class' => 'yii\rest\UrlRule', 'controller' => 'api/itemcarrinho', 'pluralize' => false],
                 ['class' => 'yii\rest\UrlRule', 'controller' => ['api/auth'], 'pluralize' => false],
                 ['class' => 'yii\rest\UrlRule', 'controller' => 'api/produto', 'pluralize' => false,
                  'extraPatterns' => [

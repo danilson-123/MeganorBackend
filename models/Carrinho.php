@@ -86,6 +86,37 @@ public function beforeDelete()
 
     return true;
 }
+public function fields()
+{
+    $fields = parent::fields();
+
+    $fields['itens'] = function () {
+        return array_map(function ($item) {
+            return [
+                'id_item' => $item->id_item,
+                'id_variacao' => $item->id_variacao,
+                'quantidade' => $item->quantidade,
+                'preco_unitario' => $item->variacao->produto->preco ?? null,
+                'subtotal' => ($item->variacao->produto->preco ?? 0) * $item->quantidade,
+                'produto' => [
+                    'nome' => $item->variacao->produto->nome ?? null,
+                    'cor' => $item->variacao->cor ?? null,
+                    'tamanho' => $item->variacao->tamanho ?? null,
+                ]
+            ];
+        }, $this->itemcarrinhos);
+    };
+
+    $fields['total'] = function () {
+        return array_reduce($this->itemcarrinhos, function ($carry, $item) {
+            $preco = $item->variacao->produto->preco ?? 0;
+            return $carry + ($preco * $item->quantidade);
+        }, 0);
+    };
+
+    return $fields;
+}
+
     /**
      * Gets query for [[Cliente]].
      *
