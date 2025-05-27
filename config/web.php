@@ -95,8 +95,14 @@ $config = [
             'showScriptName' => false,
             'enableStrictParsing' => false,
             'rules' => [
-                 ['class' => 'yii\rest\UrlRule', 'controller' => 'api/avaliacao', 'pluralize' => false],
+                ['class' => 'yii\rest\UrlRule', 'controller' => 'api/avaliacao', 'pluralize' => false],
                 ['class' => 'yii\rest\UrlRule', 'controller' => ['api/auth'], 'pluralize' => false],
+                ['class' => 'yii\rest\UrlRule', 'controller' => 'api/produto', 'pluralize' => false,
+                 'extraPatterns' => [
+                 'POST adicionar-ao-carrinho/<id:\d+>' => 'adicionar-ao-carrinho',
+                  ]
+                ],
+                ['class' => 'yii\rest\UrlRule', 'controller' => 'api/pedido','pluralize' => false],
                 'avaliacao' => 'avaliacao/index',
                 'avaliacao/<id:\d+>' => 'avaliacao/view',
                 'avaliacao/atualizar/<id:\d+>' => 'avaliacao/update',

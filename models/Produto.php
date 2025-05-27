@@ -115,6 +115,24 @@ class Produto extends \yii\db\ActiveRecord
 
         return 'uploads/produto/' . $nomeBase . '.webp';
     }
+public function fields()
+{
+    return [
+        'nome',
+        'descricao',
+        'marca',
+        'preco' => function ($model) {
+            return (float) $model->preco;
+        },
+        'disponivel' => function ($model) {
+            return (bool) $model->disponivel;
+        },
+        'imagem' => function ($model) {
+            return Yii::$app->request->hostInfo . $model->imagem;
+        },
+    ];
+}
+
 
     public function beforeDelete()
     {

@@ -66,17 +66,6 @@ class Pedido extends \yii\db\ActiveRecord
 
         ];
     }
-    public function beforeValidate()
-    {
-        if (Yii::$app->user->identity->perfil === 'cliente') {
-            $this->status = 'Pendente'; // status fixo inicial
-            $this->pagamento_confirmado = 0;
-            $this->data_confirmacao_pagamento = null;
-        }
-        
-    
-        return parent::beforeValidate();
-    }
     public function beforeDelete()
     {
         if (!parent::beforeDelete()) {
@@ -190,6 +179,21 @@ class Pedido extends \yii\db\ActiveRecord
 
         ];
     }
+
+    public function beforeValidate()
+{
+    // Garante que cliente só tenha status Pendente quando estiver CRIANDO pedido (não ao buscar)
+    if ($this->isNewRecord && Yii::$app->controller->id === 'pedido' && Yii::$app->controller->action->id === 'create') {
+        if (Yii::$app->user->identity->perfil === 'cliente') {
+            $this->status = 'Pendente';
+            $this->pagamento_confirmado = 0;
+            $this->data_confirmacao_pagamento = null;
+        }
+    }
+
+    return parent::beforeValidate();
+}
+
     public static function getStatusList($statusAtual = null)
     {
         $todos = ['Pendente', 'Confirmado', 'Enviado', 'Entregue', 'Cancelado'];
