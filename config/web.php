@@ -34,16 +34,11 @@ $config = [
         'application/json' => 'yii\web\JsonParser',
     ]       ,
         ],
-       'response' => [
-    'format' => function () {
-        // Se for chamada à API, responde JSON
-        if (Yii::$app->controller && strpos(Yii::$app->controller->id, 'api') !== false) {
-            return \yii\web\Response::FORMAT_JSON;
-        }
-        return \yii\web\Response::FORMAT_HTML;
-    },
+         'response' => [
+    'format' => yii\web\Response::FORMAT_HTML, // padrão HTML; JSON configurado automaticamente no controller API
     'charset' => 'UTF-8',
-],
+   ],
+
 
         'cache' => [
             'class' => 'yii\caching\FileCache',
