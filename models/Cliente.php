@@ -134,6 +134,14 @@ public static function getNaoVisualizadosPorFuncionario($idFuncionario)
         ->count();
 }
 
+public function fields()
+{
+    return [
+        'nome',
+        'email',
+    ];
+}
+
 
     /**
      * Gets query for [[Avaliacaos]].

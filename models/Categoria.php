@@ -107,6 +107,32 @@ public function enviarNotificacaoPromocao()
             ->send();
     }
 }
+ public function fields()
+    {
+        return [
+            'nome',
+            'descricao',
+        ];
+    }
+
+    public function extraFields()
+{
+    return [
+        'produtos' => function ($model) {
+            return array_map(function ($produto) {
+                return [
+                    'nome' => $produto->nome,
+                    'descricao' => $produto->descricao,
+                    'preco' => (float) $produto->preco,
+                    'disponivel' => (bool) $produto->disponivel,
+                    'imagem' => Yii::$app->request->hostInfo . $produto->imagem,
+                ];
+            }, $model->produtos);
+        }
+    ];
+}
+
+
 
 /**
  * Impede remoção se houver produtos vinculados

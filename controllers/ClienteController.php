@@ -17,33 +17,39 @@ class ClienteController extends Controller
     public function behaviors()
     {
         return [
-            'access' => [
-                'class' => AccessControl::class,
-                'only' => ['index', 'view', 'create', 'update', 'delete'],
-                'rules' => [
-                    [
-                        'allow' => true,
-                        'actions' => ['index', 'view'],
-                        'roles' => ['secretario'],
-                    ],
-                    [
-                        'allow' => true,
-                        'roles' => ['gerente'],
-                    ],
-                    [
-                        'allow' => true,
-                        'actions' => ['create'],
-                        'roles' => ['?'], // apenas visitantes
-                    ],
-                   [
-                        'allow' => true,
-                        'actions' => ['update'],
-                        'roles' => ['@'],
-                   ],
+           'access' => [
+    'class' => AccessControl::class,
+    'only' => ['index', 'view', 'create', 'update', 'delete'],
+    'rules' => [
+        // Gerente tem acesso total
+        [
+            'allow' => true,
+            'roles' => ['gerente'],
+        ],
+        // Secretário pode ver lista e detalhes
+        [
+            'allow' => true,
+            'actions' => ['index', 'view'],
+            'roles' => ['secretario'],
+        ],
+        // Apenas visitantes podem acessar a criação de conta
+        [
+            'allow' => true,
+            'actions' => ['create'],
+            'roles' => ['?'], // convidados
+        ],
+        // Cliente pode atualizar o próprio perfil
+        [
+            'allow' => true,
+            'actions' => ['update'],
+            'roles' => ['@'], // autenticados, checado no actionUpdate
+        ],
+    ],
+    'denyCallback' => function ($rule, $action) {
+        throw new ForbiddenHttpException('Você não tem permissão para acessar esta funcionalidade.');
+    },
+],
 
-
-                ],
-            ],
             'verbs' => [
                 'class' => VerbFilter::class,
                 'actions' => [
@@ -112,8 +118,15 @@ class ClienteController extends Controller
     $model = new Cliente();
 
     if ($model->load(Yii::$app->request->post())) {
-        $model->setPassword($model->senha); // gera hash
+        $model->setPassword($model->senha); // gera hash da senha
+
+        // Preenchimento automático de campos do sistema
+        $model->data_registo = date('Y-m-d');        // data atual no formato Y-m-d
+        $model->ativo = 1;                            // cliente começa ativo
+        $model->ultimo_acesso = null;                // último acesso só será definido no login
+
         if ($model->save()) {
+            Yii::$app->session->setFlash('success', 'Conta criada com sucesso! Faça login para continuar.');
             return $this->redirect(['site/login']); // ou página de login
         }
     }

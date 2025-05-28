@@ -78,17 +78,26 @@ $config = [
             ],
         ],
         'log' => [
-            'traceLevel' => YII_DEBUG ? 3 : 0,
-            'targets' => [
-                [
-                    'class' => 'yii\log\FileTarget',
-                    'levels' => ['error', 'warning'],
-                    'categories' => ['auditoria'],
-                    'logFile' => '@runtime/logs/auditoria.log',
-                    'logVars' => [],
-                ],
-            ],
+    'traceLevel' => YII_DEBUG ? 3 : 0,
+    'targets' => [
+        // Log geral (inclui info, GET, POST etc)
+        [
+            'class' => 'yii\log\FileTarget',
+            'levels' => ['error', 'warning', 'info'],
+            'logFile' => '@app/runtime/logs/app.log',
+            'logVars' => ['_GET', '_POST', '_SERVER'],
         ],
+        // Log de auditoria (separado)
+        [
+            'class' => 'yii\log\FileTarget',
+            'levels' => ['error', 'warning'],
+            'categories' => ['auditoria'],
+            'logFile' => '@runtime/logs/auditoria.log',
+            'logVars' => [],
+        ],
+    ],
+],
+
         'db' => $db,
         
         'urlManager' => [
@@ -101,6 +110,9 @@ $config = [
                 ['class' => 'yii\rest\UrlRule', 'controller' => 'api/itemcarrinho', 'pluralize' => false],
                 ['class' => 'yii\rest\UrlRule', 'controller' => ['api/auth'], 'pluralize' => false],
                 ['class' => 'yii\rest\UrlRule', 'controller' => 'api/endereco', 'pluralize' => false],
+                ['class' => 'yii\rest\UrlRule','controller' => 'api/cliente', 'pluralize' => false],
+                ['class' => 'yii\rest\UrlRule', 'controller' => 'api/categoria', 'pluralize' => false],
+                 ['class' => 'yii\rest\UrlRule', 'controller' => 'api/mensagem', 'pluralize' => false],
                [
                  'class' => 'yii\rest\UrlRule',
                  'controller' => 'api/notificacao',

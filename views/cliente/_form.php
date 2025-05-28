@@ -3,8 +3,8 @@ use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 use yii\widgets\Pjax;
 
-$perfil = Yii::$app->user->identity->perfil ?? null;
-$ownAccount = Yii::$app->user->identity->id == $model->id_cliente;
+$perfil = Yii::$app->user->isGuest ? null : Yii::$app->user->identity->perfil;
+$ownAccount = !Yii::$app->user->isGuest && Yii::$app->user->identity->id == $model->id_cliente;
 $isCliente = $perfil === 'cliente';
 ?>
 
@@ -26,10 +26,7 @@ $isCliente = $perfil === 'cliente';
 <?= $form->field($model, 'telefone')->textInput(['maxlength' => true]) ?>
 
 <?php if (!$isCliente): ?>
-    <?= $form->field($model, 'senha')->passwordInput(['maxlength' => true]) ?>
-    <?= $form->field($model, 'data_registo')->input('date') ?>
-    <?= $form->field($model, 'ativo')->dropDownList([1 => 'Sim', 0 => 'Não']) ?>
-    <?= $form->field($model, 'ultimo_acesso')->input('datetime-local') ?>
+   <?= $form->field($model, 'senha')->passwordInput(['maxlength' => true]) ?>
 <?php endif; ?>
 
 <div class="form-group">
