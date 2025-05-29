@@ -54,71 +54,101 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
     <div class="table-responsive shadow-sm border border-dark rounded">
         <?= GridView::widget([
-            'dataProvider' => $dataProvider,
-            'filterModel' => null, // <- remove filtros por coluna
-            'tableOptions' => ['class' => 'table table-striped table-bordered mb-0'],
-            'columns' => [
-                ['class' => 'yii\grid\SerialColumn'],
-
-                [
-                    'attribute' => 'id_pedido',
-                    'label' => 'ID',
-                    'contentOptions' => ['style' => 'font-weight: bold;'],
-                ],
-                [
-                    'label' => 'Cliente',
-                    'value' => fn($model) => $model->cliente->nome ?? '-',
-                    'contentOptions' => ['style' => 'white-space: nowrap;'],
-                ],
-                [
-                    'attribute' => 'data_pedido',
-                    'format' => ['datetime', 'php:d/m/Y H:i'],
-                    'contentOptions' => ['style' => 'white-space: nowrap;'],
-                ],
-                [
-                    'attribute' => 'status',
-                    'format' => 'html',
-                    'value' => function ($model) {
-                        $cores = [
-                            'Pendente' => 'warning',
-                            'Confirmado' => 'info',
-                            'Enviado' => 'primary',
-                            'Entregue' => 'success',
-                            'Cancelado' => 'danger',
-                        ];
-                        $classe = $cores[$model->status] ?? 'secondary';
-                        return "<span class='badge bg-$classe'>{$model->status}</span>";
-                    },
-                    'contentOptions' => ['style' => 'text-align: center; font-weight: bold;'],
-                ],
-                [
-                    'attribute' => 'total',
-                    'format' => ['currency', 'EUR'],
-                    'contentOptions' => ['style' => 'font-weight: bold; text-align: right;'],
-                ],
-
-                [
-                    'class' => ActionColumn::class,
-                    'template' => '{view}',
-                     'visibleButtons' => ['view' => fn() => in_array($perfil, ['gerente', 'secretario'])],
-                    'buttons' => [
-                        'view' => function ($url, $model) {
-                            return Html::a('Ver', $url, [
-                                'class' => 'btn btn-sm btn-ver',
-                            ]);
-                        },
-                    ],
-                    'urlCreator' => fn($action, $model) => Url::to(['pedido/view', 'id' => $model->id_pedido]),
-                ],
+    'dataProvider' => $dataProvider,
+    'filterModel' => null,
+    'tableOptions' => ['class' => 'table table-striped table-bordered mb-0'],
+    'layout' => "{items}", // <-- remove paginação interna e summary
+    'columns' => [
+        ['class' => 'yii\grid\SerialColumn'],
+        [
+            'attribute' => 'id_pedido',
+            'label' => 'ID',
+            'contentOptions' => ['style' => 'font-weight: bold;'],
+        ],
+        [
+            'label' => 'Cliente',
+            'value' => fn($model) => $model->cliente->nome ?? '-',
+            'contentOptions' => ['style' => 'white-space: nowrap;'],
+        ],
+        [
+            'attribute' => 'data_pedido',
+            'format' => ['datetime', 'php:d/m/Y H:i'],
+            'contentOptions' => ['style' => 'white-space: nowrap;'],
+        ],
+        [
+            'attribute' => 'status',
+            'format' => 'html',
+            'value' => function ($model) {
+                $cores = [
+                    'Pendente' => 'warning',
+                    'Confirmado' => 'info',
+                    'Enviado' => 'primary',
+                    'Entregue' => 'success',
+                    'Cancelado' => 'danger',
+                ];
+                $classe = $cores[$model->status] ?? 'secondary';
+                return "<span class='badge bg-$classe'>{$model->status}</span>";
+            },
+            'contentOptions' => ['style' => 'text-align: center; font-weight: bold;'],
+        ],
+        [
+            'attribute' => 'total',
+            'format' => ['currency', 'EUR'],
+            'contentOptions' => ['style' => 'font-weight: bold; text-align: right;'],
+        ],
+        [
+            'class' => \yii\grid\ActionColumn::class,
+            'template' => '{view}',
+            'visibleButtons' => ['view' => fn() => in_array($perfil, ['gerente', 'secretario'])],
+            'buttons' => [
+                'view' => fn($url, $model) => Html::a('Ver', $url, [
+                    'class' => 'btn btn-sm btn-ver',
+                ]),
             ],
-        ]); ?>
+            'urlCreator' => fn($action, $model) => Url::to(['pedido/view', 'id' => $model->id_pedido]),
+        ],
+    ],
+]); ?>
+
     </div>
+
+    
+<div class="d-flex justify-content-center mt-4">
+    <?= \yii\widgets\LinkPager::widget([
+        'pagination' => $dataProvider->pagination,
+        'options' => ['class' => 'pagination'],
+        'linkOptions' => ['class' => 'page-link'],
+        'disabledPageCssClass' => 'disabled',
+        'activePageCssClass' => 'active',
+        'prevPageLabel' => '«',
+        'nextPageLabel' => '»',
+    ]) ?>
+</div>
 
     <?php Pjax::end(); ?>
 </div>
 
 <!-- Estilo -->
 <style>
+    
+    .pagination {
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.page-link {
+    color: #dc3545;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-weight: bold;
+}
+
+.page-item.active .page-link {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    color: white;
+}
 .btn-criar {
     background-color: #dc3545;
     color: white;

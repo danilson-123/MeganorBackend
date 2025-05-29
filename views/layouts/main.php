@@ -108,15 +108,6 @@ if ($perfil === 'gerente' || $perfil === 'secretario') {
     </div>
 </main>
 
-<footer id="footer" class="mt-auto py-3 bg-light">
-    <div class="container">
-        <div class="row text-muted">
-            <div class="col-md-6 text-center text-md-start">&copy; MeganorPT <?= date('Y') ?></div>
-            <div class="col-md-6 text-center text-md-end">Todos os direitos reservados.</div>
-        </div>
-    </div>
-</footer>
-
 <?php $this->endBody() ?>
 </body>
 </html>

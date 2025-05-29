@@ -74,6 +74,11 @@ class VariacaoprodutoSearch extends Variacaoproduto
             $query->andWhere(['produto.disponivel' => $this->disponivel]);
         }
 
+        if ($this->clienteMode) {
+    $query->andWhere(['produto.disponivel' => true]);
+}
+
+
         return $dataProvider;
     }
 }

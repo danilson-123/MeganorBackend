@@ -8,6 +8,12 @@ use yii\bootstrap5\ActiveForm;
 use yii\bootstrap5\Html;
 
 $this->title = 'Entrar no Sistema';
+$this->registerCss(<<<CSS
+    html, body {
+        overflow: hidden;
+        height: 100%;
+    }
+CSS);
 
 ?>
 

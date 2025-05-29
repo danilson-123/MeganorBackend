@@ -19,7 +19,7 @@ if (in_array($perfil, ['gerente', 'secretario'])) {
 }
 ?>
 
-<div class="variacaoproduto-index container">
+<div class="variacaoproduto-index container-fluid px-3 px-md-5">
 
     <h1 class="mb-4 text-center"><?= Html::encode($this->title) ?></h1>
 
@@ -34,7 +34,7 @@ if (in_array($perfil, ['gerente', 'secretario'])) {
         ]); ?>
 
         <div class="row">
-            <div class="col-md-3">
+    <div class="col-12 col-md-3">
                 <?= $form->field($searchModel, 'nome_produto')->textInput()->label('Produto') ?>
             </div>
             <div class="col-md-3">
@@ -60,36 +60,43 @@ if (in_array($perfil, ['gerente', 'secretario'])) {
 
     <?php
     // Agrupar por produto
-    $variacoesAgrupadas = [];
-    foreach ($dataProvider->getModels() as $variacao) {
-        if (!$variacao->produto) {
-            continue; // Evita erro se não existir produto associado
-        }
+   use yii\data\ArrayDataProvider;
 
-        $idProduto = $variacao->produto->id_produto;
-        if (!isset($variacoesAgrupadas[$idProduto])) {
-            $variacoesAgrupadas[$idProduto] = [
-                'produto' => $variacao->produto,
-                'cores' => [],
-                'tamanhos' => [],
-                'id_variacao' => $variacao->id_variacao,
-            ];
-        }
-        $variacoesAgrupadas[$idProduto]['cores'][] = $variacao->cor;
+$variacoesAgrupadas = [];
+foreach ($dataProvider->getModels() as $variacao) {
+    if (!$variacao->produto) continue;
+
+    $idProduto = $variacao->produto->id_produto;
+    if (!isset($variacoesAgrupadas[$idProduto])) {
+        $variacoesAgrupadas[$idProduto] = [
+            'produto' => $variacao->produto,
+            'cores' => [],
+            'id_variacao' => $variacao->id_variacao,
+        ];
     }
+    $variacoesAgrupadas[$idProduto]['cores'][] = $variacao->cor;
+}
+
+// PAGINAR os produtos agrupados (correção real aqui)
+$agrupadoProvider = new ArrayDataProvider([
+    'allModels' => array_values($variacoesAgrupadas),
+    'pagination' => [
+        'pageSize' => 12,
+    ],
+]);
+
     ?>
 
     <div class="row">
-        <?php foreach ($variacoesAgrupadas as $dados): ?>
+       <?php foreach ($agrupadoProvider->getModels() as $dados): ?>
             <?php
             $produto = $dados['produto'];
             $cores = implode(', ', array_unique($dados['cores']));
-            $tamanhos = implode(', ', array_unique($dados['tamanhos']));
             ?>
-            <div class="col-sm-12 col-md-6 col-lg-3 mb-4">
+      <div class="col-12 col-sm-6 col-lg-3 mb-4">
                 <div class="card h-100 shadow-sm border-0 hover-shadow transition">
 
-                    <img src="<?= Url::to('@web/' . ($produto->imagem ?: 'images/sem-imagem.webp'), true) ?>" class="card-img-top" alt="Imagem do produto" loading="lazy">
+                    <img src="<?= Url::to('@web/' . (!empty($produto->imagem) ? $produto->imagem : 'images/sem-imagem.webp'), true) ?>" class="card-img-top" alt="Imagem do produto" loading="lazy">
 
                     <div class="card-body d-flex flex-column">
                         <div class="d-flex align-items-center mb-2">
@@ -121,9 +128,42 @@ if (in_array($perfil, ['gerente', 'secretario'])) {
 
     <?php Pjax::end(); ?>
 
+    <div class="d-flex justify-content-center mt-4">
+    <?= \yii\widgets\LinkPager::widget([
+    'pagination' => $agrupadoProvider->pagination,
+        'options' => ['class' => 'pagination'],
+        'linkOptions' => ['class' => 'page-link'],
+        'disabledPageCssClass' => 'disabled',
+        'activePageCssClass' => 'active',
+        'prevPageLabel' => '«',
+        'nextPageLabel' => '»',
+    ]) ?>
+</div>
+
+
 </div>
 
 <style>
+
+    .pagination {
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.page-link {
+    color: #dc3545;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-weight: bold;
+}
+
+.page-item.active .page-link {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    color: white;
+}
+
 .card {
     display: flex;
     flex-direction: column;
@@ -150,6 +190,9 @@ if (in_array($perfil, ['gerente', 'secretario'])) {
     min-height: 2.4rem;
     display: flex;
     align-items: center;
+     border-bottom: 1px solid #eee;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
 }
 
 .card-body {
@@ -181,12 +224,9 @@ if (in_array($perfil, ['gerente', 'secretario'])) {
     color: #fff;
     background-color: #dc3545;
     border: 2px solid #000;
-    padding: 6px 14px;
     font-weight: bold;
-    border-radius: 6px;
-    transition: all 0.3s ease;
-    text-decoration: none;
-    display: inline-block;
+    padding: 6px 14px;
+    width: 100%;
 }
 
 .btn-ver:hover {
@@ -219,6 +259,13 @@ if (in_array($perfil, ['gerente', 'secretario'])) {
     border-color: #dc3545;
     box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
     outline: none;
+}
+
+@media (max-width: 575.98px) {
+    .card {
+        margin-left: auto;
+        margin-right: auto;
+    }
 }
 
 </style>

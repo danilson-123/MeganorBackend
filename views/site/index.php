@@ -3,10 +3,16 @@
 use yii\helpers\Html;
 
 $this->title = 'Painel Administrativo - Meganor';
+$this->registerCss(<<<CSS
+    html, body {
+        overflow: hidden;
+        height: 100%;
+    }
+CSS);
 ?>
 
 <div class="container mt-5 text-center">
-    <img src="/images/meganor-logo.webp" alt="Meganor" style="max-height: 80px;" class="mb-4">
+     <img src="/images/meganor-logo.webp" alt="Meganor" class="img-fluid mb-4" style="max-height: 80px;">
 
     <h1 class="display-5 fw-bold text-dark">Automatize o seu mundo com confiança</h1>
     <p class="lead text-muted">Soluções em portas automáticas, motores e segurança inteligente.</p>

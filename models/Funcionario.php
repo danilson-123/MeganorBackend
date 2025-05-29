@@ -98,6 +98,11 @@ public function beforeDelete()
         return false;
     }
 
+    if ($this->getLogalteracoes()->exists()) {
+    throw new \yii\web\ServerErrorHttpException('Funcionário possui logs e não pode ser excluído.');
+}
+
+
     return true;
 }
 

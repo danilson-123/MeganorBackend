@@ -22,6 +22,7 @@ use Yii;
 class Produto extends \yii\db\ActiveRecord
 {
     public $uploadFicheiro;
+    public $categoriaAnterior;
 
     /**
      * {@inheritdoc}
@@ -159,15 +160,19 @@ public function fields()
         return true;
     }
 
-    public function afterSave($insert, $changedAttributes)
-    {
-        parent::afterSave($insert, $changedAttributes);
-    
-        // Notificação de promoção (mantida)
-        if ($insert && $this->categoria && strtolower($this->categoria->nome) === 'promoções') {
-            $this->categoria->enviarNotificacaoPromocao();
-        }
-    
+public function afterSave($insert, $changedAttributes)
+{
+    parent::afterSave($insert, $changedAttributes);
+
+    // Buscar categoria atual forçadamente
+    $categoriaAtual = Categoria::findOne($this->id_categoria);
+
+    // Produto novo OU atualizado com categoria "Promoções"
+    if ($categoriaAtual && strtolower(trim($categoriaAtual->nome)) === 'promoções') {
+        $categoriaAtual->enviarNotificacaoPromocao();
+    }
+
+   
         // Verifica se o produto mudou para indisponível (disponivel == 0) → Produto Esgotado
         if (array_key_exists('disponivel', $changedAttributes) && $this->disponivel == 0) {
             $notificacaoExiste = \app\models\Notificacao::find()
@@ -255,18 +260,19 @@ public function fields()
         }
     }
     
-    public function beforeSave($insert)
-    {
-        if (parent::beforeSave($insert)) {
-            $now = date('Y-m-d H:i:s');
-            if ($this->isNewRecord) {
-                $this->created_at = $now;
-            }
-            $this->updated_at = $now;
-            return true;
+   public function beforeSave($insert)
+{
+    if (parent::beforeSave($insert)) {
+        $now = date('Y-m-d H:i:s');
+        if ($insert) {
+            $this->created_at = $now;
         }
-        return false;
+        $this->updated_at = $now;
+        return true;
     }
+    return false;
+}
+
     
     /**
      * Gets query for [[Categoria]].

@@ -99,12 +99,21 @@ public function enviarNotificacaoPromocao()
         $notificacao->save(false);
 
         // E-mail
-        Yii::$app->mailer->compose()
-            ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
-            ->setTo($cliente->email)
-            ->setSubject('📢 Novas Promoções no ar!')
-            ->setTextBody("Olá {$cliente->nome},\n\nTemos novidades! Produtos em promoção estão disponíveis agora.\nAcesse diretamente aqui: $linkcategoria\n\nBoas compras!\nMeganor")
-            ->send();
+        $linkcategoria = Yii::$app->urlManager->createAbsoluteUrl([
+    'produto/index',
+    'ProdutoSearch[id_categoria]' => $this->id_categoria
+]);
+      try {
+    Yii::$app->mailer->compose()
+        ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
+        ->setTo($cliente->email)
+        ->setSubject('📢 Novas Promoções no ar!')
+        ->setTextBody("Olá {$cliente->nome},\n\nTemos novidades! Produtos em promoção estão disponíveis agora.\nAcesse diretamente aqui: $linkcategoria\n\nBoas compras!\nMeganor")
+        ->send();
+} catch (\Throwable $e) {
+    Yii::error("Erro ao enviar email de promoção para cliente ID {$cliente->id_cliente}: " . $e->getMessage(), __METHOD__);
+}
+
     }
 }
  public function fields()

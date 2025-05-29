@@ -86,10 +86,42 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
         <?php endforeach; ?>
     </div>
     <?php Pjax::end(); ?>
+    <div class="d-flex justify-content-center mt-4">
+    <?= \yii\widgets\LinkPager::widget([
+        'pagination' => $dataProvider->pagination,
+        'options' => ['class' => 'pagination'],
+        'linkOptions' => ['class' => 'page-link'],
+        'disabledPageCssClass' => 'disabled',
+        'activePageCssClass' => 'active',
+        'prevPageLabel' => '«',
+        'nextPageLabel' => '»',
+    ]) ?>
+</div>
+
 </div>
 
 <!-- ESTILOS -->
 <style>
+    
+    .pagination {
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.page-link {
+    color: #dc3545;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-weight: bold;
+}
+
+.page-item.active .page-link {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    color: white;
+}
+
 .btn-criar {
     background-color: #dc3545;
     color: #fff;
