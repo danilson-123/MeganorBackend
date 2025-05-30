@@ -34,24 +34,19 @@ class Variacaoproduto extends \yii\db\ActiveRecord
      * {@inheritdoc}
      */
     public function rules()
-    {
-        return [
-            [['id_produto', 'cor'], 'default', 'value' => null],
-            [['id_produto'], 'integer'],
-            [['cor'], 'string', 'max' => 50],
-            [['id_produto'], 'exist', 'skipOnError' => true, 'targetClass' => Produto::class, 'targetAttribute' => ['id_produto' => 'id_produto']],
-            [['id_produto', 'cor'], 'unique', 'targetAttribute' => ['id_produto', 'cor'], 'message' => 'Essa variação já existe para esse produto.'],
-        ];
-    }
+{
+    return [
+        [['id_produto'], 'integer'],
+        [['cor'], 'string', 'max' => 50],
+        [['manual_instrucao', 'video_instalacao'], 'string', 'max' => 255],
+        [['video_instalacao'], 'url'],
+        [['manual_instrucao'], 'file', 'extensions' => 'pdf', 'maxSize' => 1024 * 1024 * 5, 'skipOnEmpty' => true], // 5MB máx.
+        [['id_produto', 'cor'], 'unique', 'targetAttribute' => ['id_produto', 'cor'], 'message' => 'Essa variação já existe para esse produto.'],
+    ];
+}
     public function beforeDelete()
     {
         if (!parent::beforeDelete()) {
-            return false;
-        }
-    
-        // Checa se está relacionada a item de pedido
-        if ($this->getItempedidos()->exists()) {
-            $this->addError('id_variacao', 'Esta variação já foi vendida e não pode ser excluída.');
             return false;
         }
     
@@ -73,6 +68,8 @@ class Variacaoproduto extends \yii\db\ActiveRecord
             'id_variacao' => 'Id Variação',
             'id_produto' => 'Id Produto',
             'cor' => 'Cor',
+            'manual_instrucao' => 'Manual de Instrução (PDF)',
+            'video_instalacao' => 'Vídeo de Instalação (Vimeo)',
         ];
     }
 

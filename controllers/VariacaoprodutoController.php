@@ -11,6 +11,7 @@ use yii\web\ForbiddenHttpException;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
 use app\components\Auditoria;
+use yii\web\UploadedFile;
 
 class VariacaoprodutoController extends Controller
 {
@@ -52,6 +53,7 @@ class VariacaoprodutoController extends Controller
         }
     
         $dataProvider = $searchModel->search($this->request->queryParams);
+        $dataProvider->pagination = false;
         $dataProvider->query->with(['produto.categoria']);
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -67,45 +69,82 @@ class VariacaoprodutoController extends Controller
     }
 
     public function actionCreate()
-    {
-        if (!in_array(Yii::$app->user->identity->perfil, ['gerente', 'secretario'])) {
-    throw new ForbiddenHttpException('Apenas gerentes ou secretários podem criar variações.');
-}
+{
+    if (!in_array(Yii::$app->user->identity->perfil, ['gerente', 'secretario'])) {
+        throw new ForbiddenHttpException('Apenas gerentes ou secretários podem criar variações.');
+    }
 
-        $model = new Variacaoproduto();
+    $model = new Variacaoproduto();
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+    if ($this->request->isPost && $model->load($this->request->post())) {
+
+        // PDF
+        $upload = UploadedFile::getInstance($model, 'manual_instrucao');
+        if ($upload) {
+            $fileName = 'manual_' . time() . '.' . $upload->extension;
+            $filePath = Yii::getAlias('@webroot/uploads/manuals/') . $fileName;
+
+            if ($upload->saveAs($filePath)) {
+                $model->manual_instrucao = 'uploads/manuals/' . $fileName;
+            }
+        }
+
+        if ($model->save()) {
             Auditoria::registrar('Criação de variação de produto', 'ID: ' . $model->id_variacao);
             return $this->redirect(['view', 'id' => $model->id_variacao]);
         }
-
-        if (Yii::$app->request->isPjax) {
-            return $this->renderPartial('_form', ['model' => $model]);
-        }
-
-        return $this->render('create', ['model' => $model]);
     }
 
-    public function actionUpdate($id)
-    {
-        if (Yii::$app->user->identity->perfil !== 'gerente') {
-            throw new ForbiddenHttpException('Apenas gerentes podem atualizar variações.');
+    if (Yii::$app->request->isPjax) {
+        return $this->renderPartial('_form', ['model' => $model]);
+    }
+
+    return $this->render('create', ['model' => $model]);
+}
+
+   public function actionUpdate($id)
+{
+    if (Yii::$app->user->identity->perfil !== 'gerente') {
+        throw new ForbiddenHttpException('Apenas gerentes podem atualizar variações.');
+    }
+
+    $model = $this->findModel($id);
+    $oldManual = $model->manual_instrucao;
+
+    if ($this->request->isPost && $model->load($this->request->post())) {
+
+        $upload = UploadedFile::getInstance($model, 'manual_instrucao');
+
+        if ($upload) {
+            $fileName = 'manual_' . time() . '.' . $upload->extension;
+            $filePath = Yii::getAlias('@webroot/uploads/manuals/') . $fileName;
+
+            if ($upload->saveAs($filePath)) {
+                // Remover arquivo antigo, se existir
+                if (!empty($oldManual) && file_exists(Yii::getAlias('@webroot/') . $oldManual)) {
+                    @unlink(Yii::getAlias('@webroot/') . $oldManual);
+                }
+
+                $model->manual_instrucao = 'uploads/manuals/' . $fileName;
+            }
+        } else {
+            // Nenhum novo arquivo enviado, manter o anterior
+            $model->manual_instrucao = $oldManual;
         }
 
-        $model = $this->findModel($id);
-
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+        if ($model->save()) {
             Auditoria::registrar('Atualização de variação de produto', 'ID: ' . $model->id_variacao);
             return $this->redirect(['view', 'id' => $model->id_variacao]);
         }
-
-        if (Yii::$app->request->isPjax) {
-            return $this->renderPartial('_form', ['model' => $model]);
-        }
-
-
-        return $this->render('update', ['model' => $model]);
     }
+
+    if (Yii::$app->request->isPjax) {
+        return $this->renderPartial('_form', ['model' => $model]);
+    }
+
+    return $this->render('update', ['model' => $model]);
+}
+
 
     public function actionDelete($id)
 {

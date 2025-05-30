@@ -3,6 +3,7 @@
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 use yii\widgets\Pjax;
+use yii\helpers\ArrayHelper;
 
 ?>
 
@@ -14,8 +15,12 @@ use yii\widgets\Pjax;
         </h2>
 
         <?php $form = ActiveForm::begin([
-            'options' => ['data-pjax' => true],
-        ]); ?>
+    'options' => [
+        'data-pjax' => true,
+        'enctype' => 'multipart/form-data',
+    ],
+]); ?>
+
 
         <?php if ($model->hasErrors()): ?>
             <div class="alert alert-danger">
@@ -23,10 +28,17 @@ use yii\widgets\Pjax;
             </div>
         <?php endif; ?>
 
-        <?= $form->field($model, 'id_produto')->textInput(['maxlength' => true, 'placeholder' => 'id_produto']) ?>
+        <?= $form->field($model, 'id_produto')->dropDownList(
+    ArrayHelper::map(\app\models\Produto::find()->all(), 'id_produto', 'nome'),
+    ['prompt' => 'Selecione um produto']
+) ?>
+
 
         <?= $form->field($model, 'cor')->textInput(['maxlength' => true, 'placeholder' => 'Cor']) ?>
 
+        <?= $form->field($model, 'manual_instrucao')->fileInput() ?>
+
+       <?= $form->field($model, 'video_instalacao')->textInput(['maxlength' => true, 'placeholder' => 'https://vimeo.com/123456']) ?>
         <div class="form-group text-center mt-4">
             <?= Html::submitButton('Salvar', ['class' => 'btn btn-sm btn-salvar px-4']) ?>
         </div>

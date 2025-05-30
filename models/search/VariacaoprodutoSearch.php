@@ -21,14 +21,15 @@ class VariacaoprodutoSearch extends Variacaoproduto
     /**
      * {@inheritdoc}
      */
-    public function rules()
-    {
-        return [
-            [['id_variacao', 'id_produto'], 'integer'],
-            [['cor', 'nome_produto', 'categoria_nome', 'marca_produto'], 'safe'],
-            [['disponivel'], 'boolean'],
-        ];
-    }
+public function rules()
+{
+    return [
+        [['id_variacao', 'id_produto'], 'integer'],
+        [['cor', 'manual_instrucao', 'video_instalacao', 'nome_produto', 'marca_produto', 'categoria_nome'], 'safe'],
+        [['disponivel'], 'boolean'],
+    ];
+}
+
 
     /**
      * {@inheritdoc}
@@ -46,42 +47,43 @@ class VariacaoprodutoSearch extends Variacaoproduto
      *
      * @return ActiveDataProvider
      */
-    public function search($params, $formName = null)
-    {
-        $query = Variacaoproduto::find()->joinWith(['categoria']);
+   public function search($params, $formName = null)
+{
+    $query = Variacaoproduto::find()
+        ->alias('v')
+        ->joinWith(['produto p' => function ($q) {
+            $q->joinWith('categoria c');
+        }]);
 
-        $dataProvider = new ActiveDataProvider([
-            'query' => $query,
-             'pagination' => [
-        'pageSize' => 12,
-    ],
-        ]);
+    $dataProvider = new ActiveDataProvider([
+        'query' => $query,
+    ]);
 
-        $this->load($params, $formName);
+    $this->load($params, $formName);
 
-        if (!$this->validate()) {
-            return $dataProvider;
-        }
-
-        $query->andFilterWhere([
-            'id_variacao' => $this->id_variacao,
-            'id_produto' => $this->id_produto,
-        ]);
-
-        $query->andFilterWhere(['like', 'cor', $this->cor])
-            ->andFilterWhere(['like', 'produto.nome', $this->nome_produto])
-            ->andFilterWhere(['like', 'categoria.nome', $this->categoria_nome])
-            ->andFilterWhere(['like', 'produto.marca', $this->marca_produto]);
-
-        if ($this->disponivel !== null && $this->disponivel !== '') {
-            $query->andWhere(['produto.disponivel' => $this->disponivel]);
-        }
-
-        if ($this->clienteMode) {
-    $query->andWhere(['produto.disponivel' => true]);
-}
-
-
+    if (!$this->validate()) {
         return $dataProvider;
     }
+
+    $query->andFilterWhere([
+        'v.id_variacao' => $this->id_variacao,
+        'v.id_produto' => $this->id_produto,
+    ]);
+
+    $query->andFilterWhere(['like', 'v.cor', $this->cor])
+        ->andFilterWhere(['like', 'p.nome', $this->nome_produto])
+        ->andFilterWhere(['like', 'p.marca', $this->marca_produto])
+        ->andFilterWhere(['like', 'c.nome', $this->categoria_nome]);
+
+    if ($this->disponivel !== null && $this->disponivel !== '') {
+        $query->andWhere(['p.disponivel' => $this->disponivel]);
+    }
+
+    if ($this->clienteMode) {
+        $query->andWhere(['p.disponivel' => true]);
+    }
+
+    return $dataProvider;
+}
+
 }
