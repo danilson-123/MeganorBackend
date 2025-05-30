@@ -59,6 +59,9 @@ public $data_agendada_fim;
     
               $dataProvider = new ActiveDataProvider([
     'query' => $query,
+    'pagination' => [
+        'pageSize' => 10,
+    ],
     'sort' => [
         'defaultOrder' => ['id_instalacao' => SORT_DESC], // <-- ordena do mais recente para o mais antigo
     ],

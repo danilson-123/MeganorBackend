@@ -61,6 +61,9 @@ class AvaliacaoSearch extends Avaliacao
     
          $dataProvider = new ActiveDataProvider([
         'query' => $query,
+         'pagination' => [
+        'pageSize' => 10,
+    ],
         'sort' => [
             'defaultOrder' => ['id_avaliacao' => SORT_DESC], // aqui está o ordenamento
         ],

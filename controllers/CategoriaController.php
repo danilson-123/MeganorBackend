@@ -85,8 +85,6 @@ class CategoriaController extends Controller
         $searchModel = new CategoriaSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
         $dataProvider->query->with(['produtos']);
-        $dataProvider->pagination->pageSize = 12;
-
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,

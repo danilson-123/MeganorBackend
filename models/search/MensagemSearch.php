@@ -60,6 +60,9 @@ class MensagemSearch extends Mensagem
 
         $dataProvider = new ActiveDataProvider([
     'query' => $query,
+     'pagination' => [
+        'pageSize' => 10,
+    ],
     'sort' => [
         'defaultOrder' => ['id_mensagem' => SORT_DESC], // <-- ordena do mais recente para o mais antigo
     ],

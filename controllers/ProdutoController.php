@@ -57,7 +57,6 @@ class ProdutoController extends Controller
 
         $dataProvider = $searchModel->search($this->request->queryParams);
         $dataProvider->query->with(['categoria']);
-        $dataProvider->pagination->pageSize = 12;
     
         return $this->render('index', [
             'searchModel' => $searchModel,

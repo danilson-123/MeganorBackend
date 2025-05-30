@@ -53,8 +53,6 @@ class VariacaoprodutoController extends Controller
     
         $dataProvider = $searchModel->search($this->request->queryParams);
         $dataProvider->query->with(['produto.categoria']);
-         $dataProvider->pagination->pageSize = 12;
-        
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,

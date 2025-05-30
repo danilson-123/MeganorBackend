@@ -59,6 +59,9 @@ class CategoriaSearch extends Categoria
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query->groupBy('c.id_categoria'),
+             'pagination' => [
+        'pageSize' => 12,
+    ],
             'sort' => [
                 'defaultOrder' => ['id_categoria' => SORT_DESC],
                 'attributes' => [

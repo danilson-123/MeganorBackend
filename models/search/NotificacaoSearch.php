@@ -76,7 +76,7 @@ public function search($params, $formName = null)
     if (!$this->validate()) {
         return new ActiveDataProvider([
             'query' => $query,
-            'pagination' => ['pageSize' => 20],
+            'pagination' => ['pageSize' => 10],
             'sort' => ['defaultOrder' => ['data_envio' => SORT_DESC]],
         ]);
     }
@@ -124,7 +124,7 @@ public function search($params, $formName = null)
     // Retorna o provider final
     return new ActiveDataProvider([
         'query' => $query,
-        'pagination' => ['pageSize' => 20],
+        'pagination' => ['pageSize' => 10],
         'sort' => ['defaultOrder' => ['data_envio' => SORT_DESC]],
     ]);
 }
