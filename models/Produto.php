@@ -116,7 +116,7 @@ class Produto extends \yii\db\ActiveRecord
 
         return 'uploads/produto/' . $nomeBase . '.webp';
     }
-public function fields()
+        public function fields()
 {
     return [
         'nome',
@@ -131,8 +131,20 @@ public function fields()
         'imagem' => function ($model) {
             return Yii::$app->request->hostInfo . $model->imagem;
         },
+        'variacoes' => function ($model) {
+            return array_map(function ($v) {
+                return [
+                    'cor' => $v->cor,
+                    'manual_instrucao' => $v->manual_instrucao 
+                        ? Yii::$app->request->hostInfo . '/' . ltrim($v->manual_instrucao, '/')
+                        : null,
+                    'video_instalacao' => $v->video_instalacao,
+                ];
+            }, $model->variacoes);
+        },
     ];
 }
+
 
 
     public function beforeDelete()
