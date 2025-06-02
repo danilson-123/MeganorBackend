@@ -11,7 +11,7 @@ use yii\widgets\Pjax;
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
 // Acesso somente para cliente e secretário
-if (!in_array($perfil, ['cliente', 'secretario', 'gerente'])) {
+if (!in_array($perfil, ['cliente','cliente_profissional', 'secretario', 'gerente'])) {
     echo "<div class='alert alert-danger'>Acesso negado. Você não tem permissão para acessar este formulário.</div>";
     return;
 }
@@ -32,7 +32,7 @@ if (!in_array($perfil, ['cliente', 'secretario', 'gerente'])) {
 
 <?php
 // CLIENTE: só pode comentar e dar nota (os outros campos são preenchidos no controller)
-if ($perfil === 'cliente') {
+if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
     echo $form->field($model, 'comentario')->textarea(['rows' => 6]);
     echo $form->field($model, 'nota')->textInput();
     echo $form->field($model, 'uploadFicheiro')->fileInput(); // Upload opcional para cliente

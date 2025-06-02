@@ -25,7 +25,7 @@ class InstalacaoController extends Controller
                     [
                         'allow' => true,
                         'actions' => ['index', 'view'],
-                        'roles' => ['cliente'],
+                        'roles' => ['cliente', 'cliente_profissional'],
                     ],
                     // SECRETÁRIO: pode gerir (exceto deletar)
                     [
@@ -54,9 +54,9 @@ class InstalacaoController extends Controller
         $params = $this->request->queryParams;
     
         // Se for cliente, força filtro pelo id_cliente via join com pedido
-        if (Yii::$app->user->identity->perfil === 'cliente') {
-            $params['cliente_id'] = Yii::$app->user->identity->id;
-        }
+       if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
+       $params['cliente_id'] = Yii::$app->user->identity->id;
+      }
     
         $dataProvider = $searchModel->search($params);
         $dataProvider->query->with(['pedido.cliente']);
@@ -73,11 +73,8 @@ class InstalacaoController extends Controller
         $model = $this->findModel($id);
 
         // Cliente só pode ver a própria instalação
-       if (
-            Yii::$app->user->identity->perfil === 'cliente' &&
-            $model->pedido->id_cliente !== Yii::$app->user->identity->id
-        ) 
-        {
+       if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional']) &&
+       $model->pedido->id_cliente !== Yii::$app->user->identity->id) {
             throw new ForbiddenHttpException('Você não tem permissão para ver esta instalação.');
         }
 

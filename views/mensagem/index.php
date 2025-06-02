@@ -19,7 +19,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
         <?= Html::encode($this->title) ?>
     </h1>
 
-    <?php if ($perfil === 'cliente') {
+    <?php if (in_array($perfil, ['cliente', 'cliente_profissional'])) {
         $this->blocks['headerButtons'] = Html::a('Nova Mensagem', ['mensagem/criar'], ['class' => 'btn-criar']);
     } ?>
 
@@ -102,7 +102,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                             $user = Yii::$app->user->identity;
                             return $user->perfil === 'gerente' ||
                                    $user->perfil === 'secretario' ||
-                                   ($user->perfil === 'cliente' && $model->id_cliente === $user->id);
+                                 ( in_array($user->perfil, ['cliente', 'cliente_profissional']) && $model->id_cliente === $user->id);
                         },
                     ],
                     'buttons' => [

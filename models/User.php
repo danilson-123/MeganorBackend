@@ -33,7 +33,7 @@ class User extends BaseObject implements IdentityInterface
                 'id' => $cliente->id_cliente,
                 'username' => $cliente->email,
                 'senha' => $cliente->senha,
-                'perfil' => 'cliente',
+                'perfil' => $cliente->perfil, 
             ]);
         }
     }
@@ -80,7 +80,7 @@ class User extends BaseObject implements IdentityInterface
                 'id' => $cliente->id_cliente,
                 'email' => $cliente->email,
                 'senha' => $cliente->senha,
-                'perfil' => 'cliente',
+               'perfil' => $cliente->perfil, 
             ]);
         }
 
@@ -112,7 +112,7 @@ class User extends BaseObject implements IdentityInterface
             'id' => $cliente->id_cliente,
             'username' => $cliente->email,
             'senha' => $cliente->senha,
-            'perfil' => 'cliente',
+            'perfil' => $cliente->perfil, 
         ]);
     }
 
@@ -155,7 +155,7 @@ public function getId()
             'email' => $cliente->email,
             'senha' => $cliente->senha,
             'password_hash' => $cliente->senha,
-            'perfil' => 'cliente',
+           'perfil' => $cliente->perfil, 
         ]);
     }
 

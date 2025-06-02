@@ -15,7 +15,7 @@ $this->params['breadcrumbs'][] = ['label' => $model->id_item, 'url' => ['view', 
 $this->params['breadcrumbs'][] = 'criar';
 
 // CLIENTE NÃO PODE ACEDER
-if ($perfil === 'cliente') {
+if (in_array($perfil, ['cliente', 'cliente_profissional'])) {
     echo "<div class='alert alert-danger'>Acesso negado. Apenas funcionários podem atualizar itens de pedido.</div>";
     return;
 }

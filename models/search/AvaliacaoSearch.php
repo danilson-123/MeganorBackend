@@ -55,7 +55,7 @@ class AvaliacaoSearch extends Avaliacao
         ->with(['cliente', 'variacao.produto']); // <-- carregamento obrigatório
     
         // Restringe resultados para o cliente autenticado
-        if (Yii::$app->user->identity->perfil === 'cliente') {
+  if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
             $query->andWhere(['a.id_cliente' => Yii::$app->user->identity->id]);
         }
     

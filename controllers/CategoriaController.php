@@ -31,9 +31,9 @@ class CategoriaController extends Controller
             'allow' => true,
             'actions' => ['publica'],
             'roles' => ['@'], // qualquer usuário autenticado
-            'matchCallback' => function ($rule, $action) {
-                return Yii::$app->user->identity->perfil === 'cliente';
-            },
+           'matchCallback' => function ($rule, $action) {
+          return in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional']);
+          },
         ],
     ],
         'denyCallback' => function () {
@@ -46,9 +46,9 @@ class CategoriaController extends Controller
 
     public function actionPublica()
     {
-        if (Yii::$app->user->isGuest || Yii::$app->user->identity->perfil !== 'cliente') {
-            throw new \yii\web\ForbiddenHttpException('Acesso negado.');
-        }
+        if (Yii::$app->user->isGuest || !in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
+     throw new \yii\web\ForbiddenHttpException('Acesso negado.');
+     }
     
         $categorias = Categoria::find()->all();
     

@@ -12,7 +12,7 @@ $this->title = 'Avaliações';
 $this->params['breadcrumbs'][] = $this->title;
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
-if ($perfil === 'cliente') {
+if (in_array($perfil, ['cliente', 'cliente_profissional'])) {
     $this->blocks['headerButtons'] = Html::a('Criar Avaliação', ['avaliacao/create'], ['class' => 'btn-criar']);
 }
 ?>
@@ -99,7 +99,7 @@ if ($perfil === 'cliente') {
                             $user = Yii::$app->user->identity;
                             $canView = $user->perfil === 'gerente' ||
                                 $user->perfil === 'secretario' ||
-                                ($user->perfil === 'cliente' && $model->id_cliente === $user->id);
+                                (in_array($user->perfil, ['cliente', 'cliente_profissional']) && $model->id_cliente === $user->id);
                             if (!$canView) return '';
                             return Html::a('<i class="fas fa-eye"></i> Ver', $url, [
                                 'class' => 'btn btn-sm btn-ver',

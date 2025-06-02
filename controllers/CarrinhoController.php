@@ -12,20 +12,21 @@ use yii\web\ForbiddenHttpException;
 
 class CarrinhoController extends Controller
 {
-    public function beforeAction($action)
-    {
-        if (!parent::beforeAction($action)) {
-            return false;
-        }
-
-        // Bloqueio absoluto para quem não for cliente
-        $user = Yii::$app->user->identity;
-        if (!$user || $user->perfil !== 'cliente') {
-            throw new ForbiddenHttpException('Acesso negado. Apenas clientes podem acessar o carrinho.');
-        }
-
-        return true;
+   public function beforeAction($action)
+{
+    if (!parent::beforeAction($action)) {
+        return false;
     }
+
+    // Bloqueio absoluto para quem não for cliente ou cliente_profissional
+    $user = Yii::$app->user->identity;
+    if (!$user || !in_array($user->perfil, ['cliente', 'cliente_profissional'])) {
+        throw new ForbiddenHttpException('Acesso negado. Apenas clientes podem acessar o carrinho.');
+    }
+
+    return true;
+}
+
 
     public function behaviors()
     {
@@ -143,27 +144,26 @@ class CarrinhoController extends Controller
  * @return Carrinho the loaded model
  * @throws NotFoundHttpException if the model cannot be found
  */
-    protected function findModel($id)
-    {
-           /** @var Carrinho|null $model */
+   protected function findModel($id)
+{
     $model = Carrinho::find()
-    ->with(['cliente', 'itemcarrinhos.variacao.produto']) // Eager loading de relações necessárias
-    ->where(['id_carrinho' => $id])
-    ->one();
+        ->with(['cliente', 'itemcarrinhos.variacao.produto'])
+        ->where(['id_carrinho' => $id])
+        ->one();
 
-    
-        if ($model === null) {
-            throw new NotFoundHttpException('Carrinho não encontrado.');
-        }
-    
-        // Restrição: cliente só acessa o próprio carrinho
-        if (Yii::$app->user->identity->perfil === 'cliente' &&
-            $model->id_cliente !== Yii::$app->user->identity->id) {
-            throw new ForbiddenHttpException('Você não tem permissão para acessar este carrinho.');
-        }
-    
-        return $model;
+    if ($model === null) {
+        throw new NotFoundHttpException('Carrinho não encontrado.');
     }
+
+    // Restrição: cliente ou cliente_profissional só acessa o próprio carrinho
+    if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional']) &&
+        $model->id_cliente !== Yii::$app->user->identity->id) {
+        throw new ForbiddenHttpException('Você não tem permissão para acessar este carrinho.');
+    }
+
+    return $model;
+}
+
     
 
     /* protected function checkAccess($model)

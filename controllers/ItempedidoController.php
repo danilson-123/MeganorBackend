@@ -24,7 +24,7 @@ class ItempedidoController extends Controller
                     [
                         'allow' => true,
                         'actions' => ['index', 'view'],
-                        'roles' => ['cliente'],
+                        'roles' => ['cliente', 'cliente_profissional'],
                     ],
                     // SECRETÁRIO - CRUD completo
                     [
@@ -52,7 +52,7 @@ class ItempedidoController extends Controller
         $searchModel = new ItempedidoSearch();
 
         // Se for cliente, só pode ver os seus próprios itens
-        if (Yii::$app->user->identity->perfil === 'cliente') {
+       if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
             $searchModel->id_cliente = Yii::$app->user->identity->id;
         }
 
@@ -70,7 +70,7 @@ class ItempedidoController extends Controller
         $model = $this->findModel($id);
 
         // Cliente só pode visualizar se for dono do pedido
-        if (Yii::$app->user->identity->perfil === 'cliente') {
+       if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
             if ($model->pedido->id_cliente !== Yii::$app->user->identity->id) {
                 throw new ForbiddenHttpException('Você não tem permissão para visualizar este item.');
             }

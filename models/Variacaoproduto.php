@@ -21,7 +21,6 @@ use Yii;
 class Variacaoproduto extends \yii\db\ActiveRecord
 {
 
-
     /**
      * {@inheritdoc}
      */
@@ -37,6 +36,7 @@ class Variacaoproduto extends \yii\db\ActiveRecord
 {
     return [
         [['id_produto'], 'integer'],
+        [['ativo'], 'boolean'], 
         [['cor'], 'string', 'max' => 50],
         [['manual_instrucao', 'video_instalacao'], 'string', 'max' => 255],
         [['video_instalacao'], 'url'],
@@ -70,8 +70,15 @@ class Variacaoproduto extends \yii\db\ActiveRecord
             'cor' => 'Cor',
             'manual_instrucao' => 'Manual de Instrução (PDF)',
             'video_instalacao' => 'Vídeo de Instalação (Vimeo)',
+            'ativo' => 'Ativo',
         ];
     }
+
+    public static function findAtivos()
+{
+    return self::find()->where(['ativo' => true]);
+}
+
 
     /**
      * Gets query for [[Avaliacaos]].
@@ -122,7 +129,7 @@ public function getCategoria()
 {
     return $this->hasOne(Categoria::class, ['id_categoria' => 'id_categoria'])
         ->via('produto');
-}
+} 
 
 
 

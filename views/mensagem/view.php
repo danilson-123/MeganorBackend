@@ -10,7 +10,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 $usuarioId = Yii::$app->user->identity->id ?? null;
 
 // CLIENTE só pode ver a própria mensagem
-if ($perfil === 'cliente' && $model->id_cliente !== $usuarioId) {
+if (in_array($perfil, ['cliente', 'cliente_profissional']) && $model->id_cliente !== $usuarioId) {
     throw new \yii\web\ForbiddenHttpException('Você não tem permissão para visualizar esta mensagem.');
 }
 

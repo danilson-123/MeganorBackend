@@ -26,7 +26,7 @@ class MensagemController extends Controller
                     [
                         'allow' => true,
                         'actions' => ['index', 'view', 'create'],
-                        'roles' => ['cliente'],
+                        'roles' => ['cliente', 'cliente_profissional'],
                     ],
                     [
                         'allow' => true,
@@ -51,7 +51,7 @@ class MensagemController extends Controller
     {
         $searchModel = new MensagemSearch();
 
-        if (Yii::$app->user->identity->perfil === 'cliente') {
+       if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
             $searchModel->id_cliente = Yii::$app->user->identity->id;
         }
 
@@ -83,8 +83,8 @@ class MensagemController extends Controller
     }
 
     // CLIENTE SÓ VÊ SUA PRÓPRIA MENSAGEM
-    if ($usuario->perfil === 'cliente' &&
-        $model->id_cliente !== $usuario->id) {
+    if (in_array($usuario->perfil, ['cliente', 'cliente_profissional']) &&
+    $model->id_cliente !== $usuario->id) {
         throw new \yii\web\ForbiddenHttpException('Você não tem permissão para visualizar esta mensagem.');
     }
 

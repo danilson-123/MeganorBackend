@@ -5,7 +5,7 @@ use yii\widgets\ActiveForm;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
-if ($perfil !== 'cliente') {
+if (!in_array($perfil, ['cliente', 'cliente_profissional'])) {
     echo "<div class='alert alert-danger'>Acesso negado.</div>";
     return;
 }

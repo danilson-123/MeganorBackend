@@ -54,9 +54,11 @@ class ItemcarrinhoSearch extends Itemcarrinho
             ->joinWith(['carrinho.cliente', 'variacao.produto']);
 
         // Restrições para cliente logado
-        if (Yii::$app->user->identity->perfil === 'cliente') {
-            $query->andWhere(['carrinho.id_cliente' => Yii::$app->user->identity->id]);
-        }
+        if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
+     $carrinho = \app\models\Carrinho::findOne(['id_cliente' => Yii::$app->user->identity->id]);
+     $query->andWhere(['id_carrinho' => $carrinho ? $carrinho->id_carrinho : null]);
+     }
+
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,

@@ -60,7 +60,7 @@ class ClienteSearch extends Cliente
             ]);
 
         // Se for cliente, restringe à própria conta
-        if (Yii::$app->user->identity->perfil === 'cliente') {
+if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
             $query->andWhere(['id_cliente' => Yii::$app->user->identity->id]);
         }
 

@@ -6,7 +6,7 @@ use yii\widgets\Pjax;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
-if (!in_array($perfil, ['cliente', 'secretario', 'gerente'])) {
+if (!in_array($perfil, ['cliente','cliente_profissional', 'secretario', 'gerente'])) {
     echo "<div class='alert alert-danger'>Acesso negado ao formulário.</div>";
     return;
 }
@@ -26,7 +26,7 @@ if (!in_array($perfil, ['cliente', 'secretario', 'gerente'])) {
 <?php endif; ?>
 
 <?php
-if ($perfil === 'cliente') {
+if (in_array($perfil, ['cliente', 'cliente_profissional'])) {
     echo $form->field($model, 'assunto')->dropDownList([
         'Pedido de Apoio ao Cliente' => 'Pedido de Apoio ao Cliente',
         'Pedido de Orçamento' => 'Pedido de Orçamento',

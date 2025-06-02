@@ -5,7 +5,7 @@ use yii\widgets\Pjax;
 
 $perfil = Yii::$app->user->isGuest ? null : Yii::$app->user->identity->perfil;
 $ownAccount = !Yii::$app->user->isGuest && Yii::$app->user->identity->id == $model->id_cliente;
-$isCliente = $perfil === 'cliente';
+$isCliente = in_array($perfil, ['cliente', 'cliente_profissional']);
 ?>
 
 <?php Pjax::begin(['id' => 'pjax-cliente-form', 'enablePushState' => false]); ?>

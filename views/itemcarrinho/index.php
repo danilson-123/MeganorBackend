@@ -17,7 +17,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
     <h1><?= Html::encode($this->title) ?></h1>
 
-    <?php if ($perfil === 'cliente'): ?>
+    <?php if (in_array($perfil, ['cliente', 'cliente_profissional'])): ?>
         <p><?= Html::a('Adicionar Item', Url::to(['itemcarrinho/criar']), ['class' => 'btn btn-success']) ?></p>
     <?php endif; ?>
 
@@ -69,10 +69,10 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                     'class' => ActionColumn::class,
                     'template' => '{view} {update} {delete}',
                     'visibleButtons' => [
-                        'view' => fn($model) => Yii::$app->user->identity->perfil === 'cliente',
-                        'update' => fn($model) => Yii::$app->user->identity->perfil === 'cliente',
-                        'delete' => fn($model) => Yii::$app->user->identity->perfil === 'cliente',
-                    ],
+    'view' => fn($model) => in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional']),
+    'update' => fn($model) => in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional']),
+    'delete' => fn($model) => in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional']),
+],
                     'urlCreator' => function ($action, $model) {
                         $rotas = [
                             'view' => 'itemcarrinho/view',

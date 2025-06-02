@@ -12,7 +12,7 @@ use yii\helpers\Url;
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
 // Somente CLIENTES podem acessar a view de criação
-if ($perfil !== 'cliente') {
+if (!in_array($perfil, ['cliente', 'cliente_profissional'])) {
     echo "<div class='alert alert-danger'>Acesso negado. Somente clientes podem criar avaliações.</div>";
     return;
 }

@@ -49,7 +49,7 @@ public $nome_metodo;
     $query = Pedido::find()->joinWith(['cliente', 'metodo']);
 
     // Restringe resultados para o cliente autenticado
-    if (Yii::$app->user->identity->perfil === 'cliente') {
+    if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
         $query->andWhere(['pedido.id_cliente' => Yii::$app->user->identity->id]);
     }
 

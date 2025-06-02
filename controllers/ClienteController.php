@@ -61,9 +61,9 @@ class ClienteController extends Controller
 
     public function actionIndex()
 {
-    if (Yii::$app->user->identity->perfil === 'cliente') {
-        throw new ForbiddenHttpException('Você não tem permissão para visualizar a lista de clientes.');
-    }
+   if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
+    throw new ForbiddenHttpException('Você não tem permissão para visualizar a lista de clientes.');
+}
 
     $searchModel = new ClienteSearch();
     $dataProvider = $searchModel->search($this->request->queryParams);
@@ -143,7 +143,7 @@ public function actionUpdate($id)
     $userId = Yii::$app->user->identity->id ?? null;
 
     // Permitir se for cliente autenticado editando o próprio perfil
-    if ($perfil === 'cliente' && $userId == $id) {
+    if (in_array($perfil, ['cliente', 'cliente_profissional']) && $userId == $id) {
         $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {

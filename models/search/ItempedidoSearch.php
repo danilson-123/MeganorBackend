@@ -57,10 +57,11 @@ class ItempedidoSearch extends Itempedido
             ->joinWith(['pedido.cliente', 'variacao.produto'])
             ->with(['pedido', 'variacao']);
 
-        // Restringir para clientes: só ver itens dos seus pedidos
-        if (Yii::$app->user->identity->perfil === 'cliente') {
-            $query->andWhere(['pedido.id_cliente' => Yii::$app->user->identity->id]);
-        }
+         // Restringir para clientes: só ver itens dos seus pedidos
+         if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
+           $query->joinWith('pedido p')->andWhere(['p.id_cliente' => Yii::$app->user->identity->id]);
+          }
+
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,

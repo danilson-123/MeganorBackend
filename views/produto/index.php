@@ -39,7 +39,7 @@ if (in_array($perfil, ['gerente', 'secretario'])) {
             'action' => ['index'],
         ]); ?>
 
-        <?php if ($perfil === 'cliente'): ?>
+        <?php if (in_array($perfil, ['cliente', 'cliente_profissional'])): ?>
             <div class="row">
                 <div class="col-md-3">
                     <?= $form->field($searchModel, 'preco_min')->input('number', ['step' => '0.01'])->label('Preço mínimo') ?>

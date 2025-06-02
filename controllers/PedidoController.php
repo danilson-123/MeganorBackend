@@ -14,71 +14,76 @@ use yii\filters\VerbFilter;
 class PedidoController extends Controller
 {
     public function behaviors()
-    {
-        return [
-            'access' => [
-                'class' => AccessControl::class,
-                'only' => ['index', 'view', 'create', 'update', 'delete'],
-                'rules' => [
-                    [
-                        'allow' => true,
-                        'actions' => ['index', 'view', 'create'],
-                        'roles' => ['cliente'],
-                    ],
-                    [
-                        'allow' => true,
-                        'roles' => ['secretario'],
-                    ],
-                    [
-                        'allow' => true,
-                        'roles' => ['gerente'],
-                    ],
+{
+    return [
+        'access' => [
+            'class' => AccessControl::class,
+            'only' => ['index', 'view', 'create', 'update', 'delete'],
+            'rules' => [
+                [
+                    'allow' => true,
+                    'actions' => ['index', 'view', 'create'],
+                    'roles' => ['cliente', 'cliente_profissional'],
+                ],
+                [
+                    'allow' => true,
+                    'roles' => ['secretario'],
+                ],
+                [
+                    'allow' => true,
+                    'roles' => ['gerente'],
                 ],
             ],
-            'verbs' => [
-                'class' => VerbFilter::class,
-                'actions' => [
-                    'delete' => ['POST'],
-                ],
+        ],
+        'verbs' => [
+            'class' => VerbFilter::class,
+            'actions' => [
+                'delete' => ['POST'],
             ],
-        ];
-    }
+        ],
+    ];
+}
 
     public function actionIndex()
-    {
-        $searchModel = new PedidoSearch();
+{
+    $searchModel = new PedidoSearch();
+    $perfil = Yii::$app->user->identity->perfil ?? null;
 
-        if (Yii::$app->user->identity->perfil === 'cliente') {
-            $searchModel->id_cliente = Yii::$app->user->identity->id;
-        }
-
-        $dataProvider = $searchModel->search($this->request->queryParams);
-
-        return $this->render('index', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
-        ]);
+    if (in_array($perfil, ['cliente', 'cliente_profissional'])) {
+        $searchModel->id_cliente = Yii::$app->user->identity->id;
     }
 
-    public function actionView($id)
-    {
-        $model = $this->findModel($id);
+    $dataProvider = $searchModel->search($this->request->queryParams);
 
-        if (Yii::$app->user->identity->perfil === 'cliente' &&
-            $model->id_cliente !== Yii::$app->user->identity->id) {
-            throw new ForbiddenHttpException('Você não tem permissão para visualizar este pedido.');
-        }
+    return $this->render('index', [
+        'searchModel' => $searchModel,
+        'dataProvider' => $dataProvider,
+    ]);
+}
 
-        return $this->render('view', [
-            'model' => $model,
-        ]);
+   public function actionView($id)
+{
+    $model = $this->findModel($id);
+    $perfil = Yii::$app->user->identity->perfil ?? null;
+
+    if (in_array($perfil, ['cliente', 'cliente_profissional']) &&
+        $model->id_cliente !== Yii::$app->user->identity->id) {
+        throw new ForbiddenHttpException('Você não tem permissão para visualizar este pedido.');
     }
+
+    return $this->render('view', [
+        'model' => $model,
+    ]);
+}
 
 public function actionCreate()
 {
-    if (Yii::$app->user->identity->perfil !== 'cliente') {
+    $perfil = Yii::$app->user->identity->perfil ?? null;
+
+    if (!in_array($perfil, ['cliente', 'cliente_profissional'])) {
         throw new ForbiddenHttpException('Apenas clientes podem criar pedidos.');
     }
+
 
     $idCliente = Yii::$app->user->identity->id;
 
@@ -277,10 +282,10 @@ protected function findModel($id)
     }
 
     // Restringe acesso para clientes: só podem ver seus próprios pedidos
-    if (Yii::$app->user->identity->perfil === 'cliente' &&
-        $model->id_cliente !== Yii::$app->user->identity->id) {
-        throw new ForbiddenHttpException('Você não tem permissão para visualizar este pedido.');
-    }
+    if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional']) &&
+    $model->id_cliente !== Yii::$app->user->identity->id) {
+    throw new ForbiddenHttpException('Você não tem permissão para visualizar este pedido.');
+}
 
     return $model;
 }

@@ -7,7 +7,7 @@ use yii\helpers\Url;
 $perfil = Yii::$app->user->identity->perfil ?? null;
 $usuarioId = Yii::$app->user->identity->id ?? null;
 
-if ($perfil === 'cliente' && $model->id_cliente !== $usuarioId) {
+if (in_array($perfil, ['cliente', 'cliente_profissional']) && $model->id_cliente !== $usuarioId) {
     throw new \yii\web\ForbiddenHttpException('Você não tem permissão para visualizar este endereço.');
 }
 
@@ -20,7 +20,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-        <?php if ($perfil === 'cliente' && $model->id_cliente === $usuarioId): ?>
+       <?php if (in_array($perfil, ['cliente', 'cliente_profissional']) && $model->id_cliente === $usuarioId): ?>
             <?= Html::a('Atualizar', Url::to(['endereco/atualizar', 'id' => $model->id_endereco]), ['class' => 'btn btn-primary']) ?>
 
 <?= Html::a('Excluir', Url::to(['endereco/remover', 'id' => $model->id_endereco]), [

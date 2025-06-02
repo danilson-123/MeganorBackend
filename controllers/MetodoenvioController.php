@@ -162,9 +162,8 @@ public function actionUpdate($id)
     }
 
     // Clientes nunca podem alterar nada – proteção redundante
-    if (Yii::$app->user->identity->perfil === 'cliente' &&
-        Yii::$app->controller->action->id !== 'view' &&
-        Yii::$app->controller->action->id !== 'index') {
+if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional']) &&
+    !in_array(Yii::$app->controller->action->id, ['view', 'index'])) {
         throw new ForbiddenHttpException('Você não tem permissão para acessar esta página.');
     }
 

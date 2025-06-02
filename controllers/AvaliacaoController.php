@@ -30,7 +30,7 @@ class AvaliacaoController extends Controller
                     [
                         'allow' => true,
                         'actions' => ['index', 'view', 'create'],
-                        'roles' => ['cliente'],
+                        'roles' => ['cliente', 'cliente_profissional'],
                     ],
                     // Acesso para SECRETÁRIO
                     [
@@ -66,9 +66,9 @@ class AvaliacaoController extends Controller
         $searchModel = new AvaliacaoSearch();
     
         // Se for cliente, vê apenas as próprias avaliações
-        if (Yii::$app->user->identity->perfil === 'cliente') {
-            $searchModel->id_cliente = Yii::$app->user->identity->id;
-        }
+       if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
+     $searchModel->id_cliente = Yii::$app->user->identity->id;
+     }     
     
         $dataProvider = $searchModel->search($this->request->queryParams);
 
@@ -130,9 +130,9 @@ class AvaliacaoController extends Controller
     {
         $model = new Avaliacao();
     
-        if (Yii::$app->user->identity->perfil !== 'cliente') {
-            throw new ForbiddenHttpException('Apenas clientes podem criar avaliações.');
-        }
+        if (!in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
+      throw new ForbiddenHttpException('Apenas clientes podem criar avaliações.');
+     }
     
         $model->id_cliente = Yii::$app->user->identity->id;
         $model->data_avaliacao = date('Y-m-d');

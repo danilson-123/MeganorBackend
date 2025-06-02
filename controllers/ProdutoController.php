@@ -24,7 +24,7 @@ class ProdutoController extends Controller
                     [
                         'allow' => true,
                         'actions' => ['index', 'view'],
-                        'roles' => ['cliente'],
+                        'roles' => ['cliente', 'cliente_profissional'],
                     ],
                     [
                         'allow' => true,
@@ -51,7 +51,7 @@ class ProdutoController extends Controller
         $dataProvider = $searchModel->search($this->request->queryParams);
 
         // Detecta perfil
-        if (Yii::$app->user->identity->perfil === 'cliente') {
+      if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) { 
             $searchModel->clienteMode = true;
         }
 
@@ -154,7 +154,7 @@ public function actionUpdate($id)
 
     public function actionAdicionarAoCarrinho($id)
     {
-        if (Yii::$app->user->isGuest || Yii::$app->user->identity->perfil !== 'cliente') {
+      if (Yii::$app->user->isGuest || !in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
             throw new \yii\web\ForbiddenHttpException('Apenas clientes podem adicionar produtos ao carrinho.');
         }
 

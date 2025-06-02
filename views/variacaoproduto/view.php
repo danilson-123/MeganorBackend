@@ -16,7 +16,13 @@ $variacoesDoProduto = Variacaoproduto::find()
     ->where(['id_produto' => $model->id_produto])
     ->all();
 
-$coresDisponiveis = array_unique(array_filter(ArrayHelper::getColumn($variacoesDoProduto, 'cor')));
+$coresDisponiveis = ArrayHelper::getColumn(
+    Variacaoproduto::find()->where([
+        'id_produto' => $model->id_produto,
+        'ativo' => 1
+    ])->all(),
+    'cor'
+);
 ?>
 
 <div class="variacaoproduto-view container mt-4">

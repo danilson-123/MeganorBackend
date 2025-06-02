@@ -53,7 +53,7 @@ public function search($params, $formName = null)
     $user = Yii::$app->user->identity;
 
     // SEGURANÇA: Filtra sempre por cliente logado
-  if ($user->perfil === 'cliente') {
+if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
     $query->andWhere(['notificacao.id_cliente' => $user->id])
         ->andWhere(['NOT IN', 'notificacao.id_notificacao',
             (new \yii\db\Query())

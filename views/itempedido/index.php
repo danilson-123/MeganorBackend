@@ -15,7 +15,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
     <h1><?= Html::encode($this->title) ?></h1>
 
-    <?php if ($perfil !== 'cliente'): ?>
+    <?php if (!in_array($perfil, ['cliente', 'cliente_profissional'])): ?>
         <?= Html::a('Criar Item', Url::to(['itempedido/criar']), [
             'class' => 'btn btn-success',
             'data-pjax' => '0'

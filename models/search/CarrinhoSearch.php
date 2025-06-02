@@ -46,8 +46,9 @@ class CarrinhoSearch extends Carrinho
         ->with(['cliente', 'itemcarrinhos.variacao.produto']); // Relações carregadas
     
         // Restrição para clientes: só vêem os próprios carrinhos
-        if (Yii::$app->user->identity->perfil === 'cliente') {
-            $query->andWhere(['id_cliente' => Yii::$app->user->identity->id]);
+     if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
+     $query->andWhere(['id_cliente' => Yii::$app->user->identity->id]);
+
         }
     
         $dataProvider = new ActiveDataProvider([

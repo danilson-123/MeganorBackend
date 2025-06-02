@@ -10,7 +10,7 @@ use yii\helpers\Url;
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
 // Apenas CLIENTE pode aceder ao formulário de criação
-if ($perfil !== 'cliente') {
+if (in_array($perfil, ['cliente', 'cliente_profissional'])) {
     echo "<div class='alert alert-danger'>Acesso negado. Apenas clientes podem enviar mensagens.</div>";
     return;
 }

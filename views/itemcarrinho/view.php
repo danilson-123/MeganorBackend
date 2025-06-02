@@ -6,7 +6,7 @@ use yii\helpers\Url;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
-if ($perfil !== 'cliente') {
+if (!in_array($perfil, ['cliente', 'cliente_profissional'])) {
     echo "<div class='alert alert-danger'>Acesso negado. Apenas clientes podem visualizar itens do carrinho.</div>";
     return;
 }

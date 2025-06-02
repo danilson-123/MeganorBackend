@@ -89,13 +89,13 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                 ],
               [
     'class' => ActionColumn::class,
-    'template' => Yii::$app->user->identity->perfil === 'cliente' ? '{view} {ocultar}' : '{view}',
+   'template' => in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional']) ? '{view} {ocultar}' : '{view}',
     'visibleButtons' => [
         'view' => function ($model) {
             $user = Yii::$app->user->identity;
             return $user->perfil === 'gerente' ||
                    $user->perfil === 'secretario' ||
-                   ($user->perfil === 'cliente' && $model->id_cliente === $user->id);
+                  (in_array($user->perfil, ['cliente', 'cliente_profissional']) && $model->id_cliente === $user->id);
         },
         'ocultar' => function ($model) {
             return Yii::$app->user->identity->perfil === 'cliente';

@@ -27,7 +27,7 @@ class ItemcarrinhoController extends Controller
                     [
                         'allow' => true,
                         'actions' => ['index', 'view', 'create', 'update', 'delete'],
-                        'roles' => ['cliente'],
+                        'roles' => ['cliente', 'cliente_profissional'],
                     ],
                     // Secretário e Gerente só podem visualizar
                     [
@@ -51,7 +51,7 @@ class ItemcarrinhoController extends Controller
         $searchModel = new ItemcarrinhoSearch();
     
         // Se for cliente, procura o carrinho dele e filtra os itens
-        if (Yii::$app->user->identity->perfil === 'cliente') {
+       if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
             $carrinho = \app\models\Carrinho::findOne(['id_cliente' => Yii::$app->user->identity->id]);
             if ($carrinho) {
                 $searchModel->id_carrinho = $carrinho->id_carrinho;
@@ -88,7 +88,7 @@ class ItemcarrinhoController extends Controller
    
     public function actionCreate()
     {
-        if (Yii::$app->user->identity->perfil !== 'cliente') {
+        if (!in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
             throw new ForbiddenHttpException('Apenas clientes podem adicionar itens ao carrinho.');
         }
     

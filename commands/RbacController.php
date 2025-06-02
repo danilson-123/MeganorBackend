@@ -13,10 +13,12 @@ class RbacController extends Controller
 
         // Papéis
         $cliente = $auth->createRole('cliente');
+        $clienteProf = $auth->createRole('cliente_profissional');
         $secretario = $auth->createRole('secretario');
         $gerente = $auth->createRole('gerente');
 
         $auth->add($cliente);
+        $auth->add($clienteProf);
         $auth->add($secretario);
         $auth->add($gerente);
 
@@ -27,7 +29,8 @@ class RbacController extends Controller
 
         // Herança
         $auth->addChild($secretario, $cliente);
-        $auth->addChild($gerente, $secretario);
+        $auth->addChild($gerente, $secretario);  
+         $auth->addChild($clienteProf, $cliente);
 
         echo "RBAC configurado com sucesso.\n";
     }

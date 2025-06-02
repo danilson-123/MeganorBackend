@@ -289,8 +289,9 @@ public function afterSave($insert, $changedAttributes)
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getVariacaoprodutos()
-    {
-        return $this->hasMany(Variacaoproduto::class, ['id_produto' => 'id_produto']);
-    }
+   public function getVariacoes()
+{
+    return $this->hasMany(Variacaoproduto::class, ['id_produto' => 'id_produto'])
+                ->andWhere(['ativo' => true]);
+}
 }

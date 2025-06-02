@@ -8,7 +8,7 @@ use yii\helpers\Url;
 /** @var app\models\Cliente $model */
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
-$ownAccount = Yii::$app->user->identity->perfil === 'cliente' && Yii::$app->user->identity->id == $model->id_cliente;
+$ownAccount = in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional']) && Yii::$app->user->identity->id == $model->id_cliente;
 
 if (!Yii::$app->user->identity || !$ownAccount) {
     echo "<div class='alert alert-danger'>Você não tem permissão para editar este cliente.</div>";

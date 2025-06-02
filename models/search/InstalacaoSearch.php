@@ -49,13 +49,14 @@ public $data_agendada_fim;
     public function search($params)
     {
         $query = Instalacao::find()
-        ->joinWith('pedido') // Necessário para aplicar filtros relacionados
-        ->with(['pedido.cliente']); // Carregamento antecipado das relações
+         ->joinWith('pedido') // Necessário para aplicar filtros relacionados
+         ->with(['pedido.cliente']); // Carregamento antecipado das relações
     
-        // Se cliente, restringe aos próprios pedidos
-        if (Yii::$app->user->identity->perfil === 'cliente') {
-            $query->andWhere(['pedido.id_cliente' => Yii::$app->user->identity->id]);
-        }
+           // Se cliente, restringe aos próprios pedidos
+             if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
+           $query->joinWith('pedido p')->andWhere(['p.id_cliente' => Yii::$app->user->identity->id]);
+         }
+
     
               $dataProvider = new ActiveDataProvider([
     'query' => $query,

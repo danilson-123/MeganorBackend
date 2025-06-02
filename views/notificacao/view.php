@@ -12,7 +12,7 @@ $this->params['breadcrumbs'][] = ['label' => 'Notificações', 'url' => ['index'
 $this->params['breadcrumbs'][] = $this->title;
 
 // Verifica se é uma notificação de resposta de mensagem
-$isMensagem = $model->tipo === 'mensagem' && $model->id_referencia && $perfil === 'cliente';
+$isMensagem = $model->tipo === 'mensagem' && $model->id_referencia && in_array($perfil, ['cliente', 'cliente_profissional']);
 $respostaMensagem = null;
 
 if ($isMensagem) {

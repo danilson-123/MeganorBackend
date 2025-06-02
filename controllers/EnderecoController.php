@@ -24,7 +24,7 @@ class EnderecoController extends Controller
                     [
                         'allow' => true,
                         'actions' => ['index', 'view', 'create', 'update', 'delete'],
-                        'roles' => ['cliente'],
+                        'roles' => ['cliente', 'cliente_profissional'],
                     ],
                     // Secretário e Gerente: apenas podem visualizar todos os endereços (leitura)
                     [
@@ -50,9 +50,9 @@ class EnderecoController extends Controller
     {
         $searchModel = new EnderecoSearch();
 
-        if (Yii::$app->user->identity->perfil === 'cliente') {
-            $searchModel->id_cliente = Yii::$app->user->identity->id;
-        }
+        if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
+      $searchModel->id_cliente = Yii::$app->user->identity->id;
+      }
 
         $dataProvider = $searchModel->search($this->request->queryParams);
         $dataProvider->query->with(['cliente']);

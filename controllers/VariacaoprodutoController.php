@@ -25,7 +25,7 @@ class VariacaoprodutoController extends Controller
                     [
                         'allow' => true,
                         'actions' => ['index', 'view'],
-                        'roles' => ['cliente', 'secretario', 'gerente'],
+                        'roles' => ['cliente', 'cliente_profissional', 'secretario', 'gerente'],
                     ],
                     [
                         'allow' => true,
@@ -48,9 +48,9 @@ class VariacaoprodutoController extends Controller
         $searchModel = new VariacaoprodutoSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
 
-        if (Yii::$app->user->identity->perfil === 'cliente') {
-            $searchModel->clienteMode = true;
-        }
+      if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
+     $searchModel->clienteMode = true;}
+
     
         $dataProvider = $searchModel->search($this->request->queryParams);
         $dataProvider->pagination = false;
@@ -102,13 +102,18 @@ class VariacaoprodutoController extends Controller
     return $this->render('create', ['model' => $model]);
 }
 
-   public function actionUpdate($id)
+  public function actionUpdate($id)
 {
     if (Yii::$app->user->identity->perfil !== 'gerente') {
         throw new ForbiddenHttpException('Apenas gerentes podem atualizar variações.');
     }
 
     $model = $this->findModel($id);
+    $outrasVariacoes = Variacaoproduto::find()
+        ->where(['id_produto' => $model->id_produto])
+        ->orderBy(['cor' => SORT_ASC])
+        ->all();
+
     $oldManual = $model->manual_instrucao;
 
     if ($this->request->isPost && $model->load($this->request->post())) {
@@ -133,20 +138,39 @@ class VariacaoprodutoController extends Controller
         }
 
         if ($model->save()) {
+            // ✅ ATUALIZAÇÃO DAS VARIAÇÕES ATIVAS / INATIVAS
+            $post = Yii::$app->request->post();
+            if (isset($post['coresAtivas'])) {
+                foreach ($outrasVariacoes as $variacao) {
+                    $ativo = isset($post['coresAtivas'][$variacao->id_variacao]) ? 1 : 0;
+                    if ($variacao->ativo != $ativo) {
+                        $variacao->ativo = $ativo;
+                        $variacao->save(false);
+                    }
+                }
+            }
+
             Auditoria::registrar('Atualização de variação de produto', 'ID: ' . $model->id_variacao);
             return $this->redirect(['view', 'id' => $model->id_variacao]);
         }
     }
 
     if (Yii::$app->request->isPjax) {
-        return $this->renderPartial('_form', ['model' => $model]);
+        return $this->renderPartial('_form', [
+            'model' => $model,
+            'outrasVariacoes' => $outrasVariacoes,
+        ]);
     }
 
-    return $this->render('update', ['model' => $model]);
+    return $this->render('update', [
+        'model' => $model,
+        'outrasVariacoes' => $outrasVariacoes,
+    ]);
 }
 
 
-    public function actionDelete($id)
+
+public function actionDelete($id)
 {
     if (Yii::$app->user->identity->perfil !== 'gerente') {
         throw new ForbiddenHttpException('Apenas gerentes podem apagar variações.');
@@ -154,10 +178,32 @@ class VariacaoprodutoController extends Controller
 
     $model = $this->findModel($id);
 
-    if (!$model->delete()) {
-        Yii::$app->session->setFlash('error', implode(', ', $model->getFirstErrors()));
+    // Se já estiver inativa, informa ao usuário
+    if (!$model->ativo) {
+        Yii::$app->session->setFlash('info', 'Esta variação já está inativa.');
+        return $this->redirect(['index']);
+    }
+
+    // Se houver avaliações vinculadas, apenas inativa
+    $avaliacoesRelacionadas = \app\models\Avaliacao::find()->where(['id_variacao' => $id])->exists();
+
+    if ($avaliacoesRelacionadas) {
+        $model->ativo = false;
+        if ($model->save(false)) {
+            Auditoria::registrar('Inativação de variação de produto com avaliações', 'ID: ' . $model->id_variacao);
+            Yii::$app->session->setFlash('warning', 'A variação foi inativada, pois possui avaliações associadas.');
+        } else {
+            Yii::$app->session->setFlash('error', 'Erro ao inativar a variação.');
+        }
     } else {
-        Auditoria::registrar('Remoção de variação de produto', 'ID: ' . $model->id_variacao);
+        // Se não houver avaliações, ainda assim usamos soft delete
+        $model->ativo = false;
+        if ($model->save(false)) {
+            Auditoria::registrar('Inativação de variação de produto', 'ID: ' . $model->id_variacao);
+            Yii::$app->session->setFlash('success', 'Variação inativada com sucesso.');
+        } else {
+            Yii::$app->session->setFlash('error', 'Erro ao inativar a variação.');
+        }
     }
 
     return $this->redirect(['index']);

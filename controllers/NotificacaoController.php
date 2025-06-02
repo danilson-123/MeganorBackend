@@ -25,7 +25,7 @@ class NotificacaoController extends Controller
                     [
                         'allow' => true,
                         'actions' => ['index', 'view','delete'],
-                        'roles' => ['cliente'],
+                        'roles' => ['cliente', 'cliente_profissional'],
                     ],
                     // SECRETÁRIO: acesso total
                     [
@@ -60,10 +60,9 @@ $dataProvider->query->with(['cliente', 'funcionario']);
 
 
     // Cliente vê apenas suas notificações
-    if ($user->perfil === 'cliente') {
-        $searchModel->id_cliente = $user->id;
-    }
-
+    if (in_array($user->perfil, ['cliente', 'cliente_profissional'])) {
+    $searchModel->id_cliente = $user->id;
+}
     // Funcionário vê tudo, exceto as notificações que ele próprio enviou
     if (in_array($user->perfil, ['secretario', 'gerente'])) {
         $searchModel->excludeFuncionario = $user->id;
@@ -108,8 +107,8 @@ $dataProvider->query->with(['cliente', 'funcionario']);
     }
 
     // Cliente só pode ver sua notificação
-    if (Yii::$app->user->identity->perfil === 'cliente' &&
-        $model->id_cliente !== Yii::$app->user->identity->id) {
+    if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional']) &&
+    $model->id_cliente !== Yii::$app->user->identity->id) {
         throw new ForbiddenHttpException('Você não tem permissão para ver esta notificação.');
     }
 
@@ -132,7 +131,7 @@ public function actionUpdate($id)
     $user = Yii::$app->user->identity;
 
     // Cliente apenas oculta a notificação
-    if ($user->perfil === 'cliente') {
+   if (in_array($user->perfil, ['cliente', 'cliente_profissional'])) {
         $jaOcultada = \app\models\NotificacaoOcultaCliente::find()
             ->where([
                 'id_notificacao' => $model->id_notificacao,
@@ -177,8 +176,8 @@ public function actionUpdate($id)
     }
 
     // Cliente só pode aceder às suas notificações
-    if (Yii::$app->user->identity->perfil === 'cliente' &&
-        $model->id_cliente !== Yii::$app->user->identity->id) {
+    if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional']) &&
+    $model->id_cliente !== Yii::$app->user->identity->id) {
         throw new ForbiddenHttpException('Você não tem permissão para ver esta notificação.');
     }
 

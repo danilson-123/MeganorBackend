@@ -49,9 +49,10 @@ class EnderecoSearch extends Endereco
         $query = Endereco::find()
             ->with(['cliente']); // <-- Só with(), sem joinWith
     
-        if (Yii::$app->user->identity->perfil === 'cliente') {
-            $query->andWhere(['id_cliente' => Yii::$app->user->identity->id]);
-        }
+            if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
+          $query->andWhere(['id_cliente' => Yii::$app->user->identity->id]);
+           }
+
     
         $dataProvider = new ActiveDataProvider([
             'query' => $query,

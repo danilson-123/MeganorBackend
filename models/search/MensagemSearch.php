@@ -50,9 +50,10 @@ class MensagemSearch extends Mensagem
         $query = Mensagem::find()->joinWith('cliente');
 
            // Restrição para clientes: só veem suas mensagens
-        if (Yii::$app->user->identity->perfil === 'cliente') {
-            $query->andWhere(['mensagem.id_cliente' => Yii::$app->user->identity->id]);
-        }
+         if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
+        $query->andWhere(['mensagem.id_cliente' => Yii::$app->user->identity->id]);
+         }
+
         
         if ($this->nome_cliente) {
             $query->andWhere(['like', 'cliente.nome', $this->nome_cliente]);

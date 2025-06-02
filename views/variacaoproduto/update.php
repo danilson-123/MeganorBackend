@@ -3,6 +3,9 @@
 use yii\helpers\Html;
 use yii\widgets\Pjax;
 
+/** @var \app\models\Variacaoproduto $model */
+/** @var \app\models\Variacaoproduto[] $outrasVariacoes */
+
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
 if (!in_array($perfil, ['gerente', 'secretario'])) {
@@ -10,14 +13,17 @@ if (!in_array($perfil, ['gerente', 'secretario'])) {
     return;
 }
 
-$this->title = false;
+$this->title = 'Atualizar Variação';
 $this->params['breadcrumbs'] = [];
 ?>
 
 <?php Pjax::begin(['id' => 'pjax-update-variacao', 'enablePushState' => false]); ?>
+
 <div class="variacaoproduto-update">
     <?= $this->render('_form', [
         'model' => $model,
+        'outrasVariacoes' => $outrasVariacoes, // necessário para exibir os checkboxes no form
     ]) ?>
 </div>
+
 <?php Pjax::end(); ?>

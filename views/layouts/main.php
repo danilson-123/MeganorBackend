@@ -67,7 +67,7 @@ if ($perfil === 'gerente' || $perfil === 'secretario') {
             Yii::$app->user->can('carrinho/index') ? ['label' => 'Carrinho', 'url' => ['/carrinho']] : false,
             Yii::$app->user->can('itempedido/index') ? ['label' => 'Itens do Pedido', 'url' => ['/itempedido']] : false,
             Yii::$app->user->can('endereco/index') ? ['label' => 'Endereços', 'url' => ['/endereco']] : false,
-            !Yii::$app->user->isGuest && Yii::$app->user->identity->perfil === 'cliente'
+            !Yii::$app->user->isGuest && in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])
                 ? ['label' => 'Categorias Públicas', 'url' => ['/categoria/publica']] : false,
             Yii::$app->user->can('cliente/index') ? ['label' => 'Clientes', 'url' => ['/cliente']] : false,
             Yii::$app->user->can('funcionario/index') ? ['label' => 'Funcionários', 'url' => ['/funcionario']] : false,

@@ -25,7 +25,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 <div class="endereco-index">
     <h1><?= Html::encode($this->title) ?></h1>
 
-    <?php if ($perfil === 'cliente'): ?>
+    <?php if (in_array($perfil, ['cliente', 'cliente_profissional'])) : ?>
         <p><?= Html::a('Criar Endereço', Url::to(['endereco/criar']), ['class' => 'btn btn-success']) ?><p>
     <?php endif; ?>
 
@@ -70,8 +70,8 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                 'class' => ActionColumn::class,
                 'template' => '{view} {update} {delete}',
                 'visibleButtons' => [
-                    'update' => fn($model) => Yii::$app->user->identity->perfil === 'cliente' && $model->id_cliente === Yii::$app->user->identity->id,
-                    'delete' => fn($model) => Yii::$app->user->identity->perfil === 'cliente' && $model->id_cliente === Yii::$app->user->identity->id,
+                    'update' => fn($model) => in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional']) && $model->id_cliente === Yii::$app->user->identity->id,
+                    'delete' => fn($model) => in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional']) && $model->id_cliente === Yii::$app->user->identity->id,
                 ],
               'urlCreator' => function ($action, $model) {
                $rotas = [

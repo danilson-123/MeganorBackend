@@ -30,7 +30,7 @@ class MetodopagamentoController extends Controller
                     [
                         'allow' => true,
                         'actions' => ['index', 'view'],
-                        'roles' => ['cliente'],
+                        'roles' => ['cliente', 'cliente_profissional'],
                     ],
                 ],
             ],
@@ -139,8 +139,8 @@ class MetodopagamentoController extends Controller
     
         // Proteção redundante contra clientes tentando aceder por URL a métodos não permitidos
         $action = Yii::$app->controller->action->id;
-        if (Yii::$app->user->identity->perfil === 'cliente' &&
-            !in_array($action, ['index', 'view'])) {
+     if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional']) &&
+     !in_array($action, ['index', 'view'])) {
             throw new ForbiddenHttpException('Você não tem permissão para realizar esta ação.');
         }
     
