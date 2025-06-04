@@ -205,7 +205,21 @@ public function getTaxaEnvio()
 
 public function getTotalFinal()
 {
-    return round($this->getTotalComIva() + $this->getTaxaEnvio(), 2);
+    $totalComIva = $this->getTotalComIva();
+    $taxaEnvio = $this->getTaxaEnvio();
+    $cliente = $this->cliente;
+
+    // Verifica se o cliente é profissional e tem desconto definido
+    if (
+        $cliente &&
+        $cliente->perfil === 'cliente_profissional' &&
+        $cliente->desconto_percentual > 0
+    ) {
+        $desconto = ($cliente->desconto_percentual / 100) * $totalComIva;
+        $totalComIva -= $desconto;
+    }
+
+    return round($totalComIva + $taxaEnvio, 2);
 }
 
 }

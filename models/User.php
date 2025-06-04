@@ -122,7 +122,9 @@ class User extends BaseObject implements IdentityInterface
 
 public function getId()
 {
-    return $this->perfil . '_' . $this->id; // Ex: cliente_1, secretario_1, gerente_2
+    // Sempre agrupar clientes como "cliente", mesmo que o perfil seja cliente_profissional
+    $tipo = in_array($this->perfil, ['cliente', 'cliente_profissional']) ? 'cliente' : $this->perfil;
+    return $tipo . '_' . $this->id;
 }
 
 

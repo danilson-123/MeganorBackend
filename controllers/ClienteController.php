@@ -126,8 +126,32 @@ class ClienteController extends Controller
         $model->ultimo_acesso = null;                // último acesso só será definido no login
 
         if ($model->save()) {
+            {
+              Yii::$app->mailer->compose('bemvindo_cliente', [
+             'nome' => $model->nome,
+              'profissional' => (bool) $model->solicita_perfil_profissional, 
+               ])
+               ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
+               ->setTo($model->email)
+              ->setSubject('Bem-vindo à Meganor!')
+              ->send();
+ $jaExisteCarrinho = \app\models\Carrinho::find()
+        ->where(['id_cliente' => $model->id_cliente])
+        ->exists();
+
+    if (!$jaExisteCarrinho) {
+        $carrinho = new \app\models\Carrinho();
+        $carrinho->id_cliente = $model->id_cliente;
+        $carrinho->created_at = date('Y-m-d H:i:s');
+        $carrinho->updated_at = date('Y-m-d H:i:s');
+        $carrinho->save(false);
+    }
+
+               Yii::$app->session->setFlash('success', 'Conta criada com sucesso! Faça login para continuar.');
+                return $this->redirect(['site/login']);
+            }
             Yii::$app->session->setFlash('success', 'Conta criada com sucesso! Faça login para continuar.');
-            return $this->redirect(['site/login']); // ou página de login
+            return $this->redirect(['site/login']); 
         }
     }
 
@@ -135,7 +159,94 @@ class ClienteController extends Controller
         'model' => $model,
     ]);
 }
+public function actionPendentesProfissionais()
+{
+    if (!in_array(Yii::$app->user->identity->perfil, ['gerente', 'secretario'])) {
+        throw new \yii\web\ForbiddenHttpException('Acesso negado.');
+    }
 
+    $clientes = Cliente::find()
+        ->where(['perfil' => 'cliente', 'solicita_perfil_profissional' => true])
+        ->all();
+
+    return $this->render('pendentes-profissionais', [
+        'clientes' => $clientes,
+    ]);
+}
+
+public function actionAprovarProfissional($id)
+{
+    $cliente = $this->findModel($id);
+    $cliente->perfil = 'cliente_profissional';
+    $cliente->solicita_perfil_profissional = false;
+
+    if ($cliente->save(false)) {
+        Yii::$app->mailer->compose('aprovado_profissional', [
+            'nome' => $cliente->nome,
+        ])
+        ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
+        ->setTo($cliente->email)
+        ->setSubject('Meganor - Conta Profissional Aprovada')
+        ->send();
+
+        Yii::$app->session->setFlash('success', 'Cliente aprovado como profissional.');
+    } else {
+        Yii::$app->session->setFlash('error', 'Erro ao aprovar cliente.');
+    }
+
+    return $this->redirect(['pendentes-profissionais']);
+}
+
+public function actionRejeitarProfissional($id)
+{
+    $cliente = $this->findModel($id);
+    $cliente->solicita_perfil_profissional = false;
+
+    if ($cliente->save(false)) {
+        Yii::$app->mailer->compose('rejeitado_profissional', [
+            'nome' => $cliente->nome,
+        ])
+        ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
+        ->setTo($cliente->email)
+        ->setSubject('Meganor - Solicitação de Conta Profissional Rejeitada')
+        ->send();
+
+        Yii::$app->session->setFlash('success', 'Solicitação rejeitada.');
+    } else {
+        Yii::$app->session->setFlash('error', 'Erro ao rejeitar solicitação.');
+    }
+
+    return $this->redirect(['pendentes-profissionais']);
+}
+
+
+public function actionProfissionais()
+{
+    $clientes = Cliente::find()
+        ->where(['perfil' => 'cliente_profissional'])
+        ->all();
+
+    return $this->render('profissionais', ['clientes' => $clientes]);
+}
+
+
+public function actionDesconto($id)
+{
+    $cliente = $this->findModel($id);
+
+    if ($cliente->perfil !== 'cliente_profissional') {
+        throw new ForbiddenHttpException('Apenas clientes profissionais podem receber desconto.');
+    }
+
+    if ($this->request->isPost && $cliente->load($this->request->post()) && $cliente->save()) {
+        Yii::$app->session->setFlash('success', "Desconto atribuído a {$cliente->nome} com sucesso.");
+        return $this->redirect(['profissionais']);
+    }
+
+    return $this->render('atribuir-desconto', [
+        'model' => $cliente,
+    ]);
+}
     
 public function actionUpdate($id)
 {

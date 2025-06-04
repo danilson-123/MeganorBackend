@@ -53,6 +53,9 @@ class Cliente extends \yii\db\ActiveRecord
             [['telefone'], 'match', 'pattern' => '/^\+?[0-9]{9,15}$/', 'message' => 'Formato de telefone inválido.'],
             [['nome', 'email', 'senha'], 'required'], // campos essenciais
             [['perfil'], 'in', 'range' => ['cliente', 'cliente_profissional']],
+            [['solicita_perfil_profissional'], 'boolean'],
+            [['desconto_percentual'], 'number', 'min' => 0, 'max' => 100],
+
 
         ];
     }

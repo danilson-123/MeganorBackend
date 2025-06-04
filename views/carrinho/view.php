@@ -30,6 +30,18 @@ $this->params['breadcrumbs'][] = $this->title;
         <th>Subtotal (com IVA):</th>
         <td>€ <?= number_format($model->totalComIva, 2, ',', '.') ?></td>
     </tr>
+
+    <?php if (
+        $model->cliente &&
+        $model->cliente->perfil === 'cliente_profissional' &&
+        $model->cliente->desconto_percentual > 0
+    ): ?>
+    <tr>
+        <th>Desconto (<?= $model->cliente->desconto_percentual ?>%):</th>
+        <td>- € <?= number_format(($model->cliente->desconto_percentual / 100) * $model->totalComIva, 2, ',', '.') ?></td>
+    </tr>
+    <?php endif; ?>
+
     <tr>
         <th>Taxa de envio (<?= number_format($model->pesoTotal, 2, ',', '.') ?> kg):</th>
         <td>€ <?= number_format($model->taxaEnvio, 2, ',', '.') ?></td>
@@ -39,6 +51,7 @@ $this->params['breadcrumbs'][] = $this->title;
         <td><strong>€ <?= number_format($model->totalFinal, 2, ',', '.') ?></strong></td>
     </tr>
 </table>
+
 
 
 

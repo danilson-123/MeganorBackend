@@ -50,7 +50,7 @@ $config = [
         $user = $event->identity;
 
         // Ação apenas para clientes
-        if ($user->perfil === 'cliente') {
+      if (in_array($user->perfil, ['cliente', 'cliente_profissional'])) {
             $cliente = \app\models\Cliente::findOne(['id_cliente' => $user->id]);
 
             if ($cliente) {

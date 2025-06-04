@@ -23,6 +23,9 @@ if (in_array($funcionarioLogado->perfil, ['gerente', 'secretario'])) {
         $notifPendentes = Notificacao::getNaoVisualizadasPorFuncionario($funcId);
         $mensagensPendentes = Mensagem::getNaoVisualizadasPorFuncionario($funcId);
         $avaliacoesPendentes = \app\models\Avaliacao::getNaoVisualizadasPorFuncionario($funcId);
+        $clientesProfissionaisPendentes = \app\models\Cliente::find()
+    ->where(['perfil' => 'cliente', 'solicita_perfil_profissional' => true])
+    ->count();
     }
 }
 
@@ -204,6 +207,22 @@ if (in_array($funcionarioLogado->perfil, ['gerente', 'secretario'])) {
                     <?php endif; ?>
                 </a>
             </li>
+
+            <li>
+    <a href="<?= Url::to(['/cliente/pendentes-profissionais']) ?>" class="<?= $clientesProfissionaisPendentes > 0 ? 'menu-com-badge' : '' ?>">
+        Solicitações Profissionais
+        <?php if ($clientesProfissionaisPendentes > 0): ?>
+            <span class="badge-custom"><?= $clientesProfissionaisPendentes ?></span>
+        <?php endif; ?>
+    </a>
+</li>
+
+<li>
+    <a href="<?= Url::to(['/cliente/profissionais']) ?>">
+        Clientes Profissionais
+    </a>
+</li>
+
 
             <li><strong><i class="bi bi-gear"></i> Sistema</strong></li>
             <li><a href="/funcionario/index">Funcionários</a></li>

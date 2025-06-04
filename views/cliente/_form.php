@@ -29,6 +29,10 @@ $isCliente = in_array($perfil, ['cliente', 'cliente_profissional']);
    <?= $form->field($model, 'senha')->passwordInput(['maxlength' => true]) ?>
 <?php endif; ?>
 
+<?= $form->field($model, 'solicita_perfil_profissional')->checkbox([
+    'label' => 'Sou um cliente profissional (solicitar aprovação)',
+]) ?>
+
 <div class="form-group">
     <?= Html::submitButton('Salvar', ['class' => 'btn btn-success']) ?>
 </div>

@@ -73,9 +73,10 @@ class EnderecoController extends Controller
 
     public function actionCreate()
     {
-        if (Yii::$app->user->identity->perfil !== 'cliente') {
-            throw new ForbiddenHttpException('Apenas clientes podem criar endereços.');
-         }
+if (!in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
+    throw new ForbiddenHttpException('Apenas clientes podem criar endereços.');
+}
+
           $clienteId = Yii::$app->user->identity->id;
          // Verifica quantos endereços o cliente já possui
         $totalEnderecos = Endereco::find()->where(['id_cliente' => $clienteId])->count();
