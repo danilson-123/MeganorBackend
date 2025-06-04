@@ -49,6 +49,9 @@ class Produto extends \yii\db\ActiveRecord
             [['nome', 'marca'], 'string', 'max' => 100],
             [['id_categoria'], 'exist', 'skipOnError' => true, 'targetClass' => Categoria::class, 'targetAttribute' => ['id_categoria' => 'id_categoria']],
             [['nome'], 'unique', 'message' => 'Já existe um produto com este nome.'],
+            [['peso'], 'required'],
+            [['peso'], 'number', 'min' => 0, 'max' => 9999],
+
            [
     ['uploadFicheiro'],
     'file',
@@ -82,6 +85,7 @@ class Produto extends \yii\db\ActiveRecord
             'id_categoria' => 'Id Categoria',
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',
+            'peso' => 'Peso (kg)',
         ];
     }
     public function getPrecoComIva()

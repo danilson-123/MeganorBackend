@@ -152,5 +152,60 @@ public function getProdutos()
         ->all();
 }
 
+public function getTotalComIva()
+{
+    $total = 0;
+    foreach ($this->itemcarrinhos as $item) {
+        $produto = $item->variacao->produto ?? null;
+        if ($produto) {
+            $total += $produto->getPrecoComIva() * $item->quantidade;
+        }
+    }
+    return round($total, 2);
+}
+
+
+public function getPesoTotal()
+{
+    $peso = 0;
+    foreach ($this->itemcarrinhos as $item) {
+        $produto = $item->variacao->produto ?? null;
+        if ($produto) {
+            $peso += $produto->peso * $item->quantidade;
+        }
+    }
+    return round($peso, 2);
+}
+
+public function getTaxaEnvio()
+{
+    $peso = $this->getPesoTotal();
+
+    if ($peso <= 1) {
+        return 3.00;
+    } elseif ($peso <= 5) {
+        return 5.00;
+    } elseif ($peso <= 10) {
+        return 8.00;
+    } elseif ($peso <= 20) {
+        return 12.00;
+    } elseif ($peso <= 50) {
+        return 18.00;
+    } elseif ($peso <= 100) {
+        return 25.00;
+    } elseif ($peso <= 150) {
+        return 35.00;
+    } elseif ($peso <= 200) {
+        return 45.00;
+    } else {
+        return 60.00; 
+    }
+}
+
+
+public function getTotalFinal()
+{
+    return round($this->getTotalComIva() + $this->getTaxaEnvio(), 2);
+}
 
 }

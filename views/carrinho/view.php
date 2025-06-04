@@ -31,14 +31,15 @@ $this->params['breadcrumbs'][] = $this->title;
         <td>€ <?= number_format($model->totalComIva, 2, ',', '.') ?></td>
     </tr>
     <tr>
-        <th>Taxa de envio:</th>
-        <td>€ <?= number_format(5, 2, ',', '.') ?></td>
+        <th>Taxa de envio (<?= number_format($model->pesoTotal, 2, ',', '.') ?> kg):</th>
+        <td>€ <?= number_format($model->taxaEnvio, 2, ',', '.') ?></td>
     </tr>
     <tr>
         <th>Total final:</th>
         <td><strong>€ <?= number_format($model->totalFinal, 2, ',', '.') ?></strong></td>
     </tr>
 </table>
+
 
 
     <!-- Nenhuma ação (update/delete) disponível -->
