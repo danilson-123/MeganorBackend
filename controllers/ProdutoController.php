@@ -170,10 +170,20 @@ public function actionUpdate($id)
             throw new \yii\web\NotFoundHttpException('Carrinho do cliente não encontrado.');
         }
 
-        $variacaoId = $produto->variacaoprodutos[0]->id_variacao ?? null;
-        if (!$variacaoId) {
-            throw new \yii\web\NotFoundHttpException('Variação do produto não encontrada.');
-        }
+        $variacaoAtiva = null;
+foreach ($produto->variacoes as $variacao) {
+    if ($variacao->ativo) {
+        $variacaoAtiva = $variacao;
+        break;
+    }
+}
+
+if (!$variacaoAtiva) {
+    throw new \yii\web\NotFoundHttpException('Nenhuma variação ativa encontrada para este produto.');
+}
+
+$variacaoId = $variacaoAtiva->id_variacao;
+
 
         $item = \app\models\Itemcarrinho::findOne([
             'id_carrinho' => $carrinho->id_carrinho,

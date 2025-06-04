@@ -306,4 +306,14 @@ public function afterSave($insert, $changedAttributes)
     return $this->hasMany(Variacaoproduto::class, ['id_produto' => 'id_produto'])
                 ->andWhere(['ativo' => true]);
 }
+
+public function getVariacaoAtiva()
+{
+    foreach ($this->variacaoprodutos as $variacao) {
+        if ($variacao->ativo) {
+            return $variacao;
+        }
+    }
+    return null;
+}
 }
