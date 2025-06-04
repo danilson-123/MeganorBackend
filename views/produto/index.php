@@ -129,7 +129,10 @@ if (in_array($perfil, ['gerente', 'secretario'])) {
                             <?= Html::encode($produto->descricao) ?>
                         </p>
 
-                        <p class="card-text mt-auto"><strong>Preço:</strong> €<?= number_format($produto->preco, 2) ?></p>
+                       <p class="card-text mt-auto">
+                       <strong>Preço (com IVA):</strong> €<?= number_format($produto->precoComIva, 2, ',', '.') ?>
+                       </p>
+
                       <p class="card-text"><strong>Categoria:</strong> <?= Html::encode($produto->categoria->nome ?? 'Sem categoria') ?></p>
                     </div>
 

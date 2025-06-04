@@ -21,6 +21,7 @@ use Yii;
  */
 class Produto extends \yii\db\ActiveRecord
 {
+    const IVA_PERCENTUAL = 23;
     public $uploadFicheiro;
     public $categoriaAnterior;
 
@@ -83,6 +84,10 @@ class Produto extends \yii\db\ActiveRecord
             'updated_at' => 'Updated At',
         ];
     }
+    public function getPrecoComIva()
+    { 
+    return round($this->preco * (1 + self::IVA_PERCENTUAL / 100), 2);
+    } 
 
     public function saveWebpImage($upload)
     {

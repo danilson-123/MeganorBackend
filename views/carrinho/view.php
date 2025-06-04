@@ -25,6 +25,21 @@ $this->params['breadcrumbs'][] = $this->title;
     <?php endforeach; ?>
 </ul>
 
+<table class="table table-bordered mt-4">
+    <tr>
+        <th>Subtotal (com IVA):</th>
+        <td>€ <?= number_format($model->totalComIva, 2, ',', '.') ?></td>
+    </tr>
+    <tr>
+        <th>Taxa de envio:</th>
+        <td>€ <?= number_format(5, 2, ',', '.') ?></td>
+    </tr>
+    <tr>
+        <th>Total final:</th>
+        <td><strong>€ <?= number_format($model->totalFinal, 2, ',', '.') ?></strong></td>
+    </tr>
+</table>
+
 
     <!-- Nenhuma ação (update/delete) disponível -->
 

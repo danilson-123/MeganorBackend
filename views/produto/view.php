@@ -3,6 +3,7 @@
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 use yii\helpers\Url;
+use app\models\Produto;
 
 $perfil = Yii::$app->user->identity->perfil ?? null;
 
@@ -37,10 +38,21 @@ $this->title = $model->nome;
                         <th>Marca:</th>
                         <td><?= Html::encode($model->marca ?? '-') ?></td>
                     </tr>
-                    <tr>
-                        <th>Preço:</th>
-                        <td><strong>€ <?= number_format($model->preco, 2, ',', '.') ?></strong></td>
-                    </tr>
+                   <tr>
+                  <tr>
+    <th>Preço base:</th>
+    <td>€ <?= number_format($model->preco, 2, ',', '.') ?></td>
+</tr>
+<tr>
+    <th>IVA (<?= Html::encode(Produto::IVA_PERCENTUAL) ?>%):</th>
+    <td>€ <?= number_format($model->precoComIva - $model->preco, 2, ',', '.') ?></td>
+</tr>
+<tr>
+    <th>Preço final:</th>
+    <td><strong>€ <?= number_format($model->precoComIva, 2, ',', '.') ?></strong></td>
+</tr>
+
+
                     <tr>
                         <th>Desponibilidade:</th>
                         <td>
