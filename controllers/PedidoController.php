@@ -105,11 +105,8 @@ public function actionCreate()
     $model->updated_at = date('Y-m-d H:i:s');
 
     // Calcular total automaticamente
-   $total = 0;
-foreach ($carrinho->itemcarrinhos as $item) {
-    $total += $item->quantidade * $item->variacao->produto->preco;
-}
-$model->total = $total;
+ $model->total = $carrinho->getTotalFinal(); // já inclui IVA + taxa envio
+
 
    if ($model->load(Yii::$app->request->post())) {
     // Validação extra: garantir que o endereço pertence ao cliente logado
