@@ -129,6 +129,21 @@ public function actionCreate()
             $itemPedido->preco_unitario = $item->variacao->produto->preco;
             $itemPedido->save(false);
         }
+        // Gerar fatura após criar pedido
+        $fatura = new \app\models\Fatura();
+        $fatura->id_pedido = $model->id_pedido;
+        $fatura->data_emissao = date('Y-m-d H:i:s');
+        $fatura->total = $model->total;
+
+        // Verificar se há desconto
+        $cliente = $model->cliente;
+        if ($cliente && $cliente->perfil === 'cliente_profissional' && $cliente->desconto_percentual > 0) {
+        $fatura->desconto_aplicado = $cliente->desconto_percentual;
+        }
+
+        $fatura->status = 'emitida';
+        $fatura->save(false);
+
 
         \app\models\Itemcarrinho::deleteAll(['id_carrinho' => $carrinho->id_carrinho]);
 
@@ -199,6 +214,19 @@ public function actionCreate()
             $model->data_pedido = $model->getOldAttribute('data_pedido');
     
             if ($model->save()) {
+
+                // Atualizar status da fatura com base no novo status do pedido
+              $fatura = \app\models\Fatura::findOne(['id_pedido' => $model->id_pedido]);
+
+              if ($fatura) {
+                if ($model->status === 'Confirmado') {
+                $fatura->status = 'paga';
+              } elseif ($model->status === 'Cancelado') {
+                $fatura->status = 'cancelada';
+               }
+               $fatura->save(false);
+                }
+
                 // Criar notificação
                 $notificacao = new \app\models\Notificacao();
                 $notificacao->titulo = 'Atualização do Pedido';

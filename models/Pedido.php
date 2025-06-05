@@ -330,5 +330,14 @@ public static function getTotalPendentes()
 {
     return self::find()->where(['status' => 'Pendente'])->count();
 }
+/**
+ * exibir facturas dos pedidos
+ *
+ */
+public function getFatura()
+{
+    return $this->hasOne(\app\models\Fatura::class, ['id_pedido' => 'id_pedido']);
+}
+
 
 }

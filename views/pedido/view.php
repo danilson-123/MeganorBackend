@@ -105,6 +105,18 @@ $this->params['breadcrumbs'][] = $this->title;
 
 
                     <?= Html::a('Voltar à Lista', ['index'], ['class' => 'btn btn-secondary px-4 py-2 fw-bold']) ?>
+
+                  <?php if ($model->fatura): ?>
+    <div class="text-center my-3">
+       <?= Html::a('Ver Fatura', ['fatura/view-pdf', 'id' => $model->fatura->id_fatura], [
+    'class' => 'btn btn-outline-dark fw-bold px-4 py-2',
+    'target' => '_blank',
+    'data-pjax' => '0' // ← Adiciona isto!
+]) ?>
+    </div>
+<?php endif; ?>
+
+
                 </div>
             </div>
         </div>
