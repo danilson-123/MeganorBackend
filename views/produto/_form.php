@@ -45,10 +45,20 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
 ) ?>
 
 
-        <?= $form->field($model, 'id_categoria')->dropDownList(
-            ArrayHelper::map(Categoria::find()->all(), 'id_categoria', 'nome'),
-            ['prompt' => 'Selecione uma categoria']
-        ) ?>
+      <?php
+$categorias = Categoria::find()->all();
+$opcoesCategoria = [];
+foreach ($categorias as $cat) {
+    if (strtolower($cat->nome) === 'promoções') continue; // pula
+    $opcoesCategoria[$cat->id_categoria] = $cat->nome;
+}
+?>
+
+<?= $form->field($model, 'id_categoria')->dropDownList(
+    $opcoesCategoria,
+    ['prompt' => 'Selecione uma categoria']
+) ?>
+
 
         <?php if (!$model->isNewRecord && $model->imagem): ?>
             <div class="mb-3 text-center">

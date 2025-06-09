@@ -53,21 +53,31 @@ class Produto extends \yii\db\ActiveRecord
             [['peso'], 'number', 'min' => 0, 'max' => 9999],
 
            [
-    ['uploadFicheiro'],
-    'file',
-    'skipOnEmpty' => false,
-    'extensions' => 'jpg, jpeg, png',
-    'maxSize' => 1024 * 1024 * 2,
-    'when' => function ($model) {
+     ['uploadFicheiro'],
+     'file',
+     'skipOnEmpty' => false,
+     'extensions' => 'jpg, jpeg, png',
+     'maxSize' => 1024 * 1024 * 2,
+     'when' => function ($model) {
         return $model->isNewRecord;
-    },
-    'whenClient' => "function (attribute, value) {
+     },
+     'whenClient' => "function (attribute, value) {
         return $('#produto-id_produto').val() === '';
-    }",
-    'message' => 'Por favor, envie uma imagem do produto.',
-],
+     }",
+     'message' => 'Por favor, envie uma imagem do produto.',
 
-        ];
+      ],
+     [['em_promocao'], 'boolean'],
+       [['percentual_desconto'], 'number', 'min' => 0, 'max' => 100],
+      [['preco_promocional'], 'number'],
+       [['percentual_desconto'], 'required', 'when' => function($model) {
+      return $model->em_promocao == true;
+      }, 'whenClient' => "function (attribute, value) {
+       return $('#produto-em_promocao').is(':checked');
+     }"],
+     ];
+
+
     }
 
     /**
@@ -88,10 +98,15 @@ class Produto extends \yii\db\ActiveRecord
             'peso' => 'Peso (kg)',
         ];
     }
-    public function getPrecoComIva()
-    { 
-    return round($this->preco * (1 + self::IVA_PERCENTUAL / 100), 2);
-    } 
+   public function getPrecoComIva()
+{
+    $precoBase = $this->em_promocao && $this->preco_promocional !== null
+        ? $this->preco_promocional
+        : $this->preco;
+
+    return round($precoBase * (1 + self::IVA_PERCENTUAL / 100), 2);
+}
+
 
     public function saveWebpImage($upload)
     {
@@ -188,10 +203,6 @@ public function afterSave($insert, $changedAttributes)
     // Buscar categoria atual forçadamente
     $categoriaAtual = Categoria::findOne($this->id_categoria);
 
-    // Produto novo OU atualizado com categoria "Promoções"
-    if ($categoriaAtual && strtolower(trim($categoriaAtual->nome)) === 'promoções') {
-        $categoriaAtual->enviarNotificacaoPromocao();
-    }
 
    
         // Verifica se o produto mudou para indisponível (disponivel == 0) → Produto Esgotado
@@ -288,6 +299,20 @@ public function afterSave($insert, $changedAttributes)
         if ($insert) {
             $this->created_at = $now;
         }
+        if ($this->em_promocao && $this->percentual_desconto > 0) {
+      $this->preco_promocional = round($this->preco - ($this->preco * ($this->percentual_desconto / 100)), 2);
+     } else {
+       $this->preco_promocional = null;
+      }
+      if (!empty($this->id_categoria)) {
+    $categoria = Categoria::findOne($this->id_categoria);
+    if ($categoria && strtolower($categoria->nome) === 'promoções') {
+        $this->addError('id_categoria', 'Não é permitido associar produtos manualmente à categoria "Promoções".');
+        return false;
+    }
+}
+
+
         $this->updated_at = $now;
         return true;
     }

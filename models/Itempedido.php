@@ -99,11 +99,7 @@ public function afterSave($insert, $changedAttributes)
 
     $produto = $this->variacao->produto ?? null;
 
-    if ($produto && $produto->disponivel) {
-        // Se a lógica de negócio disser que uma compra esgota o produto
-        $produto->disponivel = false;
-        $produto->save(false);
-    }
+    
 }
 
 

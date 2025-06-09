@@ -10,6 +10,10 @@ use yii\web\NotFoundHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
+use app\models\Itempedido;
+use app\models\Variacaoproduto;
+use app\models\Produto;
+
 
 class PedidoController extends Controller
 {
@@ -126,8 +130,24 @@ public function actionCreate()
             $itemPedido->id_pedido = $model->id_pedido;
             $itemPedido->id_variacao = $item->id_variacao;
             $itemPedido->quantidade = $item->quantidade;
-            $itemPedido->preco_unitario = $item->variacao->produto->preco;
-            $itemPedido->save(false);
+           $precoBase = $item->variacao->produto->preco;
+$precoComIva = round($precoBase * 1.23, 2); // Aplica 23% de IVA
+$subtotalComIva = round($precoComIva * $item->quantidade, 2);
+$descontoAplicado = 0;
+
+$cliente = $model->cliente;
+if ($cliente->perfil === 'cliente_profissional' && $cliente->desconto_percentual > 0) {
+    $descontoAplicado = $cliente->desconto_percentual;
+    $precoComIva = round($precoComIva * (1 - $descontoAplicado / 100), 2);
+    $subtotalComIva = round($precoComIva * $item->quantidade, 2);
+}
+
+$itemPedido->preco_unitario = $precoBase;
+$itemPedido->preco_com_iva = $precoComIva;
+$itemPedido->subtotal_com_iva = $subtotalComIva;
+$itemPedido->desconto_aplicado = $descontoAplicado;
+$itemPedido->save(false);
+
         }
         // Gerar fatura após criar pedido
         $fatura = new \app\models\Fatura();
@@ -143,6 +163,7 @@ public function actionCreate()
 
         $fatura->status = 'emitida';
         $fatura->save(false);
+$this->enviarEmailPedido($model->id_pedido);
 
 
         \app\models\Itemcarrinho::deleteAll(['id_carrinho' => $carrinho->id_carrinho]);
@@ -315,7 +336,39 @@ protected function findModel($id)
     return $model;
 }
 
+protected function enviarEmailPedido($idPedido)
+{
+    $pedido = Pedido::findOne($idPedido);
+    $cliente = $pedido->cliente;
+    $itens = Itempedido::find()->where(['id_pedido' => $idPedido])->all();
 
+    $conteudo = "<h2>Olá {$cliente->nome},</h2>";
+    $conteudo .= "<p>Obrigado pela sua compra. Seguem os detalhes do seu pedido:</p>";
+    $conteudo .= "<ul>";
+
+    foreach ($itens as $item) {
+        $variacao = Variacaoproduto::findOne($item->id_variacao);
+        $produto = Produto::findOne($variacao->id_produto);
+     $imagemUrl = Yii::$app->request->hostInfo . Yii::getAlias('@web') . '/' . str_replace('\\', '/', $produto->imagem);
+
+        $conteudo .= "<li>";
+        $conteudo .= "<strong>{$produto->nome}</strong> (Variação: {$variacao->cor})<br>";
+        $conteudo .= "Quantidade: {$item->quantidade}<br>";
+        $conteudo .= "Preço unitário: €" . number_format($item->preco_com_iva, 2, ',', '.') . "<br>";
+        $conteudo .= "<img src='{$imagemUrl}' width='150'/>";
+        $conteudo .= "</li><br>";
+    }
+
+    $conteudo .= "</ul>";
+    $conteudo .= "<p><strong>Total:</strong> €{$pedido->total}</p>";
+
+    Yii::$app->mailer->compose()
+        ->setFrom(['suporte@meganor.pt' => 'Meganor'])
+        ->setTo($cliente->email)
+        ->setSubject("Confirmação do seu pedido #{$pedido->id_pedido}")
+        ->setHtmlBody($conteudo)
+        ->send();
+}
 protected function enviarNotificacaoStatus(Pedido $pedido)
 {
     $cliente = $pedido->cliente;

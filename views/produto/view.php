@@ -14,15 +14,21 @@ $this->title = $model->nome;
 
     <div class="card shadow p-4 rounded">
         <div class="row">
-            <div class="col-md-4 mb-3">
+           <div class="col-md-4 mb-3 position-relative">
+                <?php if ($model->em_promocao): ?>
+                  <span class="badge badge-success position-absolute" style="top: 10px; left: 10px; background-color: #28a745; font-size: 0.9rem; padding: 0.4rem 0.6rem; border-radius: 0.5rem;">
+                 🔥 EM PROMOÇÃO
+                   </span>
+                <?php endif; ?>
+
                 <?php if ($model->imagem): ?>
                   <?= Html::img(Yii::getAlias('@web') . '/' . $model->imagem, [
-    'class' => 'img-fluid rounded border',
-    'alt' => $model->nome,
-    'style' => 'max-height: 300px',
-    'loading' => 'lazy'
-]) ?>
-                <?php else: ?>
+                 'class' => 'img-fluid rounded border',
+                 'alt' => $model->nome,
+                 'style' => 'max-height: 300px',
+                   'loading' => 'lazy'
+                 ]) ?>
+                  <?php else: ?>
                     <div class="alert alert-secondary text-center">
                         <i class="bi bi-image"></i> Sem imagem disponível
                     </div>
@@ -32,51 +38,67 @@ $this->title = $model->nome;
             <div class="col-md-8">
                 <h2><?= Html::encode($model->nome) ?></h2>
                 <p class="text-muted"><?= nl2br(Html::encode($model->descricao)) ?></p>
+<table class="table table-borderless">
+    <tr>
+        <th>Marca:</th>
+        <td><?= Html::encode($model->marca ?? '-') ?></td>
+    </tr>
 
-                <table class="table table-borderless">
-                    <tr>
-                        <th>Marca:</th>
-                        <td><?= Html::encode($model->marca ?? '-') ?></td>
-                    </tr>
-                   <tr>
-                  <tr>
-    <th>Preço base:</th>
-    <td>€ <?= number_format($model->preco, 2, ',', '.') ?></td>
-</tr>
-<tr>
-    <th>IVA (<?= Html::encode(Produto::IVA_PERCENTUAL) ?>%):</th>
-    <td>€ <?= number_format($model->precoComIva - $model->preco, 2, ',', '.') ?></td>
-</tr>
-<tr>
-    <th>Preço final:</th>
-    <td><strong>€ <?= number_format($model->precoComIva, 2, ',', '.') ?></strong></td>
-</tr>
+    <?php if ($model->em_promocao && $model->preco_promocional): ?>
+        <tr>
+            <th>Preço original:</th>
+            <td><span class="text-muted text-decoration-line-through">€ <?= number_format($model->preco * 1.23, 2, ',', '.') ?></span></td>
+        </tr>
+        <tr>
+            <th>Preço com desconto:</th>
+            <td><span class="text-danger fw-bold">€ <?= number_format($model->precoComIva, 2, ',', '.') ?></span></td>
+        </tr>
+        <tr>
+            <th>Economia:</th>
+            <td><span class="text-success"><?= number_format($model->percentual_desconto, 0) ?>%</span></td>
+        </tr>
+    <?php else: ?>
+        <tr>
+            <th>Preço base:</th>
+            <td>€ <?= number_format($model->preco, 2, ',', '.') ?></td>
+        </tr>
+        <tr>
+            <th>IVA (<?= Html::encode(Produto::IVA_PERCENTUAL) ?>%):</th>
+            <td>€ <?= number_format($model->precoComIva - $model->preco, 2, ',', '.') ?></td>
+        </tr>
+        <tr>
+            <th>Preço final:</th>
+            <td><strong>€ <?= number_format($model->precoComIva, 2, ',', '.') ?></strong></td>
+        </tr>
+    <?php endif; ?>
 
+    <tr>
+        <th>Desponibilidade:</th>
+        <td>
+            <?php if ($model->disponivel): ?>
+                <span class="badge bg-success">Disponível</span>
+            <?php else: ?>
+                <span class="badge bg-danger">Indisponível</span>
+            <?php endif; ?>
+        </td>
+    </tr>
 
-                    <tr>
-                        <th>Desponibilidade:</th>
-                        <td>
-                        <?php if ($model->disponivel): ?>
-                        <span class="badge bg-success">Disponível</span>
-                        <?php else: ?>
-                        <span class="badge bg-danger">Indisponível</span>
-                        <?php endif; ?>
-                        </td>
+    <tr>
+        <th>Categoria:</th>
+        <td><?= $model->categoria->nome ?? 'Sem categoria' ?></td>
+    </tr>
 
-                    </tr>
-                    <tr>
-                        <th>Categoria:</th>
-                        <td><?= $model->categoria->nome ?? 'Sem categoria' ?></td>
-                    </tr>
-                    <tr>
-                        <th>Criado em:</th>
-                        <td><?= Yii::$app->formatter->asDatetime($model->created_at) ?></td>
-                    </tr>
-                    <tr>
-                        <th>Atualizado em:</th>
-                        <td><?= Yii::$app->formatter->asDatetime($model->updated_at) ?></td>
-                    </tr>
-                </table>
+    <tr>
+        <th>Criado em:</th>
+        <td><?= Yii::$app->formatter->asDatetime($model->created_at) ?></td>
+    </tr>
+
+    <tr>
+        <th>Atualizado em:</th>
+        <td><?= Yii::$app->formatter->asDatetime($model->updated_at) ?></td>
+    </tr>
+</table>
+
 
                 <div class="mt-3">
                     <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
@@ -96,3 +118,13 @@ $this->title = $model->nome;
     </div>
 
 </div>
+
+<style>
+.text-decoration-line-through {
+    text-decoration: line-through;
+}
+.fw-bold {
+    font-weight: bold;
+}
+</style>
+

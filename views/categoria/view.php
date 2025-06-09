@@ -44,16 +44,31 @@ $this->params['breadcrumbs'][] = $this->title;
 
                 <!-- Botões centralizados -->
                 <div class="mt-4 text-center">
-                    <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
-                        <?= Html::a('Atualizar Categoria', ['atualizar', 'id' => $model->id_categoria], ['class' => 'btn btn-primary me-2']) ?>
-                        <?= Html::a('Eliminar', ['eliminar', 'id' => $model->id_categoria], [
-                            'class' => 'btn btn-danger me-2',
-                            'data' => [
-                                'confirm' => 'Tem certeza que deseja eliminar esta categoria?',
-                                'method' => 'post',
-                            ],
-                        ]) ?>
-                    <?php endif; ?>
+                  <?php if (in_array($perfil, ['secretario', 'gerente'])): ?>
+    <?= Html::a('Atualizar Categoria', ['atualizar', 'id' => $model->id_categoria], ['class' => 'btn btn-primary me-2']) ?>
+
+    <?php if (strtolower($model->nome) === 'promoções'): ?>
+    <?= Html::a('Gerir Promoções', ['gerir-promocoes', 'id' => $model->id_categoria], ['class' => 'btn btn-outline-dark me-2']) ?>
+<?php endif; ?>
+
+    
+    <?php if (strtolower($model->nome) === 'promoções'): ?>
+        <?= Html::a(
+            $model->promo_ativa ? 'Desativar Promoções' : 'Ativar Promoções',
+            ['toggle-promocao', 'id' => $model->id_categoria],
+            ['class' => $model->promo_ativa ? 'btn btn-warning me-2' : 'btn btn-success me-2']
+        ) ?>
+    <?php endif; ?>
+
+    <?= Html::a('Eliminar', ['eliminar', 'id' => $model->id_categoria], [
+        'class' => 'btn btn-danger me-2',
+        'data' => [
+            'confirm' => 'Tem certeza que deseja eliminar esta categoria?',
+            'method' => 'post',
+        ],
+    ]) ?>
+<?php endif; ?>
+
                     <?= Html::a('Voltar à Lista', ['index'], ['class' => 'btn btn-secondary']) ?>
                 </div>
             </div>
