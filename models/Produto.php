@@ -350,4 +350,8 @@ public function getVariacaoAtiva()
     }
     return null;
 }
+public function getVariacaoprodutos()
+{
+    return $this->hasMany(Variacaoproduto::class, ['id_produto' => 'id_produto']);
+}
 }

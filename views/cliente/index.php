@@ -78,7 +78,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
             'dataProvider' => $dataProvider,
             'filterModel' => null,
              'layout' => '{items}',
-            'tableOptions' => ['class' => 'table table-striped table-bordered mb-0'],
+            'tableOptions' => ['class' => 'table table-striped table-bordered mb-0 grid-dark-header'],
             'columns' => [
                 ['class' => 'yii\grid\SerialColumn'],
                 [
@@ -238,6 +238,32 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     outline: none;
     box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
 }
+
+/* Aplica fundo escuro ao cabeçalho */
+.grid-dark-header thead {
+    background-color: #212529 !important;
+}
+
+/* Garante que todos os textos nos <th> sejam brancos */
+.grid-dark-header thead th {
+    color: #ffffff !important;
+    font-weight: bold;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/* Garante que os links <a> dentro dos <th> também fiquem brancos */
+.grid-dark-header thead th a {
+    color: #ffffff !important;
+    text-decoration: none;
+}
+
+/* Evita mudança de cor ao passar o mouse */
+.grid-dark-header thead th a:hover {
+    color: #f8f9fa !important;
+    text-decoration: none;
+}
+
 </style>
 
 <!-- Script: toggle filtros -->

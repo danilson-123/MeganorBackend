@@ -184,7 +184,7 @@ class Pedido extends \yii\db\ActiveRecord
 {
     // Garante que cliente só tenha status Pendente quando estiver CRIANDO pedido (não ao buscar)
     if ($this->isNewRecord && Yii::$app->controller->id === 'pedido' && Yii::$app->controller->action->id === 'create') {
-        if (Yii::$app->user->identity->perfil === 'cliente') {
+        if (in_array(Yii::$app->user->identity->perfil, ['cliente', 'cliente_profissional'])) {
             $this->status = 'Pendente';
             $this->pagamento_confirmado = 0;
             $this->data_confirmacao_pagamento = null;

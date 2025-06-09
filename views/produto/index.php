@@ -115,13 +115,6 @@ if (in_array($perfil, ['gerente', 'secretario'])) {
                        <img src="<?= Url::to('@web/images/sem-imagem.webp', true) ?>" class="card-img-top" alt="Sem imagem" loading="lazy">
                     <?php endif; ?>
 
-                    <?php if ($produto->em_promocao): ?>
-                  <span class="badge badge-success position-absolute m-2" style="top: 0; left: 0; background-color: #28a745;">
-                 PROMOÇÃO
-                  </span>
-                 <?php endif; ?>
-
-
                     <div class="card-body d-flex flex-column">
                         <div class="d-flex align-items-center mb-2">
                             <i class="bi bi-tag-fill me-2 text-secondary"></i>
@@ -136,21 +129,9 @@ if (in_array($perfil, ['gerente', 'secretario'])) {
                             <?= Html::encode($produto->descricao) ?>
                         </p>
 
-                       <?php if ($produto->em_promocao && $produto->preco_promocional): ?>
-    <p class="card-text mt-auto">
-        <span class="text-muted text-decoration-line-through">
-            €<?= number_format($produto->preco * 1.23, 2, ',', '.') ?>
-        </span><br>
-        <span class="text-danger fw-bold">
-            PROMO: €<?= number_format($produto->precoComIva, 2, ',', '.') ?>
-        </span>
-    </p>
-<?php else: ?>
-    <p class="card-text mt-auto">
-        <strong>Preço (com IVA):</strong> €<?= number_format($produto->precoComIva, 2, ',', '.') ?>
-    </p>
-<?php endif; ?>
-
+                       <p class="card-text mt-auto">
+                       <strong>Preço (com IVA):</strong> €<?= number_format($produto->precoComIva, 2, ',', '.') ?>
+                       </p>
 
                       <p class="card-text"><strong>Categoria:</strong> <?= Html::encode($produto->categoria->nome ?? 'Sem categoria') ?></p>
                     </div>
