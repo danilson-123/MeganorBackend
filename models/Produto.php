@@ -1,0 +1,357 @@
+<?php
+
+namespace app\models;
+
+use Yii;
+
+/**
+ * This is the model class for table "produto".
+ *
+ * @property int $id_produto
+ * @property string|null $nome
+ * @property string|null $descricao
+ * @property float|null $preco
+ * @property int|null $disponivel  // substituído stock por disponivel (boolean)
+ * @property int|null $id_categoria
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ *
+ * @property Categoria $categoria
+ * @property Variacaoproduto[] $variacaoprodutos
+ */
+class Produto extends \yii\db\ActiveRecord
+{
+    const IVA_PERCENTUAL = 23;
+    public $uploadFicheiro;
+    public $categoriaAnterior;
+
+    /**
+     * {@inheritdoc}
+     */
+    public static function tableName()
+    {
+        return 'produto';
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function rules()
+    {
+        return [
+            [['nome', 'descricao', 'preco', 'disponivel', 'id_categoria'], 'default', 'value' => null],
+            [['nome','marca', 'descricao', 'preco', 'disponivel', 'id_categoria'], 'required'], 
+            [['descricao'], 'string'],
+            [['preco'], 'number'],
+            [['disponivel', 'id_categoria'], 'integer'],
+            [['disponivel'], 'boolean'], // validar booleano para disponivel
+            [['created_at', 'updated_at'], 'safe'],
+            [['nome', 'marca'], 'string', 'max' => 100],
+            [['id_categoria'], 'exist', 'skipOnError' => true, 'targetClass' => Categoria::class, 'targetAttribute' => ['id_categoria' => 'id_categoria']],
+            [['nome'], 'unique', 'message' => 'Já existe um produto com este nome.'],
+            [['peso'], 'required'],
+            [['peso'], 'number', 'min' => 0, 'max' => 9999],
+
+           [
+     ['uploadFicheiro'],
+     'file',
+     'skipOnEmpty' => false,
+     'extensions' => 'jpg, jpeg, png',
+     'maxSize' => 1024 * 1024 * 2,
+     'when' => function ($model) {
+        return $model->isNewRecord;
+     },
+     'whenClient' => "function (attribute, value) {
+        return $('#produto-id_produto').val() === '';
+     }",
+     'message' => 'Por favor, envie uma imagem do produto.',
+
+      ],
+     [['em_promocao'], 'boolean'],
+       [['percentual_desconto'], 'number', 'min' => 0, 'max' => 100],
+      [['preco_promocional'], 'number'],
+       [['percentual_desconto'], 'required', 'when' => function($model) {
+      return $model->em_promocao == true;
+      }, 'whenClient' => "function (attribute, value) {
+       return $('#produto-em_promocao').is(':checked');
+     }"],
+     ];
+
+
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id_produto' => 'Id Produto',
+            'nome' => 'Nome',
+            'marca' => 'Marca',
+            'descricao' => 'Descricao',
+            'preco' => 'Preco',
+            'disponivel' => 'Disponível',
+            'id_categoria' => 'Id Categoria',
+            'created_at' => 'Created At',
+            'updated_at' => 'Updated At',
+            'peso' => 'Peso (kg)',
+        ];
+    }
+   public function getPrecoComIva()
+{
+    $precoBase = $this->em_promocao && $this->preco_promocional !== null
+        ? $this->preco_promocional
+        : $this->preco;
+
+    return round($precoBase * (1 + self::IVA_PERCENTUAL / 100), 2);
+}
+
+
+    public function saveWebpImage($upload)
+    {
+        $ext = strtolower($upload->extension);
+        $nomeBase = 'produto_' . uniqid();
+        $webpDir = Yii::getAlias('@webroot/uploads/produto');
+
+        if (!is_dir($webpDir)) {
+            mkdir($webpDir, 0775, true);
+        }
+
+        $webpPath = $webpDir . '/' . $nomeBase . '.webp';
+
+        switch ($ext) {
+            case 'jpg':
+            case 'jpeg':
+                $image = imagecreatefromjpeg($upload->tempName);
+                break;
+            case 'png':
+                $image = imagecreatefrompng($upload->tempName);
+                imagepalettetotruecolor($image);
+                imagealphablending($image, true);
+                imagesavealpha($image, true);
+                break;
+            default:
+                return false;
+        }
+
+        imagewebp($image, $webpPath, 85);
+        imagedestroy($image);
+
+        return 'uploads/produto/' . $nomeBase . '.webp';
+    }
+        public function fields()
+{
+    return [
+        'nome',
+        'descricao',
+        'marca',
+        'preco' => function ($model) {
+            return (float) $model->preco;
+        },
+        'disponivel' => function ($model) {
+            return (bool) $model->disponivel;
+        },
+        'imagem' => function ($model) {
+            return Yii::$app->request->hostInfo . $model->imagem;
+        },
+        'variacoes' => function ($model) {
+            return array_map(function ($v) {
+                return [
+                    'cor' => $v->cor,
+                    'manual_instrucao' => $v->manual_instrucao 
+                        ? Yii::$app->request->hostInfo . '/' . ltrim($v->manual_instrucao, '/')
+                        : null,
+                    'video_instalacao' => $v->video_instalacao,
+                ];
+            }, $model->variacoes);
+        },
+    ];
+}
+
+
+
+    public function beforeDelete()
+    {
+        if (!parent::beforeDelete()) {
+            return false;
+        }
+    
+        if ($this->getVariacaoprodutos()->exists()) {
+            $this->addError('id_produto', 'Este produto possui variações associadas e não pode ser excluído.');
+            return false;
+        }
+    
+        // Opcional: evitar apagar produtos já vendidos
+        $vendido = \app\models\Itempedido::find()
+            ->joinWith('variacao')
+            ->where(['variacaoproduto.id_produto' => $this->id_produto])
+            ->exists();
+    
+        if ($vendido) {
+            $this->addError('id_produto', 'Este produto já foi vendido e não pode ser excluído.');
+            return false;
+        }
+    
+        return true;
+    }
+
+public function afterSave($insert, $changedAttributes)
+{
+    parent::afterSave($insert, $changedAttributes);
+
+    // Buscar categoria atual forçadamente
+    $categoriaAtual = Categoria::findOne($this->id_categoria);
+
+
+   
+        // Verifica se o produto mudou para indisponível (disponivel == 0) → Produto Esgotado
+        if (array_key_exists('disponivel', $changedAttributes) && $this->disponivel == 0) {
+            $notificacaoExiste = \app\models\Notificacao::find()
+                ->where([
+                    'tipo' => 'sistema',
+                    'id_referencia' => $this->id_produto,
+                ])
+                ->andWhere(['like', 'titulo', 'Produto Esgotado'])
+                ->exists();
+    
+            if (!$notificacaoExiste) {
+                $funcionarios = \app\models\Funcionario::find()
+                    ->where(['perfil' => ['gerente', 'secretario']])
+                    ->andWhere(['ativo' => 1])
+                    ->all();
+    
+                foreach ($funcionarios as $funcionario) {
+                    $notificacao = new \app\models\Notificacao();
+                    $notificacao->titulo = '📦 Produto Esgotado';
+                    $notificacao->mensagem = "O produto '{$this->nome}' está esgotado.";
+                    $notificacao->tipo = 'sistema';
+                    $notificacao->data_envio = date('Y-m-d H:i:s');
+                    $notificacao->id_funcionario = $funcionario->id_funcionario;
+                    $notificacao->id_referencia = $this->id_produto;
+                    $notificacao->lida = 0;
+                    $notificacao->save(false);
+    
+                    try {
+                        Yii::$app->mailer->compose()
+                            ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
+                            ->setTo($funcionario->email)
+                            ->setSubject("📦 Produto Esgotado - {$this->nome}")
+                            ->setTextBody("Olá {$funcionario->nome},\n\nO produto '{$this->nome}' está esgotado.\n\nAcesse o sistema para mais informações.")
+                            ->send();
+                    } catch (\Throwable $e) {
+                        Yii::error("Erro ao enviar e-mail de produto esgotado: " . $e->getMessage(), __METHOD__);
+                    }
+                }
+            }
+        }
+    
+        // Remover notificações de "Produto Esgotado" se produto foi reabastecido (disponivel == 1)
+        if (array_key_exists('disponivel', $changedAttributes) && $this->disponivel == 1) {
+            \app\models\Notificacao::deleteAll([
+                'tipo' => 'sistema',
+                'id_referencia' => $this->id_produto,
+                'titulo' => '📦 Produto Esgotado',
+            ]);
+        }
+    
+        // Notificar clientes interessados quando produto ficou disponível (disponivel mudou de 0 para 1)
+        if (array_key_exists('disponivel', $changedAttributes) && $changedAttributes['disponivel'] == 0 && $this->disponivel == 1) {
+            $interessados = \app\models\InteresseProduto::find()
+                ->where(['id_produto' => $this->id_produto, 'notificado' => false])
+                ->all();
+    
+            foreach ($interessados as $interesse) {
+                $cliente = $interesse->cliente;
+                if (!$cliente) continue;
+    
+                $notificacao = new \app\models\Notificacao();
+                $notificacao->titulo = 'Produto Disponível!';
+                $notificacao->mensagem = "O produto '{$this->nome}' está disponível novamente! Aproveite e finalize sua compra.";
+                $notificacao->tipo = 'produto';
+                $notificacao->data_envio = date('Y-m-d H:i:s');
+                $notificacao->id_cliente = $cliente->id_cliente;
+                $notificacao->id_referencia = $this->id_produto;
+                $notificacao->lida = 0;
+                $notificacao->save(false);
+    
+                try {
+                    Yii::$app->mailer->compose()
+                        ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
+                        ->setTo($cliente->email)
+                        ->setSubject("📦 Produto disponível novamente - {$this->nome}")
+                        ->setTextBody("Olá {$cliente->nome},\n\nO produto '{$this->nome}' está disponível novamente!\n\nCorre para garantir o seu!\n\nEquipe Meganor.")
+                        ->send();
+                } catch (\Throwable $e) {
+                    Yii::error("Erro ao enviar e-mail para cliente sobre produto disponível: " . $e->getMessage(), __METHOD__);
+                }
+    
+                $interesse->notificado = true;
+                $interesse->save(false);
+            }
+        }
+    }
+    
+   public function beforeSave($insert)
+{
+    if (parent::beforeSave($insert)) {
+        $now = date('Y-m-d H:i:s');
+        if ($insert) {
+            $this->created_at = $now;
+        }
+        if ($this->em_promocao && $this->percentual_desconto > 0) {
+      $this->preco_promocional = round($this->preco - ($this->preco * ($this->percentual_desconto / 100)), 2);
+     } else {
+       $this->preco_promocional = null;
+      }
+      if (!empty($this->id_categoria)) {
+    $categoria = Categoria::findOne($this->id_categoria);
+    if ($categoria && strtolower($categoria->nome) === 'promoções') {
+        $this->addError('id_categoria', 'Não é permitido associar produtos manualmente à categoria "Promoções".');
+        return false;
+    }
+}
+
+
+        $this->updated_at = $now;
+        return true;
+    }
+    return false;
+}
+
+    
+    /**
+     * Gets query for [[Categoria]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCategoria()
+    {
+        return $this->hasOne(Categoria::class, ['id_categoria' => 'id_categoria']);
+    }
+    
+    /**
+     * Gets query for [[Variacaoprodutos]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+   public function getVariacoes()
+{
+    return $this->hasMany(Variacaoproduto::class, ['id_produto' => 'id_produto'])
+                ->andWhere(['ativo' => true]);
+}
+
+public function getVariacaoAtiva()
+{
+    foreach ($this->variacaoprodutos as $variacao) {
+        if ($variacao->ativo) {
+            return $variacao;
+        }
+    }
+    return null;
+}
+public function getVariacaoprodutos()
+{
+    return $this->hasMany(Variacaoproduto::class, ['id_produto' => 'id_produto']);
+}
+}
