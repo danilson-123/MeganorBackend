@@ -1,4 +1,5 @@
 <?php
+use yii\filters\Cors;
 
 $params = require __DIR__ . '/params.php';
 $db = require __DIR__ . '/db.php';
@@ -251,6 +252,18 @@ $config = [
 ],
 
     ],
+
+    'as corsFilter' => [
+    'class' => Cors::class,
+    'cors' => [
+        'Origin' => ['http://localhost:3000'], // ou ['*'] para todas as origens
+        'Access-Control-Request-Method' => ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+        'Access-Control-Allow-Credentials' => true,
+        'Access-Control-Max-Age' => 3600,
+        'Access-Control-Allow-Headers' => ['*'],
+    ],
+],
+
     'params' => $params,
 ];
 

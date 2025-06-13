@@ -146,15 +146,37 @@ class Produto extends \yii\db\ActiveRecord
         'nome',
         'descricao',
         'marca',
-        'preco' => function ($model) {
-            return (float) $model->preco;
-        },
+         'preco_com_iva' => function ($model) {
+    return $model->getPrecoComIva();
+},
+'preco_com_iva_original' => function ($model) {
+    return round($model->preco * (1 + self::IVA_PERCENTUAL / 100), 2);
+},
+'em_promocao' => function($model) {
+    return (bool)$model->em_promocao; // Converte 1 para true, 0 para false
+},
+'preco_promocional',
+'percentual_desconto' => function ($model) {
+    if (!$model->em_promocao || $model->percentual_desconto <= 0) {
+        return null;
+    }
+    return $model->percentual_desconto;
+},
+
+
         'disponivel' => function ($model) {
             return (bool) $model->disponivel;
         },
-        'imagem' => function ($model) {
-            return Yii::$app->request->hostInfo . $model->imagem;
-        },
+       'imagem' => function ($model) {
+       return Yii::$app->request->hostInfo . '/' . ltrim($model->imagem, '/');
+       },
+         'categoria' => function ($model) {
+    return $model->categoria ? [
+        'nome' => $model->categoria->nome,
+        'descricao' => $model->categoria->descricao,
+    ] : null;
+},
+
         'variacoes' => function ($model) {
             return array_map(function ($v) {
                 return [
@@ -310,6 +332,10 @@ public function afterSave($insert, $changedAttributes)
         $this->addError('id_categoria', 'Não é permitido associar produtos manualmente à categoria "Promoções".');
         return false;
     }
+    if (!$this->em_promocao) {
+    $this->percentual_desconto = null;
+}
+
 }
 
 

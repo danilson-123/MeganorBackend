@@ -18,6 +18,7 @@ class ProdutoController extends Controller
         // JWT Auth
         $behaviors['authenticator'] = [
             'class' => HttpBearerAuth::class,
+            'except' => ['index', 'relacionados'],
         ];
 
         // Apenas resposta JSON
@@ -28,10 +29,6 @@ class ProdutoController extends Controller
 
     public function actionIndex()
     {
-        // Autorização: só cliente
-        if (Yii::$app->user->identity->perfil !== 'cliente') {
-            throw new ForbiddenHttpException('Apenas clientes podem acessar os produtos pela API.');
-        }
 
         $searchModel = new \app\models\search\ProdutoSearch();
         $searchModel->clienteMode = true;
@@ -120,5 +117,27 @@ class ProdutoController extends Controller
 
     return ['mensagem' => 'Produto adicionado ao carrinho com sucesso.'];
 }
+public function actionRelacionados($q)
+{
+    $produto = Produto::find()
+        ->where(['like', 'LOWER(nome)', strtolower($q)])
+        ->with('categoria')
+        ->one();
+
+    if (!$produto) {
+        return [];
+    }
+
+    $relacionados = Produto::find()
+        ->where(['id_categoria' => $produto->id_categoria])
+        ->andWhere(['<>', 'id_produto', $produto->id_produto])
+        ->all();
+
+    return [
+        'pesquisado' => $produto,
+        'relacionados' => $relacionados
+    ];
+}
+
 
 }

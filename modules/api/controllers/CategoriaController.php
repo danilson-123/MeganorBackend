@@ -37,5 +37,17 @@ class CategoriaController extends ActiveController
 
         throw new ForbiddenHttpException('Acesso negado à API de categorias.');
     }
+
+  public function actionDisponiveis()
+{
+    return Categoria::find()
+        ->innerJoinWith('produtos p')
+        ->where(['p.disponivel' => true])
+        ->groupBy('categoria.id_categoria')
+        ->orderBy(['categoria.nome' => SORT_ASC])
+        ->all();
+}
+
+
 }
 
