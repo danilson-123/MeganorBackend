@@ -114,6 +114,7 @@ $config = [
                 ['class' => 'yii\rest\UrlRule','controller' => 'api/cliente', 'pluralize' => false],
                 ['class' => 'yii\rest\UrlRule', 'controller' => 'api/categoria', 'pluralize' => false],
                  ['class' => 'yii\rest\UrlRule', 'controller' => 'api/mensagem', 'pluralize' => false],
+                 ['class' => 'yii\rest\UrlRule', 'controller' => 'api/banner', 'pluralize' => false],
                [
                  'class' => 'yii\rest\UrlRule',
                  'controller' => 'api/notificacao',

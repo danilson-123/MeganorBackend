@@ -229,6 +229,11 @@ if (in_array($funcionarioLogado->perfil, ['gerente', 'secretario'])) {
             <li><a href="/permissao/index">Permissões</a></li>
             <li><a href="/logalteracoes">Logs</a></li>
 
+            <?php if (in_array($funcionarioLogado->perfil, ['gerente', 'secretario'])): ?>
+    <li><strong><i class="bi bi-image"></i> Banners</strong></li>
+    <li><a href="<?= Url::to(['/banner/index']) ?>">Gerenciar Banners</a></li>
+<?php endif; ?>
+
             <li><strong><i class="bi bi-truck"></i> Logística</strong></li>
             <li><a href="/instalacao/index">Instalações</a></li>
             <li><a href="/metodoenvio/index">Método de Envio</a></li>
