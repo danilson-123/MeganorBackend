@@ -214,6 +214,7 @@ $config = [
                 'produto/<id:\d+>' => 'produto/view',
                 'produto/atualizar/<id:\d+>' => 'produto/update',
                 'produto/remover/<id:\d+>' => 'produto/delete',
+                'produto/adicionar-ao-carrinho/<id:\d+>' => 'produto/adicionar-ao-carrinho', 
                 'site' => 'site/index',
                 'variacaoproduto' => 'variacaoproduto/index', 
                 'variacaoproduto/criar' => 'variacaoproduto/create',

@@ -143,6 +143,7 @@ class Produto extends \yii\db\ActiveRecord
         public function fields()
 {
     return [
+        'id_produto', 
         'nome',
         'descricao',
         'marca',
@@ -154,6 +155,9 @@ class Produto extends \yii\db\ActiveRecord
 },
 'em_promocao' => function($model) {
     return (bool)$model->em_promocao; // Converte 1 para true, 0 para false
+},
+'preco' => function ($model) {
+    return (float) $model->preco;
 },
 'preco_promocional',
 'percentual_desconto' => function ($model) {
@@ -180,6 +184,7 @@ class Produto extends \yii\db\ActiveRecord
         'variacoes' => function ($model) {
             return array_map(function ($v) {
                 return [
+                    'id_variacao' => $v->id_variacao, 
                     'cor' => $v->cor,
                     'manual_instrucao' => $v->manual_instrucao 
                         ? Yii::$app->request->hostInfo . '/' . ltrim($v->manual_instrucao, '/')

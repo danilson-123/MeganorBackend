@@ -6,8 +6,11 @@ use Yii;
 use yii\rest\Controller;
 use yii\data\ActiveDataProvider;
 use yii\filters\auth\HttpBearerAuth;
-use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+use yii\web\BadRequestHttpException;
 use app\models\Produto;
+use app\models\Carrinho;
+use app\models\Itemcarrinho;
 
 class ProdutoController extends Controller
 {
@@ -15,13 +18,11 @@ class ProdutoController extends Controller
     {
         $behaviors = parent::behaviors();
 
-        // JWT Auth
         $behaviors['authenticator'] = [
             'class' => HttpBearerAuth::class,
-            'except' => ['index', 'relacionados'],
+            'except' => ['index', 'relacionados', 'adicionar-ao-carrinho'],
         ];
 
-        // Apenas resposta JSON
         $behaviors['contentNegotiator']['formats']['application/json'] = \yii\web\Response::FORMAT_JSON;
 
         return $behaviors;
@@ -29,13 +30,11 @@ class ProdutoController extends Controller
 
     public function actionIndex()
     {
-
         $searchModel = new \app\models\search\ProdutoSearch();
         $searchModel->clienteMode = true;
 
         return new ActiveDataProvider([
-            'query' => $searchModel->search(Yii::$app->request->queryParams)->query
-                ->with(['categoria']),
+            'query' => $searchModel->search(Yii::$app->request->queryParams)->query->with(['categoria']),
             'pagination' => [
                 'pageSize' => 20,
             ],
@@ -45,7 +44,7 @@ class ProdutoController extends Controller
     public function actionView($id)
     {
         if (Yii::$app->user->identity->perfil !== 'cliente') {
-            throw new ForbiddenHttpException('Apenas clientes podem visualizar os produtos.');
+            throw new \yii\web\ForbiddenHttpException('Apenas clientes podem visualizar os produtos.');
         }
 
         $produto = Produto::find()
@@ -62,82 +61,84 @@ class ProdutoController extends Controller
     }
 
     public function actionAdicionarAoCarrinho($id)
-{
-    $user = Yii::$app->user->identity;
+    {
+        $produto = Produto::findOne($id);
+        if (!$produto || $produto->disponivel != 1) {
+            throw new NotFoundHttpException('Produto não disponível ou inexistente.');
+        }
 
-    if (!$user || $user->perfil !== 'cliente') {
-        throw new \yii\web\ForbiddenHttpException('Apenas clientes podem adicionar produtos ao carrinho.');
-    }
+        $request = Yii::$app->request;
+        $idVariacao = $request->post('id_variacao');
+        if (!$idVariacao) {
+            throw new BadRequestHttpException('Variação não informada.');
+        }
 
-    $clienteId = $user->id;
-    $produto = \app\models\Produto::findOne($id);
+        $idCliente = Yii::$app->user->id ?? null;
 
-    if (!$produto || $produto->disponivel != 1) {
-        throw new \yii\web\NotFoundHttpException('Produto não disponível ou inexistente.');
-    }
+        // 🟡 Lê ID temporário do header ou sessão
+        $idTemp = $request->headers->get('X-Temp-Id') ?: Yii::$app->session->get('id_temp');
 
-    $request = Yii::$app->request;
-    $idVariacao = $request->post('id_variacao');
+        if (!$idCliente && !$idTemp) {
+            $idTemp = uniqid('sess_', true);
+            Yii::$app->session->set('id_temp', $idTemp);
+        }
 
-    if (!$idVariacao || !\app\models\Variacaoproduto::find()->where(['id_variacao' => $idVariacao, 'id_produto' => $produto->id_produto])->exists()) {
-        throw new \yii\web\BadRequestHttpException('Variação inválida ou não corresponde ao produto.');
-    }
+        $carrinho = Carrinho::find()
+            ->where(['or',
+                ['id_cliente' => $idCliente ?: null],
+                ['id_temp' => $idCliente ? null : $idTemp]
+            ])
+            ->one();
 
-    $carrinho = \app\models\Carrinho::findOne(['id_cliente' => $clienteId]);
-    if (!$carrinho) {
-        $carrinho = new \app\models\Carrinho();
-        $carrinho->id_cliente = $clienteId;
-        $carrinho->save(false);
-    }
+        if (!$carrinho) {
+            $carrinho = new Carrinho();
+            $carrinho->id_cliente = $idCliente ?: null;
+            $carrinho->id_temp = $idCliente ? null : $idTemp;
+            $carrinho->save(false);
+        }
 
-    $item = \app\models\Itemcarrinho::findOne([
-        'id_carrinho' => $carrinho->id_carrinho,
-        'id_variacao' => $idVariacao,
-    ]);
-
-    if ($item) {
-        $item->quantidade += 1;
-    } else {
-        $item = new \app\models\Itemcarrinho([
+        $item = Itemcarrinho::findOne([
             'id_carrinho' => $carrinho->id_carrinho,
             'id_variacao' => $idVariacao,
-            'quantidade' => 1,
         ]);
+
+        if ($item) {
+            $item->quantidade += 1;
+        } else {
+            $item = new Itemcarrinho([
+                'id_carrinho' => $carrinho->id_carrinho,
+                'id_variacao' => $idVariacao,
+                'quantidade' => 1,
+            ]);
+        }
+
+        if (!$item->save(false)) {
+            Yii::$app->response->statusCode = 500;
+            return ['erro' => 'Erro ao adicionar ao carrinho.'];
+        }
+
+        return ['mensagem' => 'Produto adicionado ao carrinho com sucesso.'];
     }
 
-    if (!$item->save(false)) {
-        Yii::$app->response->statusCode = 500;
-        return ['erro' => 'Erro ao adicionar ao carrinho.'];
+    public function actionRelacionados($q)
+    {
+        $produto = Produto::find()
+            ->where(['like', 'LOWER(nome)', strtolower($q)])
+            ->with('categoria')
+            ->one();
+
+        if (!$produto) {
+            return [];
+        }
+
+        $relacionados = Produto::find()
+            ->where(['id_categoria' => $produto->id_categoria])
+            ->andWhere(['<>', 'id_produto', $produto->id_produto])
+            ->all();
+
+        return [
+            'pesquisado' => $produto,
+            'relacionados' => $relacionados,
+        ];
     }
-
-    \app\components\Auditoria::registrar(
-        'API - Cliente adicionou produto ao carrinho',
-        "Produto ID: {$produto->id_produto} | Variação ID: {$idVariacao} | Cliente ID: {$clienteId}"
-    );
-
-    return ['mensagem' => 'Produto adicionado ao carrinho com sucesso.'];
-}
-public function actionRelacionados($q)
-{
-    $produto = Produto::find()
-        ->where(['like', 'LOWER(nome)', strtolower($q)])
-        ->with('categoria')
-        ->one();
-
-    if (!$produto) {
-        return [];
-    }
-
-    $relacionados = Produto::find()
-        ->where(['id_categoria' => $produto->id_categoria])
-        ->andWhere(['<>', 'id_produto', $produto->id_produto])
-        ->all();
-
-    return [
-        'pesquisado' => $produto,
-        'relacionados' => $relacionados
-    ];
-}
-
-
 }

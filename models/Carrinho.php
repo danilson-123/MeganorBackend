@@ -38,6 +38,8 @@ class Carrinho extends \yii\db\ActiveRecord
             [['created_at', 'updated_at'], 'safe'],
             [['id_cliente'], 'exist', 'skipOnError' => true, 'targetClass' => Cliente::class, 'targetAttribute' => ['id_cliente' => 'id_cliente']],
             [['id_cliente'], 'validateCarrinhoDuplicado'],
+             [['id_temp'], 'string', 'max' => 64],
+             [['id_cliente', 'id_temp'], 'unique', 'targetAttribute' => ['id_cliente', 'id_temp']],
         ];
     }
 
@@ -92,14 +94,19 @@ public function fields()
 
     $fields['itens'] = function () {
         return array_map(function ($item) {
+            $produto = $item->variacao->produto ?? null;
+
             return [
                 'id_item' => $item->id_item,
                 'id_variacao' => $item->id_variacao,
                 'quantidade' => $item->quantidade,
-                'preco_unitario' => $item->variacao->produto->preco ?? null,
-                'subtotal' => ($item->variacao->produto->preco ?? 0) * $item->quantidade,
+                'preco_unitario' => $produto->preco ?? null,
+                'subtotal' => ($produto->preco ?? 0) * $item->quantidade,
                 'produto' => [
-                    'nome' => $item->variacao->produto->nome ?? null,
+                    'nome' => $produto->nome ?? null,
+                    'imagem' => isset($produto->imagem)
+                        ? \Yii::$app->request->hostInfo . '/' . ltrim($produto->imagem, '/')
+                        : null,
                     'cor' => $item->variacao->cor ?? null,
                     'tamanho' => $item->variacao->tamanho ?? null,
                 ]
@@ -114,8 +121,21 @@ public function fields()
         }, 0);
     };
 
+    $fields['totalComIva'] = function () {
+        return $this->getTotalComIva();
+    };
+
+    $fields['taxaEnvio'] = function () {
+        return $this->getTaxaEnvio();
+    };
+
+    $fields['totalFinal'] = function () {
+        return $this->getTotalFinal();
+    };
+
     return $fields;
 }
+
 
     /**
      * Gets query for [[Cliente]].

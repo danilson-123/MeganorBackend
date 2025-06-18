@@ -5,7 +5,10 @@ namespace app\modules\api\controllers;
 use Yii;
 use yii\rest\ActiveController;
 use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
 use yii\filters\auth\HttpBearerAuth;
+use yii\filters\ContentNegotiator;
+use yii\web\Response;
 use app\models\Itemcarrinho;
 
 class ItemcarrinhoController extends ActiveController
@@ -18,51 +21,75 @@ class ItemcarrinhoController extends ActiveController
 
         $behaviors['authenticator'] = [
             'class' => HttpBearerAuth::class,
+            'except' => ['update', 'delete'], // Permite visitantes para essas ações
         ];
 
-        $behaviors['contentNegotiator']['formats']['application/json'] = \yii\web\Response::FORMAT_JSON;
+        $behaviors['contentNegotiator'] = [
+            'class' => ContentNegotiator::class,
+            'formats' => [
+                'application/json' => Response::FORMAT_JSON,
+            ],
+        ];
 
         return $behaviors;
     }
 
     /**
-     * Verifica se o item pertence ao cliente autenticado
+     * Permite acesso baseado no cliente logado ou visitante com id_temp
      */
     public function checkAccess($action, $model = null, $params = [])
     {
         $user = Yii::$app->user->identity;
+        $idTemp = Yii::$app->request->headers->get('X-TEMP-ID');
 
-        if ($user->perfil !== 'cliente') {
-            throw new ForbiddenHttpException('Apenas clientes têm acesso a esta operação.');
+        // Cliente autenticado
+        if ($user && $user->perfil === 'cliente') {
+            if ($model && $model->carrinho->id_cliente !== $user->id) {
+                throw new ForbiddenHttpException('Você não tem permissão para acessar este item.');
+            }
         }
-
-        if ($model && $model->carrinho->id_cliente !== $user->id) {
-            throw new ForbiddenHttpException('Você não tem permissão para acessar este item.');
+        // Visitante com id_temp
+        elseif (!$user && $idTemp) {
+            if ($model && $model->carrinho->id_temp !== $idTemp) {
+                throw new ForbiddenHttpException('Você não tem permissão para acessar este item.');
+            }
+        }
+        // Nem cliente nem visitante com id_temp
+        else {
+            throw new ForbiddenHttpException('Acesso negado.');
         }
     }
 
+    public function actions()
+    {
+        $actions = parent::actions();
 
-    /**
-     * Apenas atualização de quantidade
-     */
-   public function actions()
-{
-    $actions = parent::actions();
+        // Customiza a ação de update
+        $actions['update']['findModel'] = function ($id, $action) {
+            $model = Itemcarrinho::findOne($id);
 
-    // Customiza apenas a ação de update
-    $actions['update']['findModel'] = function ($id, $action) {
-        $model = Itemcarrinho::findOne($id);
+            if (!$model) {
+                throw new NotFoundHttpException("Item não encontrado.");
+            }
 
-        if (!$model) {
-            throw new \yii\web\NotFoundHttpException("Item não encontrado.");
-        }
+            $this->checkAccess($action->id, $model);
 
-        $this->checkAccess($action->id, $model);
+            return $model;
+        };
 
-        return $model;
-    };
+        // Customiza a ação de delete
+        $actions['delete']['findModel'] = function ($id, $action) {
+            $model = Itemcarrinho::findOne($id);
 
-    return $actions;
-}
+            if (!$model) {
+                throw new NotFoundHttpException("Item não encontrado.");
+            }
 
+            $this->checkAccess($action->id, $model);
+
+            return $model;
+        };
+
+        return $actions;
+    }
 }

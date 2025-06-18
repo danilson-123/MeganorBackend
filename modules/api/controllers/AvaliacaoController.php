@@ -14,26 +14,30 @@ class AvaliacaoController extends ActiveController
 {
     public $modelClass = Avaliacao::class;
 
-    public function behaviors()
-    {
-        $behaviors = parent::behaviors();
+   public function behaviors()
+{
+    $behaviors = parent::behaviors();
 
-        $behaviors['authenticator'] = [
-            'class' => HttpBearerAuth::class,
-        ];
+    // Autenticação apenas para as actions protegidas
+    $behaviors['authenticator'] = [
+        'class' => HttpBearerAuth::class,
+        'except' => ['publicas'], // esta action NÃO requer token
+    ];
 
-        $behaviors['access'] = [
-            'class' => \yii\filters\AccessControl::class,
-            'rules' => [
-                [
-                    'allow' => true,
-                    'roles' => ['cliente'],
-                ],
+    $behaviors['access'] = [
+        'class' => \yii\filters\AccessControl::class,
+        'only' => ['index', 'view', 'create', 'update', 'delete'], // restringe só essas
+        'rules' => [
+            [
+                'allow' => true,
+                'roles' => ['cliente'],
             ],
-        ];
+        ],
+    ];
 
-        return $behaviors;
-    }
+    return $behaviors;
+}
+
 
     protected function verbs()
     {
@@ -118,7 +122,27 @@ public function actionCreate()
     return ['errors' => 'Erro interno ao salvar avaliação.'];
 }
 
+public function actionPublicas()
+{
+    Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
 
+   return Avaliacao::find()
+    ->alias('a')
+    ->select([
+        'a.id_avaliacao',
+        'a.comentario',
+        'a.nota',
+        'a.imagem',
+        'a.data_avaliacao',
+        'c.nome AS nome_cliente'
+    ])
+    ->leftJoin('cliente c', 'c.id_cliente = a.id_cliente')
+    ->where(['>=', 'a.nota', 3])
+    ->orderBy(['a.data_avaliacao' => SORT_DESC])
+    ->limit(6)
+    ->asArray()
+    ->all();
+ }
 
     public function actionUpdate($id)
     {
