@@ -92,49 +92,75 @@ public function fields()
 {
     $fields = parent::fields();
 
-    $fields['itens'] = function () {
-        return array_map(function ($item) {
-            $produto = $item->variacao->produto ?? null;
+    $fields['itens'] = fn() => array_map(
+        fn($item) => $this->formatarItemCarrinho($item),
+        $this->itemcarrinhos
+    );
 
-            return [
-                'id_item' => $item->id_item,
-                'id_variacao' => $item->id_variacao,
-                'quantidade' => $item->quantidade,
-                'preco_unitario' => $produto->preco ?? null,
-                'subtotal' => ($produto->preco ?? 0) * $item->quantidade,
-                'produto' => [
-                    'nome' => $produto->nome ?? null,
-                    'imagem' => isset($produto->imagem)
-                        ? \Yii::$app->request->hostInfo . '/' . ltrim($produto->imagem, '/')
-                        : null,
-                    'cor' => $item->variacao->cor ?? null,
-                    'tamanho' => $item->variacao->tamanho ?? null,
-                ]
-            ];
-        }, $this->itemcarrinhos);
-    };
-
-    $fields['total'] = function () {
-        return array_reduce($this->itemcarrinhos, function ($carry, $item) {
-            $preco = $item->variacao->produto->preco ?? 0;
-            return $carry + ($preco * $item->quantidade);
-        }, 0);
-    };
-
-    $fields['totalComIva'] = function () {
-        return $this->getTotalComIva();
-    };
-
-    $fields['taxaEnvio'] = function () {
-        return $this->getTaxaEnvio();
-    };
-
-    $fields['totalFinal'] = function () {
-        return $this->getTotalFinal();
-    };
+    $fields['total'] = fn() => $this->calcularTotal();
+    $fields['totalComIva'] = fn() => $this->getTotalComIva();
+    $fields['taxaEnvio'] = fn() => $this->getTaxaEnvio();
+    $fields['totalFinal'] = fn() => $this->getTotalFinal();
 
     return $fields;
 }
+
+/**
+ * Formata os dados de um item do carrinho, incluindo promoções e imagem.
+ */
+private function formatarItemCarrinho(Itemcarrinho $item): array
+{
+    $produto = $item->getProdutoRelacionado();
+
+    $preco = $produto->em_promocao && $produto->preco_promocional !== null
+        ? (float) $produto->preco_promocional
+        : (float) $produto->preco;
+
+    return [
+        'id_item' => $item->id_item,
+        'id_variacao' => $item->id_variacao,
+        'quantidade' => $item->quantidade,
+        'preco_unitario' => $preco,
+        'subtotal' => $preco * $item->quantidade,
+        'produto' => [
+            'nome' => $produto?->nome,
+            'imagem' => $produto && $produto->imagem
+                ? Yii::$app->request->hostInfo . '/' . ltrim($produto->imagem, '/')
+                : null,
+            'cor' => $item->variacao?->cor ?? null,
+            'tamanho' => $item->variacao?->tamanho ?? null,
+            'em_promocao' => (bool) ($produto->em_promocao ?? false),
+        ],
+    ];
+}
+
+
+
+/**
+ * Retorna o preço com ou sem promoção aplicado.
+ */
+private function obterPrecoFinal(?Produto $produto): float
+{
+    if (!$produto) {
+        return 0.0;
+    }
+
+    return $produto->em_promocao && $produto->preco_promocional !== null
+        ? (float) $produto->preco_promocional
+        : (float) $produto->preco;
+}
+
+/**
+ * Soma total bruto (sem IVA) do carrinho.
+ */
+private function calcularTotal(): float
+{
+    return array_reduce($this->itemcarrinhos, function ($carry, $item) {
+        $preco = $this->obterPrecoFinal($item->variacao->produto ?? null);
+        return $carry + ($preco * $item->quantidade);
+    }, 0.0);
+}
+
 
 
     /**

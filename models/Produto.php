@@ -385,4 +385,10 @@ public function getVariacaoprodutos()
 {
     return $this->hasMany(Variacaoproduto::class, ['id_produto' => 'id_produto']);
 }
+
+public function getItemcarrinhos()
+{
+    return $this->hasMany(Itemcarrinho::class, ['id_variacao' => 'id_variacao']);
+}
+
 }

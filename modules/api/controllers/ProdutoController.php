@@ -69,9 +69,12 @@ class ProdutoController extends Controller
 
         $request = Yii::$app->request;
         $idVariacao = $request->post('id_variacao');
-        if (!$idVariacao) {
-            throw new BadRequestHttpException('Variação não informada.');
-        }
+
+              if (count($produto->variacoes) > 0 && !$idVariacao) {
+    throw new BadRequestHttpException('Variação obrigatória para este produto.');
+}
+
+
 
         $idCliente = Yii::$app->user->id ?? null;
 
@@ -97,20 +100,34 @@ class ProdutoController extends Controller
             $carrinho->save(false);
         }
 
-        $item = Itemcarrinho::findOne([
-            'id_carrinho' => $carrinho->id_carrinho,
-            'id_variacao' => $idVariacao,
-        ]);
+        if ($idVariacao) {
+    $item = Itemcarrinho::findOne([
+        'id_carrinho' => $carrinho->id_carrinho,
+        'id_variacao' => $idVariacao,
+    ]);
+} else {
+    $item = Itemcarrinho::findOne([
+        'id_carrinho' => $carrinho->id_carrinho,
+        'id_produto' => $produto->id_produto,
+        'id_variacao' => null,
+    ]);
+}
 
-        if ($item) {
-            $item->quantidade += 1;
-        } else {
-            $item = new Itemcarrinho([
-                'id_carrinho' => $carrinho->id_carrinho,
-                'id_variacao' => $idVariacao,
-                'quantidade' => 1,
-            ]);
-        }
+if ($item) {
+    $item->quantidade += 1;
+} else {
+    $item = new Itemcarrinho([
+        'id_carrinho' => $carrinho->id_carrinho,
+        'quantidade' => 1,
+    ]);
+
+    if ($idVariacao) {
+        $item->id_variacao = $idVariacao;
+    } else {
+        $item->id_produto = $produto->id_produto;
+    }
+}
+
 
         if (!$item->save(false)) {
             Yii::$app->response->statusCode = 500;

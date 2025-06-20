@@ -74,6 +74,64 @@ public function beforeDelete()
     return true;
 }
 
+public function fields()
+{
+    return [
+        'id_item',
+        'id_variacao',
+        'quantidade',
+        'preco_unitario' => function () {
+    $produto = $this->getProdutoRelacionado();
+    if (!$produto) return 0.0;
+
+    return $produto->em_promocao && $produto->preco_promocional !== null
+        ? (float) $produto->preco_promocional
+        : (float) $produto->preco;
+},
+'subtotal' => function () {
+    $produto = $this->getProdutoRelacionado();
+    if (!$produto) return 0.0;
+
+    $preco = $produto->em_promocao && $produto->preco_promocional !== null
+        ? (float) $produto->preco_promocional
+        : (float) $produto->preco;
+
+    return $this->quantidade * $preco;
+},
+
+        'produto' => function () {
+            $produto = $this->getProdutoRelacionado();
+            return [
+                'nome' => $produto?->nome,
+                'imagem' => $produto && $produto->imagem
+                    ? Yii::$app->request->hostInfo . '/' . ltrim($produto->imagem, '/')
+                    : null,
+                'cor' => $this->variacao?->cor ?? null,
+                'tamanho' => $this->variacao?->tamanho ?? null,
+            ];
+        },
+    ];
+}
+
+/**
+ * Produto relacionado via variação ou fallback direto para produtos sem variação.
+ */
+public function getProdutoRelacionado()
+{
+    if ($this->id_variacao !== null && $this->variacao && $this->variacao->produto) {
+        return $this->variacao->produto;
+    }
+
+    if ($this->id_produto !== null) {
+        return \app\models\Produto::findOne($this->id_produto);
+    }
+
+    return null;
+}
+
+
+
+
 public function validateVariacaoDoMesmoProduto($attribute, $params)
 {
     if ($this->id_variacao && $this->id_item) {
@@ -130,5 +188,10 @@ public function scenarios()
     {
         return $this->hasOne(Variacaoproduto::class, ['id_variacao' => 'id_variacao']);
     }
+
+    public function getProduto()
+{
+    return $this->hasOne(Produto::class, ['id_produto' => 'id_produto']);
+}
 
 }
