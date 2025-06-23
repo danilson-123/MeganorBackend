@@ -65,16 +65,22 @@ if ($perfil === 'gerente') {
 
     <?php Pjax::begin(['id' => 'pjax-permissao-grid']); ?>
     <div class="table-responsive shadow-sm border border-dark rounded">
-        <?= GridView::widget([
-            'dataProvider' => $dataProvider,
-            'filterModel' => null,
-           'tableOptions' => ['class' => 'table table-striped table-bordered mb-0 grid-dark-header'],
+         <?= GridView::widget([
+    'dataProvider' => $dataProvider,
+    'filterModel' => null,
+    'layout' => "{items}",
+    'options' => ['class' => 'table-responsive shadow-sm border border-dark rounded'],
+    'tableOptions' => [
+        'class' => 'table table-striped table-bordered table-hover align-middle',
+    ],
+  'headerRowOptions' => ['class' => 'table-dark text-white text-center'],
             'columns' => [
                 ['class' => 'yii\grid\SerialColumn'],
                 [
                     'attribute' => 'id_permissao',
                     'label' => 'ID',
                     'contentOptions' => ['style' => 'font-weight: bold;'],
+                     'headerOptions' => ['class' => 'text-white text-center'],
                 ],
                 [
                     'label' => 'Funcionário',
@@ -139,7 +145,7 @@ if ($perfil === 'gerente') {
     font-size: 0.95rem;
 }
 .table thead th a {
-    color: #000 !important;
+    color: #fff !important;
     text-decoration: none !important;
     font-weight: bold;
 }
@@ -173,6 +179,13 @@ if ($perfil === 'gerente') {
 .grid-dark-header thead {
     background-color: #212529 !important;
 }
+
+.table-dark th {
+    color: white !important;
+    font-weight: bold;
+    text-align: center;
+}
+
 
 /* Garante que todos os textos nos <th> sejam brancos */
 .grid-dark-header thead th {

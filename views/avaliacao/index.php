@@ -58,26 +58,31 @@ if (in_array($perfil, ['cliente', 'cliente_profissional'])) {
     <?php Pjax::begin(['id' => 'pjax-avaliacao-grid']); ?>
     <div class="table-responsive shadow-sm border border-dark rounded">
         <?= GridView::widget([
-            'dataProvider' => $dataProvider,
-            'filterModel' => null,
-              'layout' => '{items}',
-          'tableOptions' => ['class' => 'table table-striped table-bordered mb-0 grid-dark-header'],
+    'dataProvider' => $dataProvider,
+    'filterModel' => null,
+    'layout' => "{items}",
+    'options' => ['class' => 'table-responsive shadow-sm border border-dark rounded'],
+    'tableOptions' => [
+        'class' => 'table table-striped table-bordered table-hover align-middle',
+    ],
+'headerRowOptions' => ['class' => 'table-dark text-white text-center'],
+
             'columns' => [
                 ['class' => 'yii\grid\SerialColumn'],
                 [
                     'attribute' => 'nota',
-                    'headerOptions' => ['style' => 'font-weight: bold; color: black; text-align: center'],
+                    'headerOptions' => ['style' => 'font-weight: bold; text-align: center'],
                     'contentOptions' => ['style' => 'text-align: center'],
                 ],
                 [
                     'label' => 'Cliente',
                     'value' => fn($model) => $model->cliente->nome ?? '(anônimo)',
-                    'headerOptions' => ['style' => 'font-weight: bold; color: black'],
+                    'headerOptions' => ['style' => 'font-weight: bold;'],
                 ],
                 [
                     'label' => 'Produto',
                     'value' => fn($model) => $model->variacao->produto->nome ?? '(desconhecido)',
-                    'headerOptions' => ['style' => 'font-weight: bold; color: black'],
+                    'headerOptions' => ['style' => 'font-weight: bold;'],
                 ],
                 [
                     'attribute' => 'data_avaliacao',
@@ -85,11 +90,11 @@ if (in_array($perfil, ['cliente', 'cliente_profissional'])) {
                         ? Yii::$app->formatter->asDatetime($model->data_avaliacao, 'php:Y-m-d H:i:s')
                         : Html::tag('span', '(não definido)', ['class' => 'text-muted']),
                     'format' => 'raw',
-                    'headerOptions' => ['style' => 'font-weight: bold; color: black'],
+                    'headerOptions' => ['style' => 'font-weight: bold;'],
                 ],
                 [
                     'attribute' => 'comentario',
-                    'headerOptions' => ['style' => 'font-weight: bold; color: black'],
+                    'headerOptions' => ['style' => 'font-weight: bold;'],
                 ],
                 [
                     'class' => ActionColumn::class,
@@ -194,6 +199,17 @@ select.form-control:hover,
 textarea.form-control:hover {
     border-color: #dc3545 !important;
     box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}  
+.table thead th a {
+    color:  #ffffff !important;        /* cor preta */
+    text-decoration: none !important; /* remove sublinhado */
+    font-weight: bold;
+}
+
+.table thead th a:hover {
+    color: #ffffff !important;        /* mantém preto no hover */
+    text-decoration: none !important;
+     font-weight: bold;
 }  
 
 /* Aplica fundo escuro ao cabeçalho */

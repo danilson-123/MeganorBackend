@@ -112,9 +112,18 @@ private function formatarItemCarrinho(Itemcarrinho $item): array
 {
     $produto = $item->getProdutoRelacionado();
 
-    $preco = $produto->em_promocao && $produto->preco_promocional !== null
-        ? (float) $produto->preco_promocional
-        : (float) $produto->preco;
+   
+    $preco = $produto?->preco ?? 0;
+
+    if ($produto && $produto->desconto_base > 0) {
+        $preco *= (1 - $produto->desconto_base / 100);
+    }
+
+    if ($produto && $produto->em_promocao && $produto->percentual_desconto > 0) {
+        $preco *= (1 - $produto->percentual_desconto / 100);
+    }
+
+    $preco = round($preco, 2);
 
     return [
         'id_item' => $item->id_item,
@@ -130,6 +139,10 @@ private function formatarItemCarrinho(Itemcarrinho $item): array
             'cor' => $item->variacao?->cor ?? null,
             'tamanho' => $item->variacao?->tamanho ?? null,
             'em_promocao' => (bool) ($produto->em_promocao ?? false),
+            'preco_promocional' => $produto?->getPrecoPromocionalCalculado(),
+            'preco_com_desconto_base' => $produto?->getPrecoComDescontoBase(),
+            'desconto_base' => (float) $produto?->desconto_base ?? 0,
+            'percentual_desconto' => (float) $produto?->percentual_desconto ?? 0,
         ],
     ];
 }

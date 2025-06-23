@@ -24,6 +24,8 @@ class Produto extends \yii\db\ActiveRecord
     const IVA_PERCENTUAL = 23;
     public $uploadFicheiro;
     public $categoriaAnterior;
+  
+
 
     /**
      * {@inheritdoc}
@@ -43,6 +45,7 @@ class Produto extends \yii\db\ActiveRecord
             [['nome','marca', 'descricao', 'preco', 'disponivel', 'id_categoria'], 'required'], 
             [['descricao'], 'string'],
             [['preco'], 'number'],
+            [['desconto_base'], 'number', 'min' => 0, 'max' => 100],
             [['disponivel', 'id_categoria'], 'integer'],
             [['disponivel'], 'boolean'], // validar booleano para disponivel
             [['created_at', 'updated_at'], 'safe'],
@@ -96,6 +99,7 @@ class Produto extends \yii\db\ActiveRecord
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',
             'peso' => 'Peso (kg)',
+            'desconto_base' => 'Desconto Base (%)',
         ];
     }
    public function getPrecoComIva()
@@ -159,12 +163,25 @@ class Produto extends \yii\db\ActiveRecord
 'preco' => function ($model) {
     return (float) $model->preco;
 },
-'preco_promocional',
+'preco_promocional' => function ($model) {
+    return $model->getPrecoPromocionalCalculado();
+},
+
 'percentual_desconto' => function ($model) {
     if (!$model->em_promocao || $model->percentual_desconto <= 0) {
         return null;
     }
     return $model->percentual_desconto;
+},
+
+'desconto_base' => function ($model) {
+    return (float) $model->desconto_base;
+},
+'preco_com_desconto_base' => function ($model) {
+    return $model->getPrecoComDescontoBase();
+},
+'preco_final' => function ($model) {
+    return $model->getPrecoFinal();
 },
 
 
@@ -318,37 +335,100 @@ public function afterSave($insert, $changedAttributes)
             }
         }
     }
-    
-   public function beforeSave($insert)
+public function beforeSave($insert)
 {
     if (parent::beforeSave($insert)) {
         $now = date('Y-m-d H:i:s');
+
         if ($insert) {
             $this->created_at = $now;
+            $this->desconto_base = 25.00; // Aplica 25% de desconto base automaticamente
         }
-        if ($this->em_promocao && $this->percentual_desconto > 0) {
-      $this->preco_promocional = round($this->preco - ($this->preco * ($this->percentual_desconto / 100)), 2);
-     } else {
-       $this->preco_promocional = null;
-      }
-      if (!empty($this->id_categoria)) {
-    $categoria = Categoria::findOne($this->id_categoria);
-    if ($categoria && strtolower($categoria->nome) === 'promoções') {
-        $this->addError('id_categoria', 'Não é permitido associar produtos manualmente à categoria "Promoções".');
-        return false;
+
+       if ($this->em_promocao && $this->percentual_desconto > 0) {
+    $precoDescontado = $this->preco;
+
+    if ($this->desconto_base > 0) {
+        $precoDescontado *= (1 - $this->desconto_base / 100);
     }
-    if (!$this->em_promocao) {
-    $this->percentual_desconto = null;
+
+    $precoDescontado *= (1 - $this->percentual_desconto / 100);
+
+    $this->preco_promocional = round($precoDescontado, 2);
+} else {
+    $this->preco_promocional = null;
 }
 
-}
 
+        if (!empty($this->id_categoria)) {
+            $categoria = Categoria::findOne($this->id_categoria);
+            if ($categoria && strtolower($categoria->nome) === 'promoções') {
+                $this->addError('id_categoria', 'Não é permitido associar produtos manualmente à categoria "Promoções".');
+                return false;
+            }
+
+            if (!$this->em_promocao) {
+                $this->percentual_desconto = null;
+            }
+        }
 
         $this->updated_at = $now;
         return true;
     }
+
     return false;
 }
+public function getPrecoPromocionalCalculado()
+{
+    $preco = $this->preco;
+
+    // Aplica desconto base
+    if ($this->desconto_base > 0) {
+        $preco *= (1 - $this->desconto_base / 100);
+    }
+
+    // Aplica desconto promocional
+    if ($this->em_promocao && $this->percentual_desconto > 0) {
+        $preco *= (1 - $this->percentual_desconto / 100);
+    }
+
+    return round($preco, 2);
+}
+
+
+public function getPrecoFinal($cliente = null)
+{
+    $preco = $this->preco;
+
+    // Aplicar desconto base
+    if ($this->desconto_base) {
+        $preco *= (1 - $this->desconto_base / 100);
+    }
+
+    // Desconto do cliente
+    if ($cliente && $cliente->desconto_percentual) {
+        $preco *= (1 - $cliente->desconto_percentual / 100);
+    }
+
+    // Desconto promocional
+    if ($this->em_promocao && $this->percentual_desconto) {
+        $preco *= (1 - $this->percentual_desconto / 100);
+    }
+
+    // Aplicar IVA (23%)
+    $precoComIva = $preco * (1 + self::IVA_PERCENTUAL / 100);
+
+    return round($precoComIva, 2);
+}
+
+public function getPrecoComDescontoBase()
+{
+    if ($this->desconto_base && $this->desconto_base > 0) {
+        return round($this->preco * (1 - $this->desconto_base / 100), 2);
+    }
+    return round($this->preco, 2);
+}
+
 
     
     /**

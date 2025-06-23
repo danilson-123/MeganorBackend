@@ -62,20 +62,24 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 
     <?php Pjax::begin(['id' => 'pjax-grid-mensagem', 'enablePushState' => false]); ?>
     <div class="table-responsive shadow-sm border border-dark rounded">
-        <?= GridView::widget([
-            'dataProvider' => $dataProvider,
-            'filterModel' => null,
-              'layout' => '{items}',
-           'tableOptions' => ['class' => 'table table-striped table-bordered mb-0 grid-dark-header'],
+           <?= GridView::widget([
+             'dataProvider' => $dataProvider,
+    'filterModel' => null,
+    'layout' => "{items}",
+    'options' => ['class' => 'table-responsive shadow-sm border border-dark rounded'],
+    'tableOptions' => [
+        'class' => 'table table-striped table-bordered table-hover align-middle',
+    ],
+  'headerRowOptions' => ['class' => 'table-dark text-white text-center'],
             'columns' => [
                 ['class' => 'yii\grid\SerialColumn'],
                 [
                     'attribute' => 'id_mensagem',
-                    'headerOptions' => ['style' => 'font-weight: bold; color: black;'],
+                    'headerOptions' => ['style' => 'font-weight: bold;'],
                 ],
                 [
                     'attribute' => 'assunto',
-                    'headerOptions' => ['style' => 'font-weight: bold; color: black;'],
+                    'headerOptions' => ['style' => 'font-weight: bold;'],
                 ],
                 [
                     'attribute' => 'data_envio',
@@ -85,13 +89,13 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
                             ? Yii::$app->formatter->asDatetime($model->data_envio, 'php:Y-m-d H:i:s')
                             : '<span class="text-muted">(não definido)</span>';
                     },
-                    'headerOptions' => ['style' => 'font-weight: bold; color: black;'],
+                    'headerOptions' => ['style' => 'font-weight: bold;'],
                     'contentOptions' => ['style' => 'white-space: nowrap;'],
                 ],
                 [
                     'attribute' => 'respondido',
                     'format' => 'boolean',
-                    'headerOptions' => ['style' => 'font-weight: bold; color: black; text-align: center;'],
+                    'headerOptions' => ['style' => 'font-weight: bold; text-align: center;'],
                     'contentOptions' => ['style' => 'text-align: center;'],
                 ],
                 [
@@ -185,7 +189,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     vertical-align: middle !important;
 }
 .table thead th a {
-    color: #000 !important;
+    color: #ffffff !important;
     text-decoration: none !important;
 }
 .table thead th a:hover {

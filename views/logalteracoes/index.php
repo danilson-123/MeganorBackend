@@ -53,41 +53,45 @@ $this->params['breadcrumbs'][] = $this->title;
     <!-- Tabela -->
     <?php Pjax::begin(['id' => 'pjax-logalteracoes-grid']); ?>
     <div class="table-responsive shadow-sm border border-dark rounded">
-       <?= GridView::widget([
+         <?= GridView::widget([
     'dataProvider' => $dataProvider,
     'filterModel' => null,
-     'layout' => '{items}',
-   'tableOptions' => ['class' => 'table table-striped table-bordered mb-0 grid-dark-header'],
+    'layout' => "{items}",
+    'options' => ['class' => 'table-responsive shadow-sm border border-dark rounded'],
+    'tableOptions' => [
+        'class' => 'table table-striped table-bordered table-hover align-middle',
+    ],
+  'headerRowOptions' => ['class' => 'table-dark text-white text-center'],
     'columns' => [
         ['class' => 'yii\grid\SerialColumn'],
         [
             'attribute' => 'id_log',
             'label' => 'ID',
             'enableSorting' => false,
-            'headerOptions' => ['style' => 'color: black; font-weight: bold;'],
+            'headerOptions' => ['style' => ' font-weight: bold;'],
             'contentOptions' => ['style' => 'font-weight: bold;'],
         ],
         [
             'attribute' => 'entidade',
             'enableSorting' => false,
-            'headerOptions' => ['style' => 'color: black; font-weight: bold;'],
+            'headerOptions' => ['style' => ' font-weight: bold;'],
         ],
         [
             'attribute' => 'descricao',
             'format' => 'ntext',
             'enableSorting' => false,
-            'headerOptions' => ['style' => 'color: black; font-weight: bold;'],
+            'headerOptions' => ['style' => ' font-weight: bold;'],
         ],
         [
             'attribute' => 'data',
             'enableSorting' => false,
-            'headerOptions' => ['style' => 'color: black; font-weight: bold;'],
+            'headerOptions' => ['style' => ' font-weight: bold;'],
         ],
         [
             'label' => 'Funcionário',
             'value' => fn($model) => $model->nomeFuncionario,
             'enableSorting' => false,
-            'headerOptions' => ['style' => 'color: black; font-weight: bold;'],
+            'headerOptions' => ['style' => ' font-weight: bold;'],
         ],
         [
             'class' => ActionColumn::class,

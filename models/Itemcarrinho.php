@@ -80,36 +80,50 @@ public function fields()
         'id_item',
         'id_variacao',
         'quantidade',
-        'preco_unitario' => function () {
+       'preco_unitario' => function () {
     $produto = $this->getProdutoRelacionado();
     if (!$produto) return 0.0;
 
-    return $produto->em_promocao && $produto->preco_promocional !== null
-        ? (float) $produto->preco_promocional
-        : (float) $produto->preco;
+    // Aplica desconto base e promocional, se houver
+    if ($produto->em_promocao && $produto->percentual_desconto > 0) {
+        return (float) $produto->getPrecoPromocionalCalculado();
+    }
+
+    // Caso contrário, aplica apenas desconto base (se houver)
+    return (float) $produto->getPrecoComDescontoBase();
 },
+
 'subtotal' => function () {
     $produto = $this->getProdutoRelacionado();
     if (!$produto) return 0.0;
 
-    $preco = $produto->em_promocao && $produto->preco_promocional !== null
-        ? (float) $produto->preco_promocional
-        : (float) $produto->preco;
+    $preco = $produto->em_promocao && $produto->percentual_desconto > 0
+        ? (float) $produto->getPrecoPromocionalCalculado()
+        : (float) $produto->getPrecoComDescontoBase();
 
-    return $this->quantidade * $preco;
+    return round($this->quantidade * $preco, 2);
 },
 
+
+
         'produto' => function () {
-            $produto = $this->getProdutoRelacionado();
-            return [
-                'nome' => $produto?->nome,
-                'imagem' => $produto && $produto->imagem
-                    ? Yii::$app->request->hostInfo . '/' . ltrim($produto->imagem, '/')
-                    : null,
-                'cor' => $this->variacao?->cor ?? null,
-                'tamanho' => $this->variacao?->tamanho ?? null,
-            ];
-        },
+    $produto = $this->getProdutoRelacionado();
+
+    return [
+        'nome' => $produto?->nome,
+        'imagem' => $produto && $produto->imagem
+            ? Yii::$app->request->hostInfo . '/' . ltrim($produto->imagem, '/')
+            : null,
+        'cor' => $this->variacao?->cor ?? null,
+        'tamanho' => $this->variacao?->tamanho ?? null,
+        'em_promocao' => (bool) $produto?->em_promocao,
+        'preco_promocional' => $produto?->getPrecoPromocionalCalculado(),
+        'preco_com_desconto_base' => $produto?->getPrecoComDescontoBase(),
+        'percentual_desconto' => $produto?->percentual_desconto,
+        'desconto_base' => $produto?->desconto_base,
+    ];
+}
+
     ];
 }
 

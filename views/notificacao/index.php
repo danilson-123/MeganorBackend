@@ -54,25 +54,29 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     <?php Pjax::begin(['id' => 'pjax-grid-notificacao', 'enablePushState' => false]); ?>
     <div class="table-responsive shadow-sm border border-dark rounded">
         <?= GridView::widget([
-            'dataProvider' => $dataProvider,
-            'filterModel' => null,
-              'layout' => '{items}',
-           'tableOptions' => ['class' => 'table table-striped table-bordered mb-0 grid-dark-header'],
+             'dataProvider' => $dataProvider,
+    'filterModel' => null,
+    'layout' => "{items}",
+    'options' => ['class' => 'table-responsive shadow-sm border border-dark rounded'],
+    'tableOptions' => [
+        'class' => 'table table-striped table-bordered table-hover align-middle',
+    ],
+  'headerRowOptions' => ['class' => 'table-dark text-white text-center'],
             'columns' => [
                 ['class' => 'yii\grid\SerialColumn'],
 
                 [
                     'attribute' => 'titulo',
-                    'headerOptions' => ['style' => 'font-weight: bold; color: black;'],
+                    'headerOptions' => ['style' => 'font-weight: bold;'],
                 ],
                 [
                     'attribute' => 'tipo',
-                    'headerOptions' => ['style' => 'font-weight: bold; color: black;'],
+                    'headerOptions' => ['style' => 'font-weight: bold;'],
                 ],
                 [
                     'attribute' => 'data_envio',
                     'format' => ['datetime', 'php:Y-m-d H:i:s'],
-                    'headerOptions' => ['style' => 'font-weight: bold; color: black;'],
+                    'headerOptions' => ['style' => 'font-weight: bold;'],
                 ],
                 [
                     'attribute' => 'mensagem',
@@ -85,7 +89,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     return $model->mensagemFormatada;
 },
 
-                    'headerOptions' => ['style' => 'font-weight: bold; color: black;'],
+                    'headerOptions' => ['style' => 'font-weight: bold;'],
                 ],
               [
     'class' => ActionColumn::class,
@@ -193,7 +197,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     vertical-align: middle !important;
 }
 .table thead th a {
-    color: #000 !important;
+    color: #ffffff !important;
     text-decoration: none !important;
 }
 .table thead th a:hover {

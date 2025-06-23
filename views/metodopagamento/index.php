@@ -31,19 +31,24 @@ if (in_array($perfil, ['gerente', 'secretario'])) {
     <?php Pjax::begin(['id' => 'pjax-metodopagamento-grid']); ?>
     <div class="table-responsive shadow-sm border border-dark rounded">
         <?= GridView::widget([
-            'dataProvider' => $dataProvider,
-            'filterModel' => null,
-            'tableOptions' => ['class' => 'table table-striped table-bordered mb-0 grid-dark-header'],
+             'dataProvider' => $dataProvider,
+    'filterModel' => null,
+    'layout' => "{items}",
+    'options' => ['class' => 'table-responsive shadow-sm border border-dark rounded'],
+    'tableOptions' => [
+        'class' => 'table table-striped table-bordered table-hover align-middle',
+    ],
+  'headerRowOptions' => ['class' => 'table-dark text-white text-center'],
             'columns' => [
                 ['class' => 'yii\grid\SerialColumn'],
                 [
                     'attribute' => 'nome',
-                    'headerOptions' => ['style' => 'color: black; font-weight: bold;'],
+                    'headerOptions' => ['style' => ' font-weight: bold;'],
                 ],
                 [
                     'attribute' => 'ativo',
                     'format' => 'boolean',
-                    'headerOptions' => ['style' => 'color: black; font-weight: bold; text-align: center;'],
+                    'headerOptions' => ['style' => ' font-weight: bold; text-align: center;'],
                     'contentOptions' => ['style' => 'text-align: center; font-weight: bold;'],
                 ],
                 [
@@ -119,7 +124,7 @@ if (in_array($perfil, ['gerente', 'secretario'])) {
     font-size: 0.95rem;
 }
 .table thead th a {
-    color: #000 !important;
+    color: #ffffff !important;
     text-decoration: none !important;
     font-weight: bold;
 }

@@ -158,4 +158,14 @@ if ($item) {
             'relacionados' => $relacionados,
         ];
     }
+
+    public function getPrecoComDescontoBase()
+{
+    if ($this->desconto_base > 0) {
+        return round($this->preco * (1 - $this->desconto_base / 100), 2);
+    }
+    return round($this->preco, 2);
+}
+
+
 }

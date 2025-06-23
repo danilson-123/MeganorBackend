@@ -88,9 +88,14 @@ if ($perfil === 'gerente' || $permiteCriar) {
     <?php Pjax::begin(['id' => 'pjax-funcionario-grid']); ?>
     <div class="table-responsive shadow-sm border border-dark rounded">
         <?= GridView::widget([
-            'dataProvider' => $dataProvider,
-            'filterModel' => null, // filtros no formulário personalizado
-           'tableOptions' => ['class' => 'table table-striped table-bordered mb-0 grid-dark-header'],
+    'dataProvider' => $dataProvider,
+    'filterModel' => null,
+    'layout' => "{items}",
+    'options' => ['class' => 'table-responsive shadow-sm border border-dark rounded'],
+    'tableOptions' => [
+        'class' => 'table table-striped table-bordered table-hover align-middle',
+    ],
+  'headerRowOptions' => ['class' => 'table-dark text-white text-center'],
             'columns' => [
                 ['class' => 'yii\grid\SerialColumn'],
                 [
@@ -229,6 +234,19 @@ if ($perfil === 'gerente' || $permiteCriar) {
     outline: none;
     box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
 }
+
+
+.table thead th a {
+    color:  #ffffff !important;        /* cor preta */
+    text-decoration: none !important; /* remove sublinhado */
+    font-weight: bold;
+}
+
+.table thead th a:hover {
+    color: #ffffff !important;        /* mantém preto no hover */
+    text-decoration: none !important;
+     font-weight: bold;
+}  
 
 /* Aplica fundo escuro ao cabeçalho */
 .grid-dark-header thead {

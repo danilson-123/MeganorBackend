@@ -68,28 +68,32 @@ if (in_array($perfil, ['gerente', 'secretario'])) {
     <!-- Tabela -->
     <?php Pjax::begin(['id' => 'pjax-instalacao-grid']); ?>
     <div class="table-responsive shadow-sm border border-dark rounded">
-        <?= GridView::widget([
-            'dataProvider' => $dataProvider,
-            'filterModel' => null,
-            'layout' => '{items}',
-           'tableOptions' => ['class' => 'table table-striped table-bordered mb-0 grid-dark-header'],
+           <?= GridView::widget([
+    'dataProvider' => $dataProvider,
+    'filterModel' => null,
+    'layout' => "{items}",
+    'options' => ['class' => 'table-responsive shadow-sm border border-dark rounded'],
+    'tableOptions' => [
+        'class' => 'table table-striped table-bordered table-hover align-middle',
+    ],
+  'headerRowOptions' => ['class' => 'table-dark text-white text-center'],
             'columns' => [
                 ['class' => 'yii\grid\SerialColumn'],
                 [
                     'attribute' => 'id_pedido',
                     'label' => 'ID Pedido',
                     'enableSorting' => false,
-                    'headerOptions' => ['style' => 'color: black; font-weight: bold;'],
+                    'headerOptions' => ['style' => ' font-weight: bold;'],
                 ],
                 [
                     'attribute' => 'data_agendada',
                     'enableSorting' => false,
-                    'headerOptions' => ['style' => 'color: black; font-weight: bold;'],
+                    'headerOptions' => ['style' => ' font-weight: bold;'],
                 ],
                 [
                     'attribute' => 'status',
                     'enableSorting' => false,
-                    'headerOptions' => ['style' => 'color: black; font-weight: bold;'],
+                    'headerOptions' => ['style' => ' font-weight: bold;'],
                 ],
                 [
                     'class' => ActionColumn::class,

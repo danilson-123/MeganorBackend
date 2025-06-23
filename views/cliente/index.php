@@ -75,10 +75,14 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     <?php Pjax::begin(['id' => 'pjax-cliente-grid']); ?>
     <div class="table-responsive shadow-sm border border-dark rounded">
         <?= GridView::widget([
-            'dataProvider' => $dataProvider,
-            'filterModel' => null,
-             'layout' => '{items}',
-            'tableOptions' => ['class' => 'table table-striped table-bordered mb-0 grid-dark-header'],
+    'dataProvider' => $dataProvider,
+    'filterModel' => null,
+    'layout' => "{items}",
+    'options' => ['class' => 'table-responsive shadow-sm border border-dark rounded'],
+    'tableOptions' => [
+        'class' => 'table table-striped table-bordered table-hover align-middle',
+    ],
+'headerRowOptions' => ['class' => 'table-dark text-white text-center'],
             'columns' => [
                 ['class' => 'yii\grid\SerialColumn'],
                 [
@@ -239,6 +243,19 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
 }
 
+
+.table thead th a {
+    color:  #ffffff !important;        /* cor preta */
+    text-decoration: none !important; /* remove sublinhado */
+    font-weight: bold;
+}
+
+.table thead th a:hover {
+    color: #ffffff !important;        /* mantém preto no hover */
+    text-decoration: none !important;
+     font-weight: bold;
+}  
+
 /* Aplica fundo escuro ao cabeçalho */
 .grid-dark-header thead {
     background-color: #212529 !important;
@@ -263,6 +280,7 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     color: #f8f9fa !important;
     text-decoration: none;
 }
+
 
 </style>
 

@@ -53,11 +53,15 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
     <?php Pjax::begin(['id' => 'pjax-pedido-grid', 'enablePushState' => false]); ?>
 
     <div class="table-responsive shadow-sm border border-dark rounded">
-        <?= GridView::widget([
+      <?= GridView::widget([
     'dataProvider' => $dataProvider,
     'filterModel' => null,
-   'tableOptions' => ['class' => 'table table-striped table-bordered mb-0 grid-dark-header'],
-    'layout' => "{items}", // <-- remove paginação interna e summary
+    'layout' => "{items}",
+    'options' => ['class' => 'table-responsive shadow-sm border border-dark rounded'],
+    'tableOptions' => [
+        'class' => 'table table-striped table-bordered table-hover align-middle',
+    ],
+  'headerRowOptions' => ['class' => 'table-dark text-white text-center'],
     'columns' => [
         ['class' => 'yii\grid\SerialColumn'],
         [
@@ -108,7 +112,8 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
             'urlCreator' => fn($action, $model) => Url::to(['pedido/view', 'id' => $model->id_pedido]),
         ],
     ],
-]); ?>
+]) ?>
+ ?>
 
     </div>
 
@@ -202,14 +207,15 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
 }
 
 .table thead th a {
-    color: #000 !important;        /* cor preta */
+    color:  #ffffff !important;        /* cor preta */
     text-decoration: none !important; /* remove sublinhado */
     font-weight: bold;
 }
 
 .table thead th a:hover {
-    color: #000 !important;        /* mantém preto no hover */
+    color: #ffffff !important;        /* mantém preto no hover */
     text-decoration: none !important;
+     font-weight: bold;
 }  
 
 /* Aplica fundo escuro ao cabeçalho */
