@@ -42,7 +42,23 @@ class Produto extends \yii\db\ActiveRecord
     {
         return [
             [['nome', 'descricao', 'preco', 'disponivel', 'id_categoria'], 'default', 'value' => null],
-            [['nome','marca', 'descricao', 'preco', 'disponivel', 'id_categoria'], 'required'], 
+           [['nome', 'marca', 'descricao', 'disponivel', 'id_categoria'], 'required'],
+
+[
+    'preco',
+    'required',
+    'when' => function ($model) {
+        if (empty($model->id_categoria)) return true;
+        $categoria = Categoria::findOne($model->id_categoria);
+        return !$categoria || !$categoria->preco_opcional;
+    },
+    'whenClient' => "function (attribute, value) {
+        const select = document.getElementById('produto-id_categoria');
+        const selectedOption = select.options[select.selectedIndex];
+        return selectedOption && selectedOption.dataset.precoOpcional !== '1';
+    }"
+],
+
             [['descricao'], 'string'],
             [['preco'], 'number'],
             [['desconto_base'], 'number', 'min' => 0, 'max' => 100],
@@ -195,6 +211,7 @@ class Produto extends \yii\db\ActiveRecord
     return $model->categoria ? [
         'nome' => $model->categoria->nome,
         'descricao' => $model->categoria->descricao,
+        'preco_opcional' => (bool) $model->categoria->preco_opcional,
     ] : null;
 },
 

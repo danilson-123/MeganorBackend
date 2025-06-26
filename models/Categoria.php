@@ -37,6 +37,7 @@ class Categoria extends \yii\db\ActiveRecord
             [['nome'], 'string', 'max' => 100],
             [['nome'], 'required'],
             [['nome'], 'validateNomeUnico'],
+            [['preco_opcional'], 'boolean'],
         ];
     }
 
@@ -134,6 +135,7 @@ public function beforeDelete()
             'id_categoria' => 'Id Categoria',
             'nome' => 'Nome',
             'descricao' => 'Descricao',
+            'preco_opcional' => 'Preço Opcional',
         ];
     }
 

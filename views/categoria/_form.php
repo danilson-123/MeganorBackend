@@ -32,6 +32,10 @@ if (!in_array($perfil, ['secretario', 'gerente'])) {
 
         <?= $form->field($model, 'nome')->textInput(['maxlength' => true, 'placeholder' => 'Nome da categoria']) ?>
         <?= $form->field($model, 'descricao')->textarea(['rows' => 4, 'placeholder' => 'Descrição da categoria']) ?>
+        <?= $form->field($model, 'preco_opcional')->checkbox([
+    'label' => 'Permitir produtos sem preço',
+]) ?>
+
 
         <div class="form-group text-center mt-4">
             <?= Html::submitButton('Salvar', ['class' => 'btn btn-sm btn-salvar px-4']) ?>

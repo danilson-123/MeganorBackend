@@ -44,47 +44,54 @@ $this->title = $model->nome;
                     <td><?= Html::encode($model->marca ?? '-') ?></td>
                 </tr>
 
-                <tr>
-                    <th>Preço base:</th>
-                    <td>€ <?= number_format($model->preco, 2, ',', '.') ?></td>
-                </tr>
-
-                <?php if ($model->desconto_base > 0): ?>
+                <?php if ($model->categoria && $model->categoria->preco_opcional): ?>
                     <tr>
-                        <th>Desconto base:</th>
-                        <td><span class="text-success"><?= number_format($model->desconto_base, 0) ?>%</span></td>
+                        <th>Preço:</th>
+                        <td><span class="text-warning fw-bold">Sob consulta</span></td>
+                    </tr>
+                <?php else: ?>
+                    <tr>
+                        <th>Preço base:</th>
+                        <td>€ <?= number_format($model->preco, 2, ',', '.') ?></td>
+                    </tr>
+
+                    <?php if ($model->desconto_base > 0): ?>
+                        <tr>
+                            <th>Desconto base:</th>
+                            <td><span class="text-success"><?= number_format($model->desconto_base, 0) ?>%</span></td>
+                        </tr>
+                    <?php endif; ?>
+
+                    <?php if ($model->em_promocao && $model->percentual_desconto > 0): ?>
+                        <tr>
+                            <th>Desconto promocional:</th>
+                            <td><span class="text-warning"><?= number_format($model->percentual_desconto, 0) ?>%</span></td>
+                        </tr>
+                    <?php endif; ?>
+
+                    <?php if ($cliente && $cliente->desconto_percentual > 0): ?>
+                        <tr>
+                            <th>Desconto do cliente:</th>
+                            <td><span class="text-info"><?= number_format($cliente->desconto_percentual, 0) ?>%</span></td>
+                        </tr>
+                    <?php endif; ?>
+
+                    <?php
+                        $precoFinal = $model->getPrecoFinal($cliente);
+                        $precoSemIva = $precoFinal / (1 + Produto::IVA_PERCENTUAL / 100);
+                        $valorIva = $precoFinal - $precoSemIva;
+                    ?>
+
+                    <tr>
+                        <th>IVA (<?= Produto::IVA_PERCENTUAL ?>%):</th>
+                        <td>€ <?= number_format($valorIva, 2, ',', '.') ?></td>
+                    </tr>
+
+                    <tr>
+                        <th>Preço final:</th>
+                        <td><strong class="text-primary fs-5">€ <?= number_format($precoFinal, 2, ',', '.') ?></strong></td>
                     </tr>
                 <?php endif; ?>
-
-                <?php if ($model->em_promocao && $model->percentual_desconto > 0): ?>
-                    <tr>
-                        <th>Desconto promocional:</th>
-                        <td><span class="text-warning"><?= number_format($model->percentual_desconto, 0) ?>%</span></td>
-                    </tr>
-                <?php endif; ?>
-
-                <?php if ($cliente && $cliente->desconto_percentual > 0): ?>
-                    <tr>
-                        <th>Desconto do cliente:</th>
-                        <td><span class="text-info"><?= number_format($cliente->desconto_percentual, 0) ?>%</span></td>
-                    </tr>
-                <?php endif; ?>
-
-                <?php
-                $precoFinal = $model->getPrecoFinal($cliente);
-                $precoSemIva = $precoFinal / (1 + Produto::IVA_PERCENTUAL / 100);
-                $valorIva = $precoFinal - $precoSemIva;
-                ?>
-
-                <tr>
-                    <th>IVA (<?= Produto::IVA_PERCENTUAL ?>%):</th>
-                    <td>€ <?= number_format($valorIva, 2, ',', '.') ?></td>
-                </tr>
-
-                <tr>
-                    <th>Preço final:</th>
-                    <td><strong class="text-primary fs-5">€ <?= number_format($precoFinal, 2, ',', '.') ?></strong></td>
-                </tr>
 
                 <tr>
                     <th>Disponibilidade:</th>
@@ -131,13 +138,12 @@ $this->title = $model->nome;
 </div>
 
 <style>
-.text-decoration-line-through {
-    text-decoration: line-through;
-}
-.fw-bold {
-    font-weight: bold;
-}
-
+    .text-decoration-line-through {
+        text-decoration: line-through;
+    }
+    .fw-bold {
+        font-weight: bold;
+    }
     th {
         width: 180px;
     }
@@ -147,6 +153,4 @@ $this->title = $model->nome;
     .fs-5 {
         font-size: 1.2rem;
     }
-
 </style>
-
