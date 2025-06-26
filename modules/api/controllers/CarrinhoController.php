@@ -13,26 +13,29 @@ use app\models\Carrinho;
 
 class CarrinhoController extends Controller
 {
-    public function behaviors()
-    {
-        $behaviors = parent::behaviors();
+  public function behaviors()
+{
+    $behaviors = parent::behaviors();
 
-        // Suporte a autenticação via token, exceto para o GET anônimo
-        $behaviors['authenticator'] = [
-            'class' => HttpBearerAuth::class,
-            'except' => ['index', 'options'],
-        ];
+    // Forçar sempre JSON
+    $behaviors['contentNegotiator'] = [
+        'class'   => ContentNegotiator::class,
+        'formats' => [
+            'application/json' => Response::FORMAT_JSON,
+        ],
+    ];
 
-        // Define o retorno como JSON
-        $behaviors['contentNegotiator'] = [
-            'class' => ContentNegotiator::class,
-            'formats' => [
-                'application/json' => Response::FORMAT_JSON,
-            ],
-        ];
+    // Autenticação via Bearer, mas opcional para index e options
+    $auth = [
+        'class'    => HttpBearerAuth::class,
+        // 'optional' permite tentar ler o token em index, mas sem obrigar
+        'optional' => ['index', 'options'],
+    ];
+    // substitua o behavior antigo (que usava 'except' => ['index', 'options'])
+    $behaviors['authenticator'] = $auth;
 
-        return $behaviors;
-    }
+    return $behaviors;
+}
 
     /**
      * Permite o método OPTIONS (necessário para CORS)
@@ -50,42 +53,42 @@ class CarrinhoController extends Controller
      * Retorna o carrinho do cliente autenticado ou anônimo com itens.
      */
     public function actionIndex()
-    {
-        $idTemp = \Yii::$app->request->headers->get('X-TEMP-ID');
+{
+    $idTemp = \Yii::$app->request->headers->get('X-TEMP-ID');
 
-        // Carrinho de visitante não logado
-        if (\Yii::$app->user->isGuest && $idTemp) {
-            $carrinho = Carrinho::find()
-                ->where(['id_temp' => $idTemp])
-                ->with(['itemcarrinhos.variacao.produto'])
-                ->one();
+    // Prioridade para o carrinho temporário (não autenticado)
+    if ($idTemp) {
+        $carrinho = \app\models\Carrinho::find()
+            ->where(['id_temp' => $idTemp])
+            ->with(['itemcarrinhos.variacao.produto'])
+            ->one();
 
-            if ($carrinho) {
-                return $carrinho;
-            }
+        if ($carrinho) {
+            return $carrinho;
         }
-
-        // Carrinho de cliente autenticado
-        if (!\Yii::$app->user->isGuest) {
-            $clienteId = \Yii::$app->user->identity->id;
-
-            $carrinho = Carrinho::find()
-                ->where(['id_cliente' => $clienteId])
-                ->with(['itemcarrinhos.variacao.produto'])
-                ->one();
-
-            if ($carrinho) {
-                return $carrinho;
-            }
-        }
-
-        // Carrinho vazio
-        return [
-            'itens' => [],
-            'total' => 0,
-            'totalComIva' => 0,
-            'taxaEnvio' => 0,
-            'totalFinal' => 0,
-        ];
     }
+
+    // Se não tiver carrinho temporário e usuário estiver logado, busca o carrinho do usuário autenticado
+    if (!\Yii::$app->user->isGuest) {
+        $clienteId = \Yii::$app->user->identity->id;
+
+        $carrinho = \app\models\Carrinho::find()
+            ->where(['id_cliente' => $clienteId])
+            ->with(['itemcarrinhos.variacao.produto'])
+            ->one();
+
+        if ($carrinho) {
+            return $carrinho;
+        }
+    }
+
+    return [
+        'itens' => [],
+        'total' => 0,
+        'totalComIva' => 0,
+        'taxaEnvio' => 0,
+        'totalFinal' => 0,
+    ];
+}
+
 }
