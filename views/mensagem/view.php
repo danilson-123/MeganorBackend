@@ -49,6 +49,19 @@ $this->params['breadcrumbs'][] = $this->title;
                         <th>Conteúdo:</th>
                         <td><?= nl2br(Html::encode($model->conteudo)) ?></td>
                     </tr>
+
+                    <?php if ($model->produto): ?>
+<tr>
+    <th>Produto Relacionado:</th>
+    <td>
+        <?= Html::encode($model->produto->nome) ?>
+        <?php if (Yii::$app->user->can('gerente') || Yii::$app->user->can('secretario')): ?>
+            <?= Html::a('Ver Produto', ['/produto/view', 'id' => $model->produto->id_produto], ['class' => 'ms-2 btn btn-outline-secondary btn-sm']) ?>
+        <?php endif; ?>
+    </td>
+</tr>
+<?php endif; ?>
+
                     <tr>
                         <th>Data Envio:</th>
                         <td>

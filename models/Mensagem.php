@@ -46,6 +46,7 @@ class Mensagem extends \yii\db\ActiveRecord
             [['assunto', 'conteudo'], 'required'], // Assunto obrigatório
             [['respondido', 'id_cliente', 'id_funcionario_respondeu'], 'integer'],
             ['uploadFicheiro', 'file', 'extensions' => 'jpg, jpeg, png', 'maxSize' => 1024*1024*2, 'skipOnEmpty' => true],
+            [['id_produto'], 'exist', 'skipOnError' => true, 'targetClass' => Produto::class, 'targetAttribute' => ['id_produto' => 'id_produto']],
         ];
     }
     public function beforeDelete()
@@ -76,6 +77,7 @@ class Mensagem extends \yii\db\ActiveRecord
             'data_envio' => 'Data Envio',
             'respondido' => 'Respondido',
             'uploadFicheiro' => 'Imagem (caso necessário)',
+            'id_produto' => 'Produto Relacionado',
         ];
     }
     public function saveWebpImage($upload)
@@ -138,6 +140,11 @@ class Mensagem extends \yii\db\ActiveRecord
 public function getNomeCliente()
 {
     return $this->cliente->nome ?? null;
+}
+
+public function getProduto()
+{
+    return $this->hasOne(Produto::class, ['id_produto' => 'id_produto']);
 }
 
 }
