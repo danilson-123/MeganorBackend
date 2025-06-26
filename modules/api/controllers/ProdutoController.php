@@ -20,7 +20,7 @@ class ProdutoController extends Controller
 
         $behaviors['authenticator'] = [
             'class' => HttpBearerAuth::class,
-            'except' => ['index', 'relacionados', 'adicionar-ao-carrinho'],
+            'except' => ['index', 'relacionados', 'adicionar-ao-carrinho', 'view'],
         ];
 
         $behaviors['contentNegotiator']['formats']['application/json'] = \yii\web\Response::FORMAT_JSON;
@@ -43,8 +43,9 @@ class ProdutoController extends Controller
 
     public function actionView($id)
     {
-        if (Yii::$app->user->identity->perfil !== 'cliente') {
-            throw new \yii\web\ForbiddenHttpException('Apenas clientes podem visualizar os produtos.');
+        // Permitir acesso público, mas bloquear perfis autenticados que não sejam cliente
+        if (!Yii::$app->user->isGuest && Yii::$app->user->identity->perfil !== 'cliente') {
+            throw new \yii\web\ForbiddenHttpException('Acesso permitido apenas a clientes.');
         }
 
         $produto = Produto::find()
@@ -70,15 +71,13 @@ class ProdutoController extends Controller
         $request = Yii::$app->request;
         $idVariacao = $request->post('id_variacao');
 
-              if (count($produto->variacoes) > 0 && !$idVariacao) {
-    throw new BadRequestHttpException('Variação obrigatória para este produto.');
-}
-
-
+        if (count($produto->variacoes) > 0 && !$idVariacao) {
+            throw new BadRequestHttpException('Variação obrigatória para este produto.');
+        }
 
         $idCliente = Yii::$app->user->id ?? null;
 
-        // 🟡 Lê ID temporário do header ou sessão
+        // Lê ID temporário do header ou sessão
         $idTemp = $request->headers->get('X-Temp-Id') ?: Yii::$app->session->get('id_temp');
 
         if (!$idCliente && !$idTemp) {
@@ -101,33 +100,32 @@ class ProdutoController extends Controller
         }
 
         if ($idVariacao) {
-    $item = Itemcarrinho::findOne([
-        'id_carrinho' => $carrinho->id_carrinho,
-        'id_variacao' => $idVariacao,
-    ]);
-} else {
-    $item = Itemcarrinho::findOne([
-        'id_carrinho' => $carrinho->id_carrinho,
-        'id_produto' => $produto->id_produto,
-        'id_variacao' => null,
-    ]);
-}
+            $item = Itemcarrinho::findOne([
+                'id_carrinho' => $carrinho->id_carrinho,
+                'id_variacao' => $idVariacao,
+            ]);
+        } else {
+            $item = Itemcarrinho::findOne([
+                'id_carrinho' => $carrinho->id_carrinho,
+                'id_produto' => $produto->id_produto,
+                'id_variacao' => null,
+            ]);
+        }
 
-if ($item) {
-    $item->quantidade += 1;
-} else {
-    $item = new Itemcarrinho([
-        'id_carrinho' => $carrinho->id_carrinho,
-        'quantidade' => 1,
-    ]);
+        if ($item) {
+            $item->quantidade += 1;
+        } else {
+            $item = new Itemcarrinho([
+                'id_carrinho' => $carrinho->id_carrinho,
+                'quantidade' => 1,
+            ]);
 
-    if ($idVariacao) {
-        $item->id_variacao = $idVariacao;
-    } else {
-        $item->id_produto = $produto->id_produto;
-    }
-}
-
+            if ($idVariacao) {
+                $item->id_variacao = $idVariacao;
+            } else {
+                $item->id_produto = $produto->id_produto;
+            }
+        }
 
         if (!$item->save(false)) {
             Yii::$app->response->statusCode = 500;
@@ -158,14 +156,4 @@ if ($item) {
             'relacionados' => $relacionados,
         ];
     }
-
-    public function getPrecoComDescontoBase()
-{
-    if ($this->desconto_base > 0) {
-        return round($this->preco * (1 - $this->desconto_base / 100), 2);
-    }
-    return round($this->preco, 2);
-}
-
-
 }

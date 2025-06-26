@@ -126,7 +126,9 @@ $config = [
 
                 ['class' => 'yii\rest\UrlRule', 'controller' => 'api/produto', 'pluralize' => false,
                  'extraPatterns' => [
-                 'POST adicionar-ao-carrinho/<id:\d+>' => 'adicionar-ao-carrinho',
+                  'GET view/<id:\d+>' => 'view',
+                  'POST adicionar-ao-carrinho/<id:\d+>' => 'adicionar-ao-carrinho',
+                  'GET relacionados' => 'relacionados',
                   ]
                 ],
                 ['class' => 'yii\rest\UrlRule', 'controller' => 'api/pedido','pluralize' => false],
