@@ -201,5 +201,12 @@ public function getRealId()
 }
 
 
+public function getIdCliente()
+{
+    if (in_array($this->perfil, ['cliente', 'cliente_profissional'])) {
+        return $this->id;
+    }
+    return null;
+}
 
 }  
