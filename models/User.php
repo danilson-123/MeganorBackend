@@ -70,9 +70,10 @@ class User extends BaseObject implements IdentityInterface
         $userId = $claims->get('uid');
         $perfil = $claims->get('perfil');
 
-        if ($perfil !== 'cliente') {
-            return null;
-        }
+        if (!in_array($perfil, ['cliente', 'cliente_profissional'])) {
+    return null;
+}
+
 
         $cliente = \app\models\Cliente::findOne(['id_cliente' => $userId, 'ativo' => 1]);
         if ($cliente) {
@@ -176,9 +177,9 @@ public function getId()
 }
 
   
-    public function getNome()
+public function getNome()
 {
-    if ($this->perfil === 'cliente') {
+    if (in_array($this->perfil, ['cliente', 'cliente_profissional'])) {
         $cliente = \app\models\Cliente::findOne(['id_cliente' => $this->id]);
         return $cliente->nome ?? 'Cliente';
     }
@@ -189,7 +190,8 @@ public function getId()
     }
 
     return 'Usuário';
-}  
+}
+
 
 public function getRealId()
 {
