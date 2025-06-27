@@ -55,6 +55,14 @@ class Cliente extends \yii\db\ActiveRecord
             [['perfil'], 'in', 'range' => ['cliente', 'cliente_profissional']],
             [['solicita_perfil_profissional'], 'boolean'],
             [['desconto_percentual'], 'number', 'min' => 0, 'max' => 100],
+            [['nif'], 'string', 'max' => 20],
+            [['nif'], 'match', 'pattern' => '/^[0-9]{9,}$/', 'message' => 'NIF inválido. Deve conter pelo menos 9 dígitos.'],
+            [['nif'], 'required', 'when' => function ($model) {
+             return $model->solicita_perfil_profissional;
+            }, 'whenClient' => "function(attribute, value) {
+           return $('#profissional').is(':checked');
+          }"],
+          [['perfil', 'token_redefinir_senha', 'expira_em', 'solicita_perfil_profissional', 'desconto_percentual', 'nif'], 'safe'],
 
 
         ];
@@ -93,6 +101,7 @@ class Cliente extends \yii\db\ActiveRecord
             'data_registo' => 'Data Registo',
             'ativo' => 'Ativo',
             'ultimo_acesso' => 'Ultimo Acesso',
+            'nif' => 'NIF',
         ];
     }  
 
@@ -143,6 +152,7 @@ public function fields()
     return [
         'nome',
         'email',
+        'nif',
     ];
 }
 

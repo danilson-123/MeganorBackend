@@ -266,14 +266,14 @@ public function afterSave($insert, $changedAttributes)
 
 
    
-        // Verifica se o produto mudou para indisponível (disponivel == 0) → Produto Esgotado
+        // Verifica se o produto mudou para indisponível (disponivel == 0) → Produto sobconsulta
         if (array_key_exists('disponivel', $changedAttributes) && $this->disponivel == 0) {
             $notificacaoExiste = \app\models\Notificacao::find()
                 ->where([
                     'tipo' => 'sistema',
                     'id_referencia' => $this->id_produto,
                 ])
-                ->andWhere(['like', 'titulo', 'Produto Esgotado'])
+                ->andWhere(['like', 'titulo', 'Produto sobconsulta'])
                 ->exists();
     
             if (!$notificacaoExiste) {
@@ -284,8 +284,8 @@ public function afterSave($insert, $changedAttributes)
     
                 foreach ($funcionarios as $funcionario) {
                     $notificacao = new \app\models\Notificacao();
-                    $notificacao->titulo = '📦 Produto Esgotado';
-                    $notificacao->mensagem = "O produto '{$this->nome}' está esgotado.";
+                    $notificacao->titulo = '📦 Produto sobconsulta';
+                    $notificacao->mensagem = "O produto '{$this->nome}' está sobconsulta.";
                     $notificacao->tipo = 'sistema';
                     $notificacao->data_envio = date('Y-m-d H:i:s');
                     $notificacao->id_funcionario = $funcionario->id_funcionario;
@@ -297,22 +297,22 @@ public function afterSave($insert, $changedAttributes)
                         Yii::$app->mailer->compose()
                             ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
                             ->setTo($funcionario->email)
-                            ->setSubject("📦 Produto Esgotado - {$this->nome}")
-                            ->setTextBody("Olá {$funcionario->nome},\n\nO produto '{$this->nome}' está esgotado.\n\nAcesse o sistema para mais informações.")
+                            ->setSubject("📦 Produto sob consulta - {$this->nome}")
+                            ->setTextBody("Olá {$funcionario->nome},\n\nO produto '{$this->nome}' está sob consulta.\n\nAcesse o sistema para mais informações.")
                             ->send();
                     } catch (\Throwable $e) {
-                        Yii::error("Erro ao enviar e-mail de produto esgotado: " . $e->getMessage(), __METHOD__);
+                        Yii::error("Erro ao enviar e-mail de produto sobconsulta: " . $e->getMessage(), __METHOD__);
                     }
                 }
             }
         }
     
-        // Remover notificações de "Produto Esgotado" se produto foi reabastecido (disponivel == 1)
+        // Remover notificações de "Produto sobconsulta" se produto foi reabastecido (disponivel == 1)
         if (array_key_exists('disponivel', $changedAttributes) && $this->disponivel == 1) {
             \app\models\Notificacao::deleteAll([
                 'tipo' => 'sistema',
                 'id_referencia' => $this->id_produto,
-                'titulo' => '📦 Produto Esgotado',
+                'titulo' => '📦 Produto sobconsulta',
             ]);
         }
     

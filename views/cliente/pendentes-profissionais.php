@@ -1,7 +1,6 @@
 <?php
 
 use yii\helpers\Html;
-use yii\helpers\Url;
 
 /** @var yii\web\View $this */
 /** @var app\models\Cliente[] $clientes */
@@ -22,8 +21,9 @@ $this->params['breadcrumbs'][] = $this->title;
                     <th>Nome</th>
                     <th>Email</th>
                     <th>Telefone</th>
+                    <th>NIF</th>
                     <th>Data de Registo</th>
-                    <th style="width: 180px;">Ações</th>
+                    <th style="width: 220px;">Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -32,7 +32,12 @@ $this->params['breadcrumbs'][] = $this->title;
                     <td><?= Html::encode($cliente->nome) ?></td>
                     <td><?= Html::encode($cliente->email) ?></td>
                     <td><?= Html::encode($cliente->telefone) ?></td>
-                    <td><?= Yii::$app->formatter->asDate($cliente->data_registo) ?></td>
+                    <td><?= Html::encode($cliente->nif ?? '-') ?></td>
+                    <td>
+                        <?= $cliente->data_registo
+                            ? Yii::$app->formatter->asDate($cliente->data_registo)
+                            : '<span class="text-muted"><em>(não definido)</em></span>' ?>
+                    </td>
                     <td class="text-center d-flex gap-1 justify-content-center">
                         <?= Html::a('Ver', ['view', 'id' => $cliente->id_cliente], [
                             'class' => 'btn btn-outline-danger btn-sm'

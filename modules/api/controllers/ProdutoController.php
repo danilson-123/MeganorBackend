@@ -42,24 +42,25 @@ class ProdutoController extends Controller
     }
 
     public function actionView($id)
-    {
-        // Permitir acesso público, mas bloquear perfis autenticados que não sejam cliente
-        if (!Yii::$app->user->isGuest && Yii::$app->user->identity->perfil !== 'cliente') {
-            throw new \yii\web\ForbiddenHttpException('Acesso permitido apenas a clientes.');
-        }
-
-        $produto = Produto::find()
-            ->with(['categoria', 'variacaoprodutos'])
-            ->where(['id_produto' => $id, 'disponivel' => 1])
-            ->one();
-
-        if (!$produto) {
-            Yii::$app->response->statusCode = 404;
-            return ['erro' => 'Produto não encontrado ou indisponível.'];
-        }
-
-        return $produto;
+{
+    // Permitir acesso público, mas bloquear perfis autenticados que não sejam cliente
+    if (!Yii::$app->user->isGuest && Yii::$app->user->identity->perfil !== 'cliente') {
+        throw new \yii\web\ForbiddenHttpException('Acesso permitido apenas a clientes.');
     }
+
+    $produto = Produto::find()
+        ->with(['categoria', 'variacaoprodutos'])
+        ->where(['id_produto' => $id])
+        ->one(); 
+
+    if (!$produto) {
+        Yii::$app->response->statusCode = 404;
+        return ['erro' => 'Produto não encontrado.'];
+    }
+
+    return $produto;
+}
+
 
     public function actionAdicionarAoCarrinho($id)
     {

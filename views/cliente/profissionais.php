@@ -29,6 +29,7 @@ $this->params['breadcrumbs'][] = $this->title;
             <th>Nome</th>
             <th>Email</th>
             <th>Telefone</th>
+            <th>NIF</th>
             <th>Data de Registo</th>
             <th>Desconto (%)</th>
             <th style="width: 220px;">Ações</th>
@@ -40,6 +41,7 @@ $this->params['breadcrumbs'][] = $this->title;
             <td><?= Html::encode($cliente->nome) ?></td>
             <td><?= Html::encode($cliente->email) ?></td>
             <td><?= Html::encode($cliente->telefone) ?></td>
+              <td><?= $cliente->nif ?: '<span class="text-muted">-</span>' ?></td>
             <td><?= Yii::$app->formatter->asDate($cliente->data_registo) ?></td>
             <td class="text-center">
                 <?= $cliente->desconto_percentual ?>%

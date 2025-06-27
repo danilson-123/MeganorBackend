@@ -36,6 +36,13 @@ $this->params['breadcrumbs'][] = $this->title;
                         <td><?= Html::encode($model->telefone) ?></td>
                     </tr>
                     <tr>
+                   <th>NIF:</th>
+                    <td>
+                    <?= $model->nif ? Html::encode($model->nif) : '<span class="text-muted">Não informado</span>' ?>
+                    </td>
+                    </tr>
+
+                    <tr>
                         <th>Data de Registo:</th>
                         <td><?= Yii::$app->formatter->asDatetime($model->data_registo) ?></td>
                     </tr>
