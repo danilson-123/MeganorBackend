@@ -19,13 +19,19 @@ class ProdutoController extends Controller
     {
         $behaviors = parent::behaviors();
 
-        // Autenticação via Bearer Token
+        // ✅ Autenticação JWT, mas permite visitantes na ação adicionar-ao-carrinho
         $behaviors['authenticator'] = [
             'class' => HttpBearerAuth::class,
-            'optional' => ['index', 'view', 'relacionados', 'options'],
+            'optional' => [
+                'index',
+                'view',
+                'relacionados',
+                'options',
+                'adicionar-ao-carrinho', // <-- agora permitido sem Bearer Token
+            ],
         ];
 
-        // CORS
+        // ✅ CORS para frontend
         $behaviors['corsFilter'] = [
             'class' => \yii\filters\Cors::class,
             'cors' => [
@@ -37,7 +43,7 @@ class ProdutoController extends Controller
             ],
         ];
 
-        // JSON como formato padrão
+        // ✅ JSON como formato padrão
         $behaviors['contentNegotiator']['formats']['application/json'] = \yii\web\Response::FORMAT_JSON;
 
         return $behaviors;
@@ -88,80 +94,80 @@ class ProdutoController extends Controller
         return $produto;
     }
 
-   public function actionAdicionarAoCarrinho($id)
-{
-    $produto = Produto::findOne($id);
-    if (!$produto || $produto->disponivel != 1) {
-        throw new NotFoundHttpException('Produto não disponível ou inexistente.');
-    }
+    public function actionAdicionarAoCarrinho($id)
+    {
+        $produto = Produto::findOne($id);
+        if (!$produto || $produto->disponivel != 1) {
+            throw new NotFoundHttpException('Produto não disponível ou inexistente.');
+        }
 
-    $request = Yii::$app->request;
-    $idVariacao = $request->post('id_variacao');
+        $request = Yii::$app->request;
+        $idVariacao = $request->post('id_variacao');
 
-    if (count($produto->variacoes) > 0 && !$idVariacao) {
-        throw new BadRequestHttpException('Selecione uma variação para este produto.');
-    }
+        if (count($produto->variacoes) > 0 && !$idVariacao) {
+            throw new BadRequestHttpException('Selecione uma variação para este produto.');
+        }
 
-    $user = Yii::$app->user;
-    $isGuest = $user->isGuest;
+        $user = Yii::$app->user;
+        $isGuest = $user->isGuest;
 
-    if (!$isGuest) {
-        $idCliente = $user->identity->getIdCliente(); // ✅ SEM ERRO
-        $carrinho = Carrinho::find()->where(['id_cliente' => $idCliente])->one();
+        if (!$isGuest) {
+            $idCliente = $user->identity->getIdCliente();
+            $carrinho = Carrinho::find()->where(['id_cliente' => $idCliente])->one();
 
-        if (!$carrinho) {
-            $carrinho = new Carrinho();
-            $carrinho->id_cliente = $idCliente;
-            if (!$carrinho->save()) {
-                Yii::error("Erro ao criar carrinho: " . print_r($carrinho->errors, true));
-                throw new \yii\web\ServerErrorHttpException('Não foi possível criar o carrinho.');
+            if (!$carrinho) {
+                $carrinho = new Carrinho();
+                $carrinho->id_cliente = $idCliente;
+                if (!$carrinho->save()) {
+                    Yii::error("Erro ao criar carrinho: " . print_r($carrinho->errors, true));
+                    throw new \yii\web\ServerErrorHttpException('Não foi possível criar o carrinho.');
+                }
+            }
+        } else {
+            $idTemp = $request->headers->get('X-Temp-Id') ?: Yii::$app->session->getId();
+            $carrinho = Carrinho::find()->where(['id_temp' => $idTemp])->one();
+
+            if (!$carrinho) {
+                $carrinho = new Carrinho();
+                $carrinho->id_temp = $idTemp;
+                if (!$carrinho->save()) {
+                    Yii::error("Erro ao criar carrinho temporário: " . print_r($carrinho->errors, true));
+                    throw new \yii\web\ServerErrorHttpException('Não foi possível criar o carrinho temporário.');
+                }
             }
         }
-    } else {
-        $idTemp = $request->headers->get('X-Temp-Id') ?: Yii::$app->session->getId();
-        $carrinho = Carrinho::find()->where(['id_temp' => $idTemp])->one();
 
-        if (!$carrinho) {
-            $carrinho = new Carrinho();
-            $carrinho->id_temp = $idTemp;
-            if (!$carrinho->save()) {
-                Yii::error("Erro ao criar carrinho temporário: " . print_r($carrinho->errors, true));
-                throw new \yii\web\ServerErrorHttpException('Não foi possível criar o carrinho temporário.');
-            }
+        $conditions = ['id_carrinho' => $carrinho->id_carrinho];
+        if ($idVariacao) {
+            $conditions['id_variacao'] = $idVariacao;
+        } else {
+            $conditions['id_produto'] = $produto->id_produto;
         }
+
+        $item = Itemcarrinho::findOne($conditions);
+
+        if ($item) {
+            $item->quantidade += 1;
+        } else {
+            $item = new Itemcarrinho($conditions);
+            $item->quantidade = 1;
+        }
+
+        if (!$item->save()) {
+            Yii::error("Erro ao salvar item: " . print_r($item->errors, true));
+            throw new \yii\web\ServerErrorHttpException('Não foi possível adicionar o produto ao carrinho.');
+        }
+
+        Yii::$app->response->statusCode = 201;
+        return [
+            'success' => true,
+            'message' => 'Produto adicionado ao carrinho.',
+            'data' => [
+                'carrinho_id' => $carrinho->id_carrinho,
+                'tipo' => $isGuest ? 'temporario' : 'permanente'
+            ]
+        ];
     }
-
-    $conditions = ['id_carrinho' => $carrinho->id_carrinho];
-    if ($idVariacao) {
-        $conditions['id_variacao'] = $idVariacao;
-    } else {
-        $conditions['id_produto'] = $produto->id_produto;
-    }
-
-    $item = Itemcarrinho::findOne($conditions);
-
-    if ($item) {
-        $item->quantidade += 1;
-    } else {
-        $item = new Itemcarrinho($conditions);
-        $item->quantidade = 1;
-    }
-
-    if (!$item->save()) {
-        Yii::error("Erro ao salvar item: " . print_r($item->errors, true));
-        throw new \yii\web\ServerErrorHttpException('Não foi possível adicionar o produto ao carrinho.');
-    }
-
-    Yii::$app->response->statusCode = 201;
-    return [
-        'success' => true,
-        'message' => 'Produto adicionado ao carrinho.',
-        'data' => [
-            'carrinho_id' => $carrinho->id_carrinho,
-            'tipo' => $isGuest ? 'temporario' : 'permanente'
-        ]
-    ];
-}
 
     public function actionRelacionados($q)
     {
