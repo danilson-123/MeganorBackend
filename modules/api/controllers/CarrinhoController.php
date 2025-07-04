@@ -53,68 +53,66 @@ class CarrinhoController extends Controller
     /**
      * Retorna o carrinho do cliente autenticado ou anônimo com itens.
      */
-    public function actionIndex()
-    {
-        $request = Yii::$app->request;
-        $idTemp = $request->headers->get('X-TEMP-ID');
+   public function actionIndex()
+{
+    $request = Yii::$app->request;
 
-        // Prioridade para o carrinho temporário (cliente anônimo)
-        if ($idTemp) {
-            $carrinho = Carrinho::find()
-                ->where(['id_temp' => $idTemp])
-                ->with(['itemcarrinhos.variacao.produto'])
-                ->one();
+    if (!Yii::$app->user->isGuest) {
+        // 👉 Cliente logado: ignora id_temp
+        $clienteId = Yii::$app->user->identity->id;
+        $perfil = Yii::$app->user->identity->perfil;
 
-            if ($carrinho) {
-                return $carrinho;
-            }
-        }
+        Yii::info("Buscando carrinho para o cliente logado ID: $clienteId | Perfil: $perfil");
 
-        // Se não houver carrinho temporário e o utilizador estiver autenticado, buscar o carrinho do utilizador
-        if (!Yii::$app->user->isGuest) {
-            $clienteId = Yii::$app->user->identity->id;
-            $perfil = Yii::$app->user->identity->perfil; // Recupera o perfil do utilizador
+        $carrinho = Carrinho::find()
+            ->where(['id_cliente' => $clienteId])
+            ->with(['itemcarrinhos.variacao.produto'])
+            ->one();
 
-            Yii::info("Buscando carrinho para o cliente com ID: $clienteId e perfil: $perfil");
-
-            // Busca o carrinho do cliente (tanto para clientes normais quanto profissionais)
-            $carrinho = Carrinho::find()
-                ->where(['id_cliente' => $clienteId])
-                ->with(['itemcarrinhos.variacao.produto'])
-                ->one();
-
-            if ($carrinho) {
-                Yii::info("Carrinho encontrado para o cliente com ID: $clienteId");
-                return $carrinho;
-            }
-
-            // Se o cliente não tiver carrinho, cria um novo carrinho
-            $carrinho = new Carrinho();
-            $carrinho->id_cliente = $clienteId;
-
-            // Lógica específica para cliente normal ou profissional
-            if ($perfil === 'cliente') {
-                // Lógica para cliente normal
-                Yii::info("Criando carrinho para cliente normal.");
-            } elseif ($perfil === 'cliente_profissional') {
-                // Lógica para cliente profissional
-                Yii::info("Criando carrinho para cliente profissional.");
-            }
-
-            $carrinho->save(false);
-
+        if ($carrinho) {
+            Yii::info("Carrinho encontrado para cliente ID: $clienteId");
             return $carrinho;
         }
 
-        // Se não houver carrinho para o cliente anônimo ou autenticado, retorna um carrinho vazio
-        return [
-            'itens' => [],
-            'total' => 0,
-            'totalComIva' => 0,
-            'taxaEnvio' => 0,
-            'totalFinal' => 0,
-        ];
+        // Não existe: cria novo carrinho para cliente
+        $carrinho = new Carrinho();
+        $carrinho->id_cliente = $clienteId;
+
+        if ($perfil === 'cliente') {
+            Yii::info("Criando carrinho para cliente normal.");
+        } elseif ($perfil === 'cliente_profissional') {
+            Yii::info("Criando carrinho para cliente profissional.");
+        }
+
+        $carrinho->save(false);
+        return $carrinho;
     }
+
+    // 👉 Visitante: usa id_temp
+    $idTemp = $request->headers->get('X-TEMP-ID');
+    if ($idTemp) {
+        Yii::info("Buscando carrinho para visitante ID_TEMP: $idTemp");
+
+        $carrinho = Carrinho::find()
+            ->where(['id_temp' => $idTemp])
+            ->with(['itemcarrinhos.variacao.produto'])
+            ->one();
+
+        if ($carrinho) {
+            return $carrinho;
+        }
+    }
+
+    // Nenhum carrinho encontrado
+    return [
+        'itens' => [],
+        'total' => 0,
+        'totalComIva' => 0,
+        'taxaEnvio' => 0,
+        'totalFinal' => 0,
+    ];
+}
+
 
     /**
      * Busca o carrinho com o ID fornecido.

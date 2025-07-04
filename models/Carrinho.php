@@ -214,14 +214,43 @@ public function getProdutos()
 public function getTotalComIva()
 {
     $total = 0;
+    $cliente = $this->cliente;
+
     foreach ($this->itemcarrinhos as $item) {
         $produto = $item->variacao->produto ?? null;
+
         if ($produto) {
-            $total += $produto->getPrecoComIva() * $item->quantidade;
+            $precoBase = $produto->preco;
+
+            // ✅ Aplica desconto base
+            if ($produto->desconto_base > 0) {
+                $precoBase *= (1 - $produto->desconto_base / 100);
+            }
+
+            // ✅ Aplica desconto promocional, se tiver
+            if ($produto->em_promocao && $produto->percentual_desconto > 0) {
+                $precoBase *= (1 - $produto->percentual_desconto / 100);
+            }
+
+            // ✅ Aplica IVA
+            $precoComIva = $precoBase * 1.23;
+
+            // ✅ Se cliente profissional, aplica desconto
+            if (
+                $cliente &&
+                $cliente->perfil === 'cliente_profissional' &&
+                $cliente->desconto_percentual > 0
+            ) {
+                $precoComIva *= (1 - $cliente->desconto_percentual / 100);
+            }
+
+            $total += round($precoComIva, 2) * $item->quantidade;
         }
     }
+
     return round($total, 2);
 }
+
 
 
 public function getPesoTotal()

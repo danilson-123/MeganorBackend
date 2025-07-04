@@ -263,6 +263,14 @@ class Pedido extends \yii\db\ActiveRecord
     }
 }
 
+public function fields()
+{
+    return array_merge(parent::fields(), [
+        'fatura',
+    ]);
+}
+
+
 /**
  * Gets query for [[Cliente]].
  *

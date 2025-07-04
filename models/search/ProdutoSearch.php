@@ -56,9 +56,6 @@ class ProdutoSearch extends Produto
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
-             'pagination' => [
-        'pageSize' => 12,
-    ],
         ]);
 
         $this->load($params, $formName);
