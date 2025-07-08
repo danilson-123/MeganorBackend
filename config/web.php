@@ -124,6 +124,15 @@ $config = [
                   ],
                 ],
 
+                [
+                 'class' => 'yii\rest\UrlRule',
+                   'controller' => 'api/pedido',
+                 'pluralize' => false,
+                 'extraPatterns' => [
+                    'PUT confirmar-pagamento/<id:\d+>' => 'confirmar-pagamento',
+                   ],
+                ],
+
                 ['class' => 'yii\rest\UrlRule', 'controller' => 'api/produto', 'pluralize' => false,
                  'extraPatterns' => [
                  'GET view/<id:\d+>' => 'view',
@@ -259,15 +268,21 @@ $config = [
     ],
 
     'as corsFilter' => [
-    'class' => Cors::class,
-    'cors' => [
-        'Origin' => ['http://localhost:3000'], // ou ['*'] para todas as origens
-        'Access-Control-Request-Method' => ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-        'Access-Control-Allow-Credentials' => true,
-        'Access-Control-Max-Age' => 3600,
-        'Access-Control-Allow-Headers' => ['*'],
+  'class' => Cors::class,
+  'cors' => [
+    'Origin' => ['http://localhost:3000'],
+    'Access-Control-Allow-Credentials' => true,
+    'Access-Control-Max-Age' => 3600,
+    'Access-Control-Request-Method' => ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    'Access-Control-Allow-Headers' => [
+      'Authorization',
+      'Content-Type',
+      'X-Requested-With',
+      'X-TEMP-ID',
     ],
+  ],
 ],
+
 
     'params' => $params,
 ];

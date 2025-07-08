@@ -8,6 +8,7 @@ use yii\data\ActiveDataProvider;
 use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 use yii\filters\auth\HttpBearerAuth;
+use app\modules\api\models\ApiCliente;
 use app\models\Pedido;
 
 class PedidoController extends Controller
@@ -16,7 +17,6 @@ class PedidoController extends Controller
     {
         $behaviors = parent::behaviors();
 
-        // ✅ CORS para permitir o frontend acessar com JWT
         $behaviors['corsFilter'] = [
             'class' => \yii\filters\Cors::class,
             'cors' => [
@@ -28,26 +28,21 @@ class PedidoController extends Controller
             ],
         ];
 
-        // ✅ JWT Auth obrigatório para tudo, exceto OPTIONS
         $behaviors['authenticator'] = [
             'class' => HttpBearerAuth::class,
             'except' => ['options'],
         ];
 
-        // ✅ Sempre responde JSON
         $behaviors['contentNegotiator']['formats']['application/json'] = \yii\web\Response::FORMAT_JSON;
 
         return $behaviors;
     }
 
-    // ✅ Necessário para OPTIONS
     public function actions()
     {
-        $actions = parent::actions();
-        return $actions;
+        return parent::actions();
     }
 
-    // ✅ Ação OPTIONS para preflight
     public function actionOptions($id = null)
     {
         Yii::$app->response->headers->set('Allow', 'GET, POST, PUT, DELETE, OPTIONS');
@@ -56,12 +51,15 @@ class PedidoController extends Controller
 
     public function actionIndex()
     {
-        if (Yii::$app->user->identity->perfil !== 'cliente') {
+        /** @var ApiCliente $cliente */
+        $cliente = Yii::$app->user->identity;
+
+        if (!$cliente || !in_array($cliente->perfil, ['cliente', 'cliente_profissional'])) {
             throw new ForbiddenHttpException('Apenas clientes podem ver pedidos.');
         }
 
         $query = Pedido::find()
-            ->where(['id_cliente' => Yii::$app->user->identity->id])
+            ->where(['id_cliente' => $cliente->getRealId()])
             ->with([
                 'itempedidos.variacao.produto',
                 'metodo',
@@ -78,41 +76,59 @@ class PedidoController extends Controller
     }
 
     public function actionView($id)
-    {
-        $pedido = Pedido::find()
-            ->where([
-                'id_pedido' => $id,
-                'id_cliente' => Yii::$app->user->identity->id
-            ])
-            ->with([
-                'itempedidos.variacao.produto',
-                'metodo',
-                'endereco',
-                'envio',
-                'fatura'
-            ])
-            ->one();
+{
+    /** @var ApiCliente $cliente */
+    $cliente = Yii::$app->user->identity;
 
-        if (!$pedido) {
-            throw new NotFoundHttpException('Pedido não encontrado.');
-        }
+    $pedido = Pedido::find()
+        ->where([
+            'id_pedido' => $id,
+            'id_cliente' => $cliente->getRealId()
+        ])
+        ->with([
+            'itempedidos.variacao.produto',
+            'metodo',
+            'endereco',
+            'envio',
+            'fatura'
+        ])
+        ->one();
 
-        return $pedido;
+    if (!$pedido) {
+        throw new NotFoundHttpException('Pedido não encontrado.');
     }
+
+    $data = $pedido->toArray([], [
+        'itempedidos.variacao.produto',
+        'metodo',
+        'endereco',
+        'envio',
+        'fatura'
+    ]);
+
+    if ($pedido->fatura) {
+        $data['fatura']['pdf_url'] = $pedido->fatura->pdfUrl;
+    }
+
+    return $data;
+}
+
 
     public function actionCreate()
     {
-        $user = Yii::$app->user->identity;
-        if (!$user) {
+        /** @var ApiCliente $cliente */
+        $cliente = Yii::$app->user->identity;
+
+        if (!$cliente) {
             throw new ForbiddenHttpException('Autenticação necessária.');
         }
 
-        if (!in_array($user->perfil, ['cliente', 'cliente_profissional'])) {
+        if (!in_array($cliente->perfil, ['cliente', 'cliente_profissional'])) {
             throw new ForbiddenHttpException('Apenas clientes podem criar pedidos.');
         }
 
         $carrinho = \app\models\Carrinho::find()
-            ->where(['id_cliente' => $user->id])
+            ->where(['id_cliente' => $cliente->getRealId()])
             ->with('itemcarrinhos.variacao.produto')
             ->one();
 
@@ -121,7 +137,7 @@ class PedidoController extends Controller
         }
 
         $model = new Pedido();
-        $model->id_cliente = $user->id;
+        $model->id_cliente = $cliente->getRealId();
         $model->data_pedido = date('Y-m-d');
         $model->created_at = date('Y-m-d H:i:s');
         $model->updated_at = date('Y-m-d H:i:s');
@@ -131,9 +147,8 @@ class PedidoController extends Controller
         $body = Yii::$app->request->post();
         $model->load($body, '');
 
-        // ✅ Verifica se endereço é do cliente
         $enderecoValido = \app\models\Endereco::find()
-            ->where(['id_endereco' => $model->id_endereco, 'id_cliente' => $user->id])
+            ->where(['id_endereco' => $model->id_endereco, 'id_cliente' => $cliente->getRealId()])
             ->exists();
 
         if (!$enderecoValido) {
@@ -175,8 +190,8 @@ class PedidoController extends Controller
                 $subtotalComIva = round($precoComIva * $itemPedido->quantidade, 2);
 
                 $descontoAplicado = 0;
-                if ($user->perfil === 'cliente_profissional' && $user->desconto_percentual > 0) {
-                    $descontoAplicado = $user->desconto_percentual;
+                if ($cliente->perfil === 'cliente_profissional' && $cliente->desconto_percentual > 0) {
+                    $descontoAplicado = $cliente->desconto_percentual;
                     $precoComIva = round($precoComIva * (1 - $descontoAplicado / 100), 2);
                     $subtotalComIva = round($precoComIva * $itemPedido->quantidade, 2);
                 }
@@ -192,8 +207,8 @@ class PedidoController extends Controller
             $fatura->id_pedido = $model->id_pedido;
             $fatura->data_emissao = date('Y-m-d H:i:s');
             $fatura->total = $model->total;
-            if ($user->perfil === 'cliente_profissional' && $user->desconto_percentual > 0) {
-                $fatura->desconto_aplicado = $user->desconto_percentual;
+            if ($cliente->perfil === 'cliente_profissional' && $cliente->desconto_percentual > 0) {
+                $fatura->desconto_aplicado = $cliente->desconto_percentual;
             }
             $fatura->status = 'emitida';
             $fatura->save(false);
@@ -207,5 +222,32 @@ class PedidoController extends Controller
         } else {
             return $model->errors;
         }
+    }
+
+    public function actionConfirmarPagamento($id)
+    {
+        /** @var ApiCliente $cliente */
+        $cliente = Yii::$app->user->identity;
+
+        $pedido = Pedido::find()
+            ->where([
+                'id_pedido' => $id,
+                'id_cliente' => $cliente->getRealId()
+            ])
+            ->one();
+
+        if (!$pedido) {
+            throw new NotFoundHttpException('Pedido não encontrado.');
+        }
+
+        $pedido->pagamento_confirmado = 1;
+        $pedido->status = 'Confirmado';
+        $pedido->data_confirmacao_pagamento = date('Y-m-d H:i:s');
+        $pedido->save(false);
+
+        return [
+            'success' => true,
+            'mensagem' => 'Pagamento confirmado com sucesso.'
+        ];
     }
 }

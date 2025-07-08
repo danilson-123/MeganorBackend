@@ -7,8 +7,6 @@ use yii\rest\Controller;
 use yii\web\NotFoundHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\filters\auth\HttpBearerAuth;
-use yii\filters\AccessControl;
-use yii\helpers\ArrayHelper;
 use app\models\Endereco;
 use app\models\Pedido;
 
@@ -29,7 +27,8 @@ class EnderecoController extends Controller
     public function actionIndex()
     {
         $user = Yii::$app->user->identity;
-        if ($user->perfil !== 'cliente') {
+
+        if (!in_array($user->perfil, ['cliente', 'cliente_profissional'])) {
             throw new ForbiddenHttpException('Apenas clientes podem aceder a esta funcionalidade.');
         }
 
@@ -47,7 +46,8 @@ class EnderecoController extends Controller
     public function actionCreate()
     {
         $user = Yii::$app->user->identity;
-        if ($user->perfil !== 'cliente') {
+
+        if (!in_array($user->perfil, ['cliente', 'cliente_profissional'])) {
             throw new ForbiddenHttpException('Apenas clientes podem criar endereços.');
         }
 
@@ -68,84 +68,84 @@ class EnderecoController extends Controller
     }
 
     // PUT /api/endereco/{id}
-   public function actionUpdate($id)
-{
-    $user = Yii::$app->user->identity;
+    public function actionUpdate($id)
+    {
+        $user = Yii::$app->user->identity;
 
-    $model = Endereco::find()
-        ->where(['id_endereco' => $id, 'id_cliente' => $user->id])
-        ->with('pedidos')
-        ->one();
+        $model = Endereco::find()
+            ->where(['id_endereco' => $id, 'id_cliente' => $user->id])
+            ->with('pedidos')
+            ->one();
 
-    if (!$model) {
-        throw new NotFoundHttpException('Endereço não encontrado.');
-    }
-
-    // Verifica se existe algum pedido que bloqueia a edição
-    foreach ($model->pedidos as $pedido) {
-        if ($pedido->status !== 'pendente') {
-            throw new ForbiddenHttpException('Endereço vinculado a pedido já processado. Não pode ser editado.');
+        if (!$model) {
+            throw new NotFoundHttpException('Endereço não encontrado.');
         }
-    }
 
-    // Carrega manualmente os dados do JSON
-    $data = Yii::$app->request->bodyParams;
-
-    foreach (['rua', 'cidade', 'codigo_postal', 'pais'] as $attr) {
-        if (isset($data[$attr])) {
-            $model->$attr = $data[$attr];
+        // Bloqueia edição se tiver pedido processado
+        foreach ($model->pedidos as $pedido) {
+            if ($pedido->status !== 'pendente') {
+                throw new ForbiddenHttpException('Endereço vinculado a pedido já processado. Não pode ser editado.');
+            }
         }
+
+        $data = Yii::$app->request->bodyParams;
+
+        foreach (['rua', 'cidade', 'codigo_postal', 'pais'] as $attr) {
+            if (isset($data[$attr])) {
+                $model->$attr = $data[$attr];
+            }
+        }
+
+        if (!$model->validate()) {
+            Yii::$app->response->statusCode = 422;
+            return ['error' => 'Erro de validação.', 'detalhes' => $model->getErrors()];
+        }
+
+        if (!$model->save(false)) {
+            Yii::$app->response->statusCode = 500;
+            return ['error' => 'Falha ao salvar endereço.'];
+        }
+
+        $model->refresh();
+
+        return [
+            'message' => 'Endereço atualizado com sucesso.',
+            'endereco' => $model,
+        ];
     }
-
-    // Validação e salvamento
-    if (!$model->validate()) {
-        Yii::$app->response->statusCode = 422;
-        return ['error' => 'Erro de validação.', 'detalhes' => $model->getErrors()];
-    }
-
-    if (!$model->save(false)) {
-        Yii::$app->response->statusCode = 500;
-        return ['error' => 'Falha ao salvar endereço.'];
-    }
-
-    $model->refresh();
-
-    return [
-        'message' => 'Endereço atualizado com sucesso.',
-        'endereco' => $model,
-    ];
-}
-
 
     // DELETE /api/endereco/{id}
     public function actionDelete($id)
-{
-    $model = $this->findModel($id);
+    {
+        $model = $this->findModel($id);
 
-    foreach ($model->pedidos as $pedido) {
-        if (in_array($pedido->status, ['pendente', 'confirmado', 'enviado'])) {
-            throw new ForbiddenHttpException('Não é possível apagar endereço com pedido ativo associado.');
+        foreach ($model->pedidos as $pedido) {
+            if (in_array($pedido->status, ['pendente', 'confirmado', 'enviado'])) {
+                throw new ForbiddenHttpException('Não é possível apagar endereço com pedido ativo associado.');
+            }
         }
-    }
 
-    try {
-        if ($model->delete()) {
-            return ['message' => 'Endereço apagado com sucesso.'];
+        try {
+            if ($model->delete()) {
+                return ['message' => 'Endereço apagado com sucesso.'];
+            }
+        } catch (\yii\db\IntegrityException $e) {
+            Yii::$app->response->statusCode = 409;
+            return ['error' => 'Erro de integridade: este endereço está associado a pedidos e não pode ser removido.'];
         }
-    } catch (\yii\db\IntegrityException $e) {
-        Yii::$app->response->statusCode = 409;
-        return ['error' => 'Erro de integridade: este endereço está associado a pedidos e não pode ser removido.'];
-    }
 
-    Yii::$app->response->statusCode = 500;
-    return ['error' => 'Erro ao tentar apagar endereço.'];
-}
+        Yii::$app->response->statusCode = 500;
+        return ['error' => 'Erro ao tentar apagar endereço.'];
+    }
 
     protected function findModel($id)
     {
         $user = Yii::$app->user->identity;
 
-        $model = Endereco::find()->where(['id_endereco' => $id, 'id_cliente' => $user->id])->with('pedidos')->one();
+        $model = Endereco::find()
+            ->where(['id_endereco' => $id, 'id_cliente' => $user->id])
+            ->with('pedidos')
+            ->one();
 
         if (!$model) {
             throw new NotFoundHttpException('Endereço não encontrado.');

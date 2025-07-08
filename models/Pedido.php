@@ -267,8 +267,34 @@ public function fields()
 {
     return array_merge(parent::fields(), [
         'fatura',
+        'metodo', 
+        'itempedidos' => function ($model) {
+    return array_map(function ($item) {
+        return [
+            'id_itempedido' => $item->id_item,
+            'quantidade' => $item->quantidade,
+            'preco_unitario' => $item->preco_unitario,
+            'preco_com_iva' => $item->preco_com_iva,
+            'subtotal_com_iva' => $item->subtotal_com_iva,
+            'desconto_aplicado' => $item->desconto_aplicado,
+            'variacao' => [  
+                'id_variacao' => $item->variacao->id_variacao ?? null,
+                'produto' => [
+                    'id_produto' => $item->variacao->produto->id_produto ?? null,
+                    'nome' => $item->variacao->produto->nome ?? '',
+                    'imagem' => $item->variacao->produto->imagem 
+                        ? Yii::$app->request->hostInfo . '/' . ltrim($item->variacao->produto->imagem, '/')
+                        : null,
+                ],
+            ],
+        ];
+    }, $model->itempedidos ?? []);
+},
+
     ]);
 }
+
+
 
 
 /**

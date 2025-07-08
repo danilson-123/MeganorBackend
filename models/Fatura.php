@@ -100,6 +100,16 @@ class Fatura extends \yii\db\ActiveRecord
         ];
     }
 
+    
+public function getPdfUrl()
+{
+    if ($this->pdf_gerado) {
+        return Yii::$app->request->hostInfo . '/' . ltrim($this->pdf_gerado, '/');
+    }
+    return null;
+}
+
+
     /**
      * @return string
      */

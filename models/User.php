@@ -12,7 +12,6 @@ class User extends BaseObject implements IdentityInterface
     public $username;
     public $email;
     public $senha;
-    public $password_hash;
     public $perfil;
 
     public static function findIdentity($id)
@@ -22,18 +21,6 @@ class User extends BaseObject implements IdentityInterface
         }
 
         [$tipo, $realId] = explode('_', $id, 2);
-
-        if ($tipo === 'cliente') {
-            $cliente = Cliente::findOne(['id_cliente' => $realId, 'ativo' => 1]);
-            if ($cliente) {
-                return new static([
-                    'id' => $cliente->id_cliente,
-                    'username' => $cliente->email,
-                    'senha' => $cliente->senha,
-                    'perfil' => $cliente->perfil,
-                ]);
-            }
-        }
 
         if (in_array($tipo, ['secretario', 'gerente'])) {
             $func = Funcionario::findOne(['id_funcionario' => $realId, 'ativo' => 1]);
@@ -65,22 +52,20 @@ class User extends BaseObject implements IdentityInterface
             $userId = $claims->get('uid');
             $perfil = $claims->get('perfil');
 
-            if (!in_array($perfil, ['cliente', 'cliente_profissional'])) {
-                return null;
-            }
-
-            $cliente = Cliente::findOne(['id_cliente' => $userId, 'ativo' => 1]);
-            if ($cliente) {
-                return new static([
-                    'id' => $cliente->id_cliente,
-                    'email' => $cliente->email,
-                    'senha' => $cliente->senha,
-                    'perfil' => $cliente->perfil,
-                ]);
+            if (in_array($perfil, ['secretario', 'gerente'])) {
+                $func = Funcionario::findOne(['id_funcionario' => $userId, 'ativo' => 1]);
+                if ($func) {
+                    return new static([
+                        'id' => $func->id_funcionario,
+                        'email' => $func->email,
+                        'senha' => $func->senha,
+                        'perfil' => $func->perfil,
+                    ]);
+                }
             }
 
         } catch (\Throwable $e) {
-            Yii::error("Erro no JWT: " . $e->getMessage(), __METHOD__);
+            Yii::error("Erro no JWT (User Funcionario): " . $e->getMessage(), __METHOD__);
             return null;
         }
 
@@ -99,28 +84,27 @@ class User extends BaseObject implements IdentityInterface
             ]);
         }
 
-        $cliente = Cliente::findOne(['email' => $username, 'ativo' => 1]);
-        if ($cliente) {
+        return null;
+    }
+
+    public static function findByEmail($email)
+    {
+        $func = Funcionario::findOne(['email' => $email, 'ativo' => 1]);
+        if ($func) {
             return new static([
-                'id' => $cliente->id_cliente,
-                'username' => $cliente->email,
-                'senha' => $cliente->senha,
-                'perfil' => $cliente->perfil,
+                'id' => $func->id_funcionario,
+                'email' => $func->email,
+                'senha' => $func->senha,
+                'perfil' => $func->perfil,
             ]);
         }
 
         return null;
     }
 
-    public static function findByEmail($email)
-    {
-        return self::findByUsername($email);
-    }
-
     public function getId()
     {
-        $tipo = in_array($this->perfil, ['cliente', 'cliente_profissional']) ? 'cliente' : $this->perfil;
-        return $tipo . '_' . $this->id;
+        return $this->perfil . '_' . $this->id;
     }
 
     public function getRealId()
@@ -131,18 +115,9 @@ class User extends BaseObject implements IdentityInterface
         return (int) $this->id;
     }
 
-    public function getIdCliente()
-    {
-        return in_array($this->perfil, ['cliente', 'cliente_profissional'])
-            ? $this->getRealId()
-            : null;
-    }
-
     public function getIdFuncionario()
     {
-        return in_array($this->perfil, ['secretario', 'gerente'])
-            ? $this->getRealId()
-            : null;
+        return $this->getRealId();
     }
 
     public function getAuthKey()
@@ -160,18 +135,14 @@ class User extends BaseObject implements IdentityInterface
         return Yii::$app->security->validatePassword($password, $this->senha);
     }
 
+    public function getTipo()
+    {
+        return $this->perfil;
+    }
+
     public function getNome()
     {
-        if (in_array($this->perfil, ['cliente', 'cliente_profissional'])) {
-            $cliente = Cliente::findOne(['id_cliente' => $this->getRealId()]);
-            return $cliente->nome ?? 'Cliente';
-        }
-
-        if (in_array($this->perfil, ['secretario', 'gerente'])) {
-            $func = Funcionario::findOne(['id_funcionario' => $this->getRealId()]);
-            return $func->nome ?? ucfirst($this->perfil);
-        }
-
-        return 'Usuário';
+        $func = Funcionario::findOne(['id_funcionario' => $this->getRealId()]);
+        return $func->nome ?? ucfirst($this->perfil);
     }
 }

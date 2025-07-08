@@ -5,8 +5,8 @@ namespace app\modules\api\controllers;
 use Yii;
 use yii\rest\Controller;
 use yii\web\Response;
-use app\models\User;
 use yii\filters\VerbFilter;
+use app\modules\api\models\ApiCliente;
 
 class AuthController extends Controller
 {
@@ -14,10 +14,10 @@ class AuthController extends Controller
     {
         $behaviors = parent::behaviors();
 
-        // Respostas sempre em JSON
+        // Sempre JSON
         $behaviors['contentNegotiator']['formats']['application/json'] = Response::FORMAT_JSON;
 
-        // Métodos HTTP permitidos
+        // Métodos permitidos
         $behaviors['verbs'] = [
             'class' => VerbFilter::class,
             'actions' => [
@@ -27,91 +27,89 @@ class AuthController extends Controller
             ],
         ];
 
-        // Remove autenticação para ações públicas
+        // Ações públicas não requerem autenticação
         unset($behaviors['authenticator']);
 
         return $behaviors;
     }
 
- public function actionLogin()
-{
-    $request = Yii::$app->request;
-    $email = $request->post('email');
-    $senha = $request->post('senha');
+    public function actionLogin()
+    {
+        $request = Yii::$app->request;
+        $email = $request->post('email');
+        $senha = $request->post('senha');
 
-    $user = User::findByEmail($email);
+        /** @var ApiCliente|null $cliente */
+        $cliente = ApiCliente::findByEmail($email);
 
-    if (!$user || !in_array($user->perfil, ['cliente', 'cliente_profissional'])) {
-        Yii::$app->response->statusCode = 401;
-        return ['erro' => 'Credenciais inválidas ou acesso negado.'];
-    }
+        if (!$cliente || !in_array($cliente->perfil, ['cliente', 'cliente_profissional'])) {
+            Yii::$app->response->statusCode = 401;
+            return ['erro' => 'Credenciais inválidas ou acesso negado.'];
+        }
 
-    if (!Yii::$app->security->validatePassword($senha, $user->senha)) {
-        Yii::$app->response->statusCode = 401;
-        return ['erro' => 'Email ou palavra-passe incorretos.'];
-    }
+        if (!$cliente->validatePassword($senha)) {
+            Yii::$app->response->statusCode = 401;
+            return ['erro' => 'Email ou palavra-passe incorretos.'];
+        }
 
-    // Geração do token JWT
-    $jwt = Yii::$app->jwt;
-    $token = $jwt->generateToken([
-        'uid' => $user->id,
-        'perfil' => $user->perfil,
-    ]);
+        // Gera token JWT
+        $jwt = Yii::$app->jwt;
+        $token = $jwt->generateToken([
+            'uid' => $cliente->id,
+            'perfil' => $cliente->perfil,
+        ]);
 
-    // Migração do carrinho temporário
-    $idTemp = $request->getHeaders()->get('X-TEMP-ID');
-    Yii::info("Tentativa de migração de carrinho - idTemp: $idTemp, userId: {$user->id}");
+        // Login sem sessão (stateless)
+        Yii::$app->user->login($cliente, 0);
 
-    if ($idTemp) {
-        $carrinhoTemp = \app\models\Carrinho::findOne(['id_temp' => $idTemp]);
-        if ($carrinhoTemp) {
-            $carrinhoCliente = \app\models\Carrinho::findOne(['id_cliente' => $user->id]);
-            if (!$carrinhoCliente) {
-                $carrinhoTemp->id_cliente = $user->id;
-                $carrinhoTemp->id_temp = null;
-                if ($carrinhoTemp->save(false)) {
-                    Yii::info("Carrinho temporário convertido para cliente");
-                }
-            } else {
-                $itensMigrados = 0;
-                foreach ($carrinhoTemp->itemcarrinhos as $item) {
-                    $item->id_carrinho = $carrinhoCliente->id_carrinho;
-                    if ($item->save(false)) {
-                        $itensMigrados++;
+        // Migração do carrinho temporário
+        $idTemp = $request->getHeaders()->get('X-TEMP-ID');
+        Yii::info("Tentativa de migração de carrinho - idTemp: $idTemp, userId: {$cliente->id}");
+
+        if ($idTemp) {
+            $carrinhoTemp = \app\models\Carrinho::findOne(['id_temp' => $idTemp]);
+            if ($carrinhoTemp) {
+                $carrinhoCliente = \app\models\Carrinho::findOne(['id_cliente' => $cliente->id]);
+
+                if (!$carrinhoCliente) {
+                    // Converte carrinho temporário para cliente
+                    $carrinhoTemp->id_cliente = $cliente->id;
+                    $carrinhoTemp->id_temp = null;
+                    if ($carrinhoTemp->save(false)) {
+                        Yii::info("Carrinho temporário convertido para cliente");
                     }
-                }
-                Yii::info("Itens migrados: $itensMigrados");
+                } else {
+                    // Migra itens
+                    $itensMigrados = 0;
+                    foreach ($carrinhoTemp->itemcarrinhos as $item) {
+                        $item->id_carrinho = $carrinhoCliente->id_carrinho;
+                        if ($item->save(false)) {
+                            $itensMigrados++;
+                        }
+                    }
+                    Yii::info("Itens migrados: $itensMigrados");
 
-                if ($carrinhoTemp->delete()) {
+                    $carrinhoTemp->delete();
                     Yii::info("Carrinho temporário removido após migração");
                 }
             }
         }
+
+        return [
+            'token' => $token,
+            'nome' => $cliente->getNome(),
+            'email' => $cliente->email,
+            'perfil' => $cliente->perfil,
+        ];
     }
-
-    return [
-        'token' => $token,
-        'nome' => $user->getNome(),
-        'email' => $user->email,
-        'perfil' => $user->perfil,
-    ];
-}
-
 
     public function actionPedirRedefinicao()
     {
         $email = Yii::$app->request->post('email');
 
-        $cliente = \app\models\Cliente::findOne([
-            'email' => $email,
-            'ativo' => 1,
-        ]);
+        $cliente = \app\models\Cliente::findOne(['email' => $email, 'ativo' => 1]);
 
-        if (
-            !$cliente ||
-            !$cliente instanceof \app\models\Cliente ||
-            !in_array($cliente->perfil, ['cliente', 'cliente_profissional'])
-        ) {
+        if (!$cliente || !in_array($cliente->perfil, ['cliente', 'cliente_profissional'])) {
             Yii::$app->response->statusCode = 404;
             return ['erro' => 'Email não encontrado.'];
         }
@@ -139,11 +137,7 @@ class AuthController extends Controller
 
         $cliente = \app\models\Cliente::findByPasswordResetToken($token);
 
-        if (
-            !$cliente ||
-            !$cliente instanceof \app\models\Cliente ||
-            !in_array($cliente->perfil, ['cliente', 'cliente_profissional'])
-        ) {
+        if (!$cliente || !in_array($cliente->perfil, ['cliente', 'cliente_profissional'])) {
             Yii::$app->response->statusCode = 400;
             return ['erro' => 'Token inválido ou expirado.'];
         }

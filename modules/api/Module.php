@@ -2,13 +2,21 @@
 
 namespace app\modules\api;
 
-class Module extends \yii\base\Module
+use yii\base\Module as BaseModule;
+
+class Module extends BaseModule
 {
     public $controllerNamespace = 'app\modules\api\controllers';
 
     public function init()
     {
         parent::init();
-        // config extra aqui se necessário
+
+        \Yii::$app->set('user', [
+            'class' => \yii\web\User::class, // 👈 OBRIGATÓRIO!
+            'identityClass' => 'app\modules\api\models\ApiCliente',
+            'enableSession' => false,
+            'loginUrl' => null,
+        ]);
     }
 }

@@ -150,11 +150,20 @@ public static function getNaoVisualizadosPorFuncionario($idFuncionario)
 public function fields()
 {
     return [
+        'id_cliente',
         'nome',
         'email',
         'nif',
+        'perfil',
+        'desconto_percentual' => function ($model) {
+            return (float) ($model->desconto_percentual ?? 0);
+        },
+        'solicita_perfil_profissional' => function ($model) {
+            return (bool) $model->solicita_perfil_profissional;
+        },
     ];
 }
+
 
 
     /**
