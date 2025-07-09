@@ -294,6 +294,54 @@ public function fields()
     ]);
 }
 
+// Subtotal real (produtos)
+public function getSubtotalProdutos()
+{
+    $subtotal = 0;
+    foreach ($this->itempedidos as $item) {
+        $subtotal += $item->subtotal_com_iva;
+    }
+    return round($subtotal, 2);
+}
+
+// Peso total (todos produtos)
+public function getPesoTotal()
+{
+    $peso = 0;
+    foreach ($this->itempedidos as $item) {
+        $produto = $item->variacao->produto ?? null;
+        if ($produto && isset($produto->peso)) {
+            $peso += $produto->peso * $item->quantidade;
+        }
+    }
+    return round($peso, 2);
+}
+
+// Taxa de envio baseada no peso total
+public function getTaxaEnvio()
+{
+    $peso = $this->getPesoTotal();
+
+    if ($peso <= 1) {
+        return 3.00;
+    } elseif ($peso <= 5) {
+        return 5.00;
+    } elseif ($peso <= 10) {
+        return 8.00;
+    } elseif ($peso <= 20) {
+        return 12.00;
+    } elseif ($peso <= 50) {
+        return 18.00;
+    } elseif ($peso <= 100) {
+        return 25.00;
+    } elseif ($peso <= 150) {
+        return 35.00;
+    } elseif ($peso <= 200) {
+        return 45.00;
+    } else {
+        return 60.00; 
+    }
+}
 
 
 

@@ -106,7 +106,9 @@ public function getPdfUrl()
     if ($this->pdf_gerado) {
         return Yii::$app->request->hostInfo . '/' . ltrim($this->pdf_gerado, '/');
     }
-    return null;
+
+    // Fallback: se não estiver salvo fisicamente, gera na hora
+    return Yii::$app->request->hostInfo . '/fatura/view-pdf?id=' . $this->id_fatura;
 }
 
 

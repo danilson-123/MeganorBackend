@@ -11,6 +11,7 @@ $itens = $pedido->itempedidos;
 
 $totalFinal = $model->total;
 $subtotal = 0;
+$taxaEnvio = $pedido->getTaxaEnvio();
 $desconto = $model->desconto_aplicado;
 
 // Caminho absoluto com file:// para mPDF
@@ -103,7 +104,7 @@ body {
 
 <!-- Dados Básicos -->
 <div class="section">
-    <p><strong>Número da Fatura:</strong> <?= $model->id_fatura ?></p>
+    <p><strong>Fatura</strong> <?= $model->id_fatura ?></p>
     <p><strong>Data de Emissão:</strong> <?= Yii::$app->formatter->asDatetime($model->data_emissao) ?></p>
     <p><strong>Status:</strong> <?= ucfirst($model->status) ?></p>
 </div>
@@ -117,12 +118,26 @@ body {
         <p><strong>Email:</strong> comercial@meganor.pt</p>
         <p><strong>Telefone:</strong> +351 912 345 678</p>
     </div>
-    <div style="width: 48%;">
-        <h2>Informação do Cliente</h2>
-        <p><strong>Nome:</strong> <?= Html::encode($cliente->nome) ?></p>
-        <p><strong>Email:</strong> <?= Html::encode($cliente->email) ?></p>
-        <p><strong>Telefone:</strong> <?= Html::encode($cliente->telefone) ?></p>
-    </div>
+   <div style="width: 48%;">
+    <h2>Informação do Cliente</h2>
+    <p><strong>Nome:</strong> <?= Html::encode($cliente->nome) ?></p>
+    <p><strong>Email:</strong> <?= Html::encode($cliente->email) ?></p>
+    <?php if (!empty($cliente->nif)): ?>
+        <p><strong>NIF:</strong> <?= Html::encode($cliente->nif) ?></p>
+    <?php endif; ?>
+    <p><strong>Telefone:</strong> <?= Html::encode($cliente->telefone) ?></p>
+     <?php if ($pedido->endereco): ?>
+    <p><strong>Endereço de Entrega:</strong> 
+        <?= Html::encode($pedido->endereco->rua) ?>,
+        <?= Html::encode($pedido->endereco->codigo_postal) ?> 
+        <?= Html::encode($pedido->endereco->cidade) ?>,
+        <?= Html::encode($pedido->endereco->pais) ?>
+    </p>
+<?php endif; ?>
+
+</div>
+
+
 </div>
 
 <!-- Detalhes do Pedido -->
@@ -138,32 +153,31 @@ body {
                 <th>Produto</th>
                 <th>Variação</th>
                 <th>Quantidade</th>
-                <th>Preço Unitário</th>
-                <th>Subtotal</th>
+                <th>Subtotal (c/ IVA)</th>
             </tr>
         </thead>
         <tbody>
-            <?php $i = 1; foreach ($itens as $item): 
-                $preco = $item->variacao->produto->getPrecoComIva();
-                $subtotalLinha = $preco * $item->quantidade;
-                $subtotal += $subtotalLinha;
-            ?>
-            <tr>
-                <td><?= $i++ ?></td>
-                <td><?= Html::encode($item->produto->nome ?? '-') ?></td>
-                <td><?= Html::encode(($item->variacao->cor ?? '-') . ' / ' . ($item->variacao->tamanho ?? '-')) ?></td>
-                <td><?= Html::encode($item->quantidade) ?></td>
-                <td>€ <?= number_format($preco, 2, ',', '.') ?></td>
-                <td>€ <?= number_format($subtotalLinha, 2, ',', '.') ?></td>
-            </tr>
-            <?php endforeach; ?>
+<?php $i = 1; foreach ($itens as $item): 
+    $subtotalLinha = $item->subtotal_com_iva; 
+    $subtotal += $subtotalLinha;
+?>
+<tr>
+    <td><?= $i++ ?></td>
+    <td><?= Html::encode($item->variacao->produto->nome ?? '-') ?></td>
+    <td><?= Html::encode(($item->variacao->cor ?? '-') . ' / ' . ($item->variacao->tamanho ?? '-')) ?></td>
+    <td><?= Html::encode($item->quantidade) ?></td>
+    <td>€ <?= number_format($subtotalLinha, 2, ',', '.') ?></td>
+</tr>
+<?php endforeach; ?>
         </tbody>
     </table>
 </div>
 
+
 <!-- Totais -->
 <div class="total">
     Subtotal: € <?= number_format($subtotal, 2, ',', '.') ?><br>
+    Taxa de Envio: € <?= number_format($taxaEnvio, 2, ',', '.') ?><br>
     <?php if ($desconto > 0): ?>
         Desconto: <?= number_format($desconto, 2) ?>%<br>
     <?php endif; ?>
