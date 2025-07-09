@@ -85,10 +85,12 @@ class Variacaoproduto extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getAvaliacaos()
-    {
-        return $this->hasMany(Avaliacao::class, ['id_variacao' => 'id_variacao']);
-    }
+public function getAvaliacaos()
+{
+    return $this->hasMany(Avaliacao::class, ['id_variacao' => 'id_variacao'])
+        ->andWhere(['id_cliente' => Yii::$app->user->identity->getRealId()]);
+}
+
 
     /**
      * Gets query for [[Itemcarrinhos]].

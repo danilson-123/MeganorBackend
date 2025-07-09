@@ -49,31 +49,34 @@ class PedidoController extends Controller
         Yii::$app->response->statusCode = 200;
     }
 
-    public function actionIndex()
-    {
-        /** @var ApiCliente $cliente */
-        $cliente = Yii::$app->user->identity;
+   public function actionIndex()
+{
+    /** @var ApiCliente $cliente */
+    $cliente = Yii::$app->user->identity;
 
-        if (!$cliente || !in_array($cliente->perfil, ['cliente', 'cliente_profissional'])) {
-            throw new ForbiddenHttpException('Apenas clientes podem ver pedidos.');
-        }
-
-        $query = Pedido::find()
-            ->where(['id_cliente' => $cliente->getRealId()])
-            ->with([
-                'itempedidos.variacao.produto',
-                'metodo',
-                'fatura'
-            ])
-            ->orderBy(['id_pedido' => SORT_DESC]);
-
-        return new ActiveDataProvider([
-            'query' => $query,
-            'pagination' => [
-                'pageSize' => 50
-            ]
-        ]);
+    if (!$cliente || !in_array($cliente->perfil, ['cliente', 'cliente_profissional'])) {
+        throw new ForbiddenHttpException('Apenas clientes podem ver pedidos.');
     }
+
+    $query = Pedido::find()
+        ->where(['id_cliente' => $cliente->getRealId()])
+        ->andWhere(['status' => 'Entregue']) // AQUI FILTRA
+        ->with([
+            'itempedidos.variacao.produto',
+            'itempedidos.variacao.avaliacaos',
+            'metodo',
+            'fatura'
+        ])
+        ->orderBy(['id_pedido' => SORT_DESC]);
+
+    return new ActiveDataProvider([
+        'query' => $query,
+        'pagination' => [
+            'pageSize' => 50
+        ]
+    ]);
+}
+
 
     public function actionView($id)
 {

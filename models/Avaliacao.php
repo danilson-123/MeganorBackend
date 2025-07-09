@@ -33,21 +33,23 @@ class Avaliacao extends \yii\db\ActiveRecord
     /**
      * {@inheritdoc}
      */
-    public function rules()
+  public function rules()
 {
     return [
         [['id_cliente', 'id_variacao', 'comentario', 'nota', 'data_avaliacao'], 'default', 'value' => null],
         [['id_cliente', 'id_variacao', 'nota'], 'integer'],
+        [['id_variacao'], 'required'],
         [['comentario'], 'string'],
         [['data_avaliacao'], 'safe'],
-        [['nota'], 'integer', 'min' => 1, 'max' => 5], // VALIDAÇÃO EXTRA
+        [['nota'], 'integer', 'min' => 1, 'max' => 5],
         [['id_cliente'], 'exist', 'skipOnError' => true, 'targetClass' => Cliente::class, 'targetAttribute' => ['id_cliente' => 'id_cliente']],
         [['id_variacao'], 'exist', 'skipOnError' => true, 'targetClass' => Variacaoproduto::class, 'targetAttribute' => ['id_variacao' => 'id_variacao']],
-        [['id_variacao'], 'validateProdutoComprado'], // VALIDAÇÃO DE NEGÓCIO
+        [['id_variacao'], 'validateProdutoComprado'],
         [['imagem'], 'string', 'max' => 255],
         [['uploadFicheiro'], 'file', 'skipOnEmpty' => true, 'extensions' => 'jpg, jpeg, png', 'maxSize' => 1024 * 1024 * 2],
     ];
 }
+
 
 /**
  * Validação personalizada: só avaliar produto comprado
