@@ -63,6 +63,10 @@ class Cliente extends \yii\db\ActiveRecord
            return $('#profissional').is(':checked');
           }"],
           [['perfil', 'token_redefinir_senha', 'expira_em', 'solicita_perfil_profissional', 'desconto_percentual', 'nif'], 'safe'],
+          [['nome', 'email', 'senha'], 'required', 'on' => 'create'],
+         [['nome', 'email'], 'required', 'on' => 'update'],
+         [['telefone'], 'safe'],
+
 
 
         ];
@@ -164,6 +168,13 @@ public function fields()
     ];
 }
 
+public function scenarios()
+{
+    $scenarios = parent::scenarios();
+    $scenarios['create'] = ['nome', 'email', 'senha', 'telefone', 'nif'];
+    $scenarios['update'] = ['nome', 'email', 'telefone', 'nif'];
+    return $scenarios;
+}
 
 
     /**

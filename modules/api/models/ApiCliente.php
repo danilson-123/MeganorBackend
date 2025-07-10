@@ -5,6 +5,8 @@ namespace app\modules\api\models;
 use Yii;
 use yii\base\BaseObject;
 use yii\web\IdentityInterface;
+use app\models\Cliente;
+use app\models\Endereco; 
 
 class ApiCliente extends BaseObject implements IdentityInterface
 {
@@ -15,6 +17,26 @@ class ApiCliente extends BaseObject implements IdentityInterface
     public $perfil;
     public $desconto_percentual;
 
+    /**
+     * Retorna o Cliente ActiveRecord real
+     */
+    public function getClienteModel()
+    {
+        return Cliente::findOne(['id_cliente' => $this->getRealId(), 'ativo' => 1]);
+    }
+
+    /**
+     * Relação de endereços do cliente
+     */
+    public function getEnderecos()
+    {
+        $cliente = $this->getClienteModel();
+        if ($cliente) {
+            return $cliente->getEnderecos()->all();
+        }
+        return [];
+    }
+
     public static function findIdentity($id)
     {
         if (!str_contains($id, '_')) {
@@ -24,7 +46,7 @@ class ApiCliente extends BaseObject implements IdentityInterface
         [$tipo, $realId] = explode('_', $id, 2);
 
         if ($tipo === 'cliente') {
-            $cliente = \app\models\Cliente::findOne(['id_cliente' => $realId, 'ativo' => 1]);
+            $cliente = Cliente::findOne(['id_cliente' => $realId, 'ativo' => 1]);
             if ($cliente) {
                 return new static([
                     'id' => $cliente->id_cliente,
@@ -37,7 +59,7 @@ class ApiCliente extends BaseObject implements IdentityInterface
             }
         }
 
-        return null; // Só cliente aqui
+        return null;
     }
 
     public static function findIdentityByAccessToken($token, $type = null)
@@ -69,7 +91,7 @@ class ApiCliente extends BaseObject implements IdentityInterface
 
     public static function findByUsername($username)
     {
-        $cliente = \app\models\Cliente::findOne(['email' => $username, 'ativo' => 1]);
+        $cliente = Cliente::findOne(['email' => $username, 'ativo' => 1]);
         if ($cliente) {
             return new static([
                 'id' => $cliente->id_cliente,
@@ -85,7 +107,7 @@ class ApiCliente extends BaseObject implements IdentityInterface
 
     public static function findByEmail($email)
     {
-        $cliente = \app\models\Cliente::findOne(['email' => $email, 'ativo' => 1]);
+        $cliente = Cliente::findOne(['email' => $email, 'ativo' => 1]);
         if ($cliente) {
             return new static([
                 'id' => $cliente->id_cliente,
@@ -139,7 +161,7 @@ class ApiCliente extends BaseObject implements IdentityInterface
 
     public function getNome()
     {
-        $cliente = \app\models\Cliente::findOne(['id_cliente' => $this->getRealId()]);
-        return $cliente->nome ?? 'Cliente';
+        $cliente = $this->getClienteModel();
+        return $cliente ? $cliente->nome : 'Cliente';
     }
 }

@@ -85,6 +85,7 @@ private function normalizarTexto($texto)
  public function fields()
     {
         return [
+            'id_categoria',
             'nome',
             'descricao',
         ];
@@ -95,17 +96,12 @@ private function normalizarTexto($texto)
     return [
         'produtos' => function ($model) {
             return array_map(function ($produto) {
-                return [
-                    'nome' => $produto->nome,
-                    'descricao' => $produto->descricao,
-                    'preco' => (float) $produto->preco,
-                    'disponivel' => (bool) $produto->disponivel,
-                    'imagem' => Yii::$app->request->hostInfo . $produto->imagem,
-                ];
+                return $produto->toArray();
             }, $model->produtos);
         }
     ];
 }
+
 
 
 

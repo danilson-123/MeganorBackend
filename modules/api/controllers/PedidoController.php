@@ -60,7 +60,6 @@ class PedidoController extends Controller
 
     $query = Pedido::find()
         ->where(['id_cliente' => $cliente->getRealId()])
-        ->andWhere(['status' => 'Entregue']) // AQUI FILTRA
         ->with([
             'itempedidos.variacao.produto',
             'itempedidos.variacao.avaliacaos',

@@ -113,7 +113,6 @@ $perfil = Yii::$app->user->identity->perfil ?? null;
         ],
     ],
 ]) ?>
- ?>
 
     </div>
 
