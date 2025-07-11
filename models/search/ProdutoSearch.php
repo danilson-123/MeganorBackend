@@ -129,6 +129,9 @@ class ProdutoSearch extends Produto
         $query->andFilterWhere(['like', 'marca', $this->marca]);
         $query->andFilterWhere(['like', 'descricao', $this->tag]);
 
+          $query->orderBy(new \yii\db\Expression('em_promocao DESC, RAND()'));
+
+
         return $dataProvider;
     }
 }

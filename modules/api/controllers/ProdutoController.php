@@ -28,6 +28,7 @@ class ProdutoController extends Controller
                 'relacionados',
                 'options',
                 'adicionar-ao-carrinho', // <-- agora permitido sem Bearer Token
+                'promocoes',
             ],
         ];
 
@@ -168,6 +169,21 @@ class ProdutoController extends Controller
             ]
         ];
     }
+public function actionPromocoes()
+{
+    $query = Produto::find()
+        ->where(['em_promocao' => 1])
+        ->with(['categoria', 'variacaoprodutos']);
+
+    return new ActiveDataProvider([
+        'query' => $query,
+        'pagination' => [
+            'pageSize' => Yii::$app->request->get('per-page', 8),
+            'pageParam' => 'page',
+            'pageSizeParam' => 'per-page',
+        ],
+    ]);
+}
 
     public function actionRelacionados($q)
     {

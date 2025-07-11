@@ -138,6 +138,7 @@ $config = [
                  'GET view/<id:\d+>' => 'view',
                  'POST adicionar-ao-carrinho/<id:\d+>' => 'adicionar-ao-carrinho',
                  'GET relacionados' => 'relacionados',
+                 'GET promocoes' => 'promocoes',
                  'OPTIONS <action:.*>' => 'options', // Adicionado para tratar requisições OPTIONS
                   ]
                 ],
