@@ -164,4 +164,11 @@ class ApiCliente extends BaseObject implements IdentityInterface
         $cliente = $this->getClienteModel();
         return $cliente ? $cliente->nome : 'Cliente';
     }
+
+    public function getNif()
+{
+    $cliente = $this->getClienteModel();
+    return $cliente ? $cliente->nif : null;
+}
+
 }

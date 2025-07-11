@@ -139,6 +139,8 @@ $config = [
                  'POST adicionar-ao-carrinho/<id:\d+>' => 'adicionar-ao-carrinho',
                  'GET relacionados' => 'relacionados',
                  'GET promocoes' => 'promocoes',
+                 'GET marcas' => 'marcas',
+                 'GET por-marca/<nome>' => 'por-marca',
                  'OPTIONS <action:.*>' => 'options', // Adicionado para tratar requisições OPTIONS
                   ]
                 ],

@@ -29,6 +29,8 @@ class ProdutoController extends Controller
                 'options',
                 'adicionar-ao-carrinho', // <-- agora permitido sem Bearer Token
                 'promocoes',
+                'marcas',
+                'por-marca',
             ],
         ];
 
@@ -206,4 +208,33 @@ public function actionPromocoes()
             'relacionados' => $relacionados,
         ];
     }
+
+    public function actionMarcas()
+{
+    Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+    $marcas = (new \yii\db\Query())
+        ->select(['marca' => 'DISTINCT TRIM(UPPER(marca))'])
+        ->from('produto')
+        ->where(['IS NOT', 'marca', null])
+        ->andWhere(['<>', 'marca', ''])
+        ->all();
+
+    return $marcas;
+}
+
+public function actionPorMarca($nome)
+{
+    Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+    $produtos = Produto::find()
+        ->where(['like', 'LOWER(TRIM(marca))', strtolower(trim($nome))])
+        ->andWhere(['disponivel' => 1]) // opcional: só disponíveis
+        ->with(['categoria', 'variacaoprodutos']) // se quiser joins
+        ->all();
+
+    return $produtos;
+}
+
+
 }
