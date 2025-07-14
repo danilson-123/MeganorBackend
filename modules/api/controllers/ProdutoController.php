@@ -213,15 +213,14 @@ public function actionPromocoes()
 {
     Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
 
-    $marcas = (new \yii\db\Query())
-        ->select(['marca' => 'DISTINCT TRIM(UPPER(marca))'])
-        ->from('produto')
-        ->where(['IS NOT', 'marca', null])
-        ->andWhere(['<>', 'marca', ''])
+    $marcas = \app\models\Marca::find()
+        ->select(['id_marca', 'nome', 'imagem', 'total_produtos'])
+        ->asArray()
         ->all();
 
     return $marcas;
 }
+
 
 public function actionPorMarca($nome)
 {
@@ -235,6 +234,5 @@ public function actionPorMarca($nome)
 
     return $produtos;
 }
-
 
 }

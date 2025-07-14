@@ -94,6 +94,9 @@ class Produto extends \yii\db\ActiveRecord
       }, 'whenClient' => "function (attribute, value) {
        return $('#produto-em_promocao').is(':checked');
      }"],
+     [['id_marca'], 'integer'],
+     [['id_marca'], 'exist', 'skipOnError' => true, 'targetClass' => Marca::class, 'targetAttribute' => ['id_marca' => 'id_marca']],
+
      ];
 
 
@@ -233,125 +236,140 @@ class Produto extends \yii\db\ActiveRecord
 
 
     public function beforeDelete()
-    {
-        if (!parent::beforeDelete()) {
-            return false;
-        }
-    
-        if ($this->getVariacaoprodutos()->exists()) {
-            $this->addError('id_produto', 'Este produto possui variações associadas e não pode ser excluído.');
-            return false;
-        }
-    
-        // Opcional: evitar apagar produtos já vendidos
-        $vendido = \app\models\Itempedido::find()
-            ->joinWith('variacao')
-            ->where(['variacaoproduto.id_produto' => $this->id_produto])
-            ->exists();
-    
-        if ($vendido) {
-            $this->addError('id_produto', 'Este produto já foi vendido e não pode ser excluído.');
-            return false;
-        }
-    
-        return true;
+{
+    if (!parent::beforeDelete()) {
+        return false;
     }
+
+    if ($this->getVariacaoprodutos()->exists()) {
+        $this->addError('id_produto', 'Este produto possui variações associadas e não pode ser excluído.');
+        return false;
+    }
+
+    // Opcional: evitar apagar produtos já vendidos
+    $vendido = \app\models\Itempedido::find()
+        ->joinWith('variacao')
+        ->where(['variacaoproduto.id_produto' => $this->id_produto])
+        ->exists();
+
+    if ($vendido) {
+        $this->addError('id_produto', 'Este produto já foi vendido e não pode ser excluído.');
+        return false;
+    }
+
+    return true;
+}
+
+public function afterDelete()
+{
+    parent::afterDelete();
+
+    // Atualiza total de produtos da marca, se houver
+    if ($this->id_marca) {
+        self::updateMarcaTotal($this->id_marca);
+    }
+}
+
 
 public function afterSave($insert, $changedAttributes)
 {
     parent::afterSave($insert, $changedAttributes);
 
+    // Atualiza total de produtos da marca automaticamente
+    if ($this->id_marca) {
+        self::updateMarcaTotal($this->id_marca);
+    }
+
     // Buscar categoria atual forçadamente
     $categoriaAtual = Categoria::findOne($this->id_categoria);
 
-
-   
-        // Verifica se o produto mudou para indisponível (disponivel == 0) → Produto sobconsulta
-        if (array_key_exists('disponivel', $changedAttributes) && $this->disponivel == 0) {
-            $notificacaoExiste = \app\models\Notificacao::find()
-                ->where([
-                    'tipo' => 'sistema',
-                    'id_referencia' => $this->id_produto,
-                ])
-                ->andWhere(['like', 'titulo', 'Produto sobconsulta'])
-                ->exists();
-    
-            if (!$notificacaoExiste) {
-                $funcionarios = \app\models\Funcionario::find()
-                    ->where(['perfil' => ['gerente', 'secretario']])
-                    ->andWhere(['ativo' => 1])
-                    ->all();
-    
-                foreach ($funcionarios as $funcionario) {
-                    $notificacao = new \app\models\Notificacao();
-                    $notificacao->titulo = '📦 Produto sobconsulta';
-                    $notificacao->mensagem = "O produto '{$this->nome}' está sobconsulta.";
-                    $notificacao->tipo = 'sistema';
-                    $notificacao->data_envio = date('Y-m-d H:i:s');
-                    $notificacao->id_funcionario = $funcionario->id_funcionario;
-                    $notificacao->id_referencia = $this->id_produto;
-                    $notificacao->lida = 0;
-                    $notificacao->save(false);
-    
-                    try {
-                        Yii::$app->mailer->compose()
-                            ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
-                            ->setTo($funcionario->email)
-                            ->setSubject("📦 Produto sob consulta - {$this->nome}")
-                            ->setTextBody("Olá {$funcionario->nome},\n\nO produto '{$this->nome}' está sob consulta.\n\nAcesse o sistema para mais informações.")
-                            ->send();
-                    } catch (\Throwable $e) {
-                        Yii::error("Erro ao enviar e-mail de produto sobconsulta: " . $e->getMessage(), __METHOD__);
-                    }
-                }
-            }
-        }
-    
-        // Remover notificações de "Produto sobconsulta" se produto foi reabastecido (disponivel == 1)
-        if (array_key_exists('disponivel', $changedAttributes) && $this->disponivel == 1) {
-            \app\models\Notificacao::deleteAll([
+    // Verifica se o produto mudou para indisponível (disponivel == 0) → Produto sobconsulta
+    if (array_key_exists('disponivel', $changedAttributes) && $this->disponivel == 0) {
+        $notificacaoExiste = \app\models\Notificacao::find()
+            ->where([
                 'tipo' => 'sistema',
                 'id_referencia' => $this->id_produto,
-                'titulo' => '📦 Produto sobconsulta',
-            ]);
-        }
-    
-        // Notificar clientes interessados quando produto ficou disponível (disponivel mudou de 0 para 1)
-        if (array_key_exists('disponivel', $changedAttributes) && $changedAttributes['disponivel'] == 0 && $this->disponivel == 1) {
-            $interessados = \app\models\InteresseProduto::find()
-                ->where(['id_produto' => $this->id_produto, 'notificado' => false])
+            ])
+            ->andWhere(['like', 'titulo', 'Produto sobconsulta'])
+            ->exists();
+
+        if (!$notificacaoExiste) {
+            $funcionarios = \app\models\Funcionario::find()
+                ->where(['perfil' => ['gerente', 'secretario']])
+                ->andWhere(['ativo' => 1])
                 ->all();
-    
-            foreach ($interessados as $interesse) {
-                $cliente = $interesse->cliente;
-                if (!$cliente) continue;
-    
+
+            foreach ($funcionarios as $funcionario) {
                 $notificacao = new \app\models\Notificacao();
-                $notificacao->titulo = 'Produto Disponível!';
-                $notificacao->mensagem = "O produto '{$this->nome}' está disponível novamente! Aproveite e finalize sua compra.";
-                $notificacao->tipo = 'produto';
+                $notificacao->titulo = '📦 Produto sobconsulta';
+                $notificacao->mensagem = "O produto '{$this->nome}' está sobconsulta.";
+                $notificacao->tipo = 'sistema';
                 $notificacao->data_envio = date('Y-m-d H:i:s');
-                $notificacao->id_cliente = $cliente->id_cliente;
+                $notificacao->id_funcionario = $funcionario->id_funcionario;
                 $notificacao->id_referencia = $this->id_produto;
                 $notificacao->lida = 0;
                 $notificacao->save(false);
-    
+
                 try {
                     Yii::$app->mailer->compose()
                         ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
-                        ->setTo($cliente->email)
-                        ->setSubject("📦 Produto disponível novamente - {$this->nome}")
-                        ->setTextBody("Olá {$cliente->nome},\n\nO produto '{$this->nome}' está disponível novamente!\n\nCorre para garantir o seu!\n\nEquipe Meganor.")
+                        ->setTo($funcionario->email)
+                        ->setSubject("📦 Produto sob consulta - {$this->nome}")
+                        ->setTextBody("Olá {$funcionario->nome},\n\nO produto '{$this->nome}' está sob consulta.\n\nAcesse o sistema para mais informações.")
                         ->send();
                 } catch (\Throwable $e) {
-                    Yii::error("Erro ao enviar e-mail para cliente sobre produto disponível: " . $e->getMessage(), __METHOD__);
+                    Yii::error("Erro ao enviar e-mail de produto sobconsulta: " . $e->getMessage(), __METHOD__);
                 }
-    
-                $interesse->notificado = true;
-                $interesse->save(false);
             }
         }
     }
+
+    // Remover notificações de "Produto sobconsulta" se produto foi reabastecido (disponivel == 1)
+    if (array_key_exists('disponivel', $changedAttributes) && $this->disponivel == 1) {
+        \app\models\Notificacao::deleteAll([
+            'tipo' => 'sistema',
+            'id_referencia' => $this->id_produto,
+            'titulo' => '📦 Produto sobconsulta',
+        ]);
+    }
+
+    // Notificar clientes interessados quando produto ficou disponível (disponivel mudou de 0 para 1)
+    if (array_key_exists('disponivel', $changedAttributes) && $changedAttributes['disponivel'] == 0 && $this->disponivel == 1) {
+        $interessados = \app\models\InteresseProduto::find()
+            ->where(['id_produto' => $this->id_produto, 'notificado' => false])
+            ->all();
+
+        foreach ($interessados as $interesse) {
+            $cliente = $interesse->cliente;
+            if (!$cliente) continue;
+
+            $notificacao = new \app\models\Notificacao();
+            $notificacao->titulo = 'Produto Disponível!';
+            $notificacao->mensagem = "O produto '{$this->nome}' está disponível novamente! Aproveite e finalize sua compra.";
+            $notificacao->tipo = 'produto';
+            $notificacao->data_envio = date('Y-m-d H:i:s');
+            $notificacao->id_cliente = $cliente->id_cliente;
+            $notificacao->id_referencia = $this->id_produto;
+            $notificacao->lida = 0;
+            $notificacao->save(false);
+
+            try {
+                Yii::$app->mailer->compose()
+                    ->setFrom(['estagiomeganor@gmail.com' => 'Meganor'])
+                    ->setTo($cliente->email)
+                    ->setSubject("📦 Produto disponível novamente - {$this->nome}")
+                    ->setTextBody("Olá {$cliente->nome},\n\nO produto '{$this->nome}' está disponível novamente!\n\nCorre para garantir o seu!\n\nEquipe Meganor.")
+                    ->send();
+            } catch (\Throwable $e) {
+                Yii::error("Erro ao enviar e-mail para cliente sobre produto disponível: " . $e->getMessage(), __METHOD__);
+            }
+
+            $interesse->notificado = true;
+            $interesse->save(false);
+        }
+    }
+}
+
 public function beforeSave($insert)
 {
     if (parent::beforeSave($insert)) {
@@ -487,5 +505,24 @@ public function getItemcarrinhos()
 {
     return $this->hasMany(Itemcarrinho::class, ['id_variacao' => 'id_variacao']);
 }
+
+/**
+ * Gets query for [[Marca]].
+ *
+ * @return \yii\db\ActiveQuery
+ */
+public function getMarca()
+{
+    return $this->hasOne(Marca::class, ['id_marca' => 'id_marca']);
+}
+
+public static function updateMarcaTotal($idMarca)
+{
+    $count = self::find()->where(['id_marca' => $idMarca])->count();
+    Yii::$app->db->createCommand()
+        ->update('marca', ['total_produtos' => $count], ['id_marca' => $idMarca])
+        ->execute();
+}
+
 
 }

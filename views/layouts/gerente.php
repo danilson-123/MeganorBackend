@@ -186,6 +186,7 @@ if (in_array($funcionarioLogado->perfil, ['gerente', 'secretario'])) {
             <li><a href="/produto">Produtos</a></li>
             <li><a href="/variacaoproduto">Variações</a></li>
             <li><a href="/categoria/index">Categorias</a></li>
+            <li><a href="<?= Url::to(['/marca/index']) ?>">Marcas</a></li>
 
             <li><strong><i class="bi bi-cart-check"></i> Encomendas</strong></li>
             <?php $pendentes = Pedido::getTotalPendentes(); ?>
