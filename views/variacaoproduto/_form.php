@@ -13,12 +13,7 @@ use yii\helpers\ArrayHelper;
             <?= $model->isNewRecord ? 'Criar Variação' : 'Atualizar Variação' ?>
         </h2>
 
-        <?php $form = ActiveForm::begin([
-            'options' => [
-                'data-pjax' => true,
-                'enctype' => 'multipart/form-data',
-            ],
-        ]); ?>
+        <?php $form = ActiveForm::begin(['options' => ['enctype' => 'multipart/form-data']]); ?>
 
         <?php if ($model->hasErrors()): ?>
             <div class="alert alert-danger">
@@ -26,50 +21,51 @@ use yii\helpers\ArrayHelper;
             </div>
         <?php endif; ?>
 
-        <?php if ($model->isNewRecord): ?>
-            <?= $form->field($model, 'id_produto')->dropDownList(
-                ArrayHelper::map(\app\models\Produto::find()->all(), 'id_produto', 'nome'),
-                ['prompt' => 'Selecione um produto']
-            ) ?>
-        <?php else: ?>
-            <div class="form-group">
-                <label><strong>Produto</strong></label>
-                <input type="text" class="form-control" value="<?= Html::encode($model->produto->nome ?? 'Indefinido') ?>" readonly>
-                <?= Html::activeHiddenInput($model, 'id_produto') ?>
-            </div>
-        <?php endif; ?>
+        <?= $form->field($model, 'id_produto')->dropDownList(
+            ArrayHelper::map(\app\models\Produto::find()->all(), 'id_produto', 'nome'),
+            ['prompt' => 'Selecione um produto']
+        ) ?>
 
-        <?php if ($model->isNewRecord): ?>
-            <?= $form->field($model, 'cor')->textInput(['maxlength' => true, 'placeholder' => 'Cor']) ?>
-        <?php elseif (isset($outrasVariacoes)): ?>
-            <div class="form-group mt-3">
-                <label><strong>Cores do Produto:</strong></label>
-                <ul style="list-style: none; padding-left: 0;">
-                    <?php foreach ($outrasVariacoes as $variacao): ?>
-                        <li>
-                            <?= Html::checkbox(
-                                "coresAtivas[{$variacao->id_variacao}]",
-                                (bool) $variacao->ativo,
-                                ['label' => Html::encode($variacao->cor)]
-                            ) ?>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
-            </div>
-        <?php endif; ?>
+        <?= $form->field($model, 'cor')->textInput(['maxlength' => true]) ?>
 
         <?= $form->field($model, 'manual_instrucao')->fileInput() ?>
 
-        <?= $form->field($model, 'video_instalacao')->textInput(['maxlength' => true, 'placeholder' => 'https://vimeo.com/123456']) ?>
+        <?= $form->field($model, 'video_tipo')->radioList([
+            'vimeo' => 'Usar Link Vimeo',
+            'upload' => 'Upload Manual do Vídeo'
+        ]) ?>
 
-        <div class="form-group text-center mt-4">
-            <?= Html::submitButton('Salvar', ['class' => 'btn btn-sm btn-salvar px-4']) ?>
+        <div id="vimeo-link-field">
+            <?= $form->field($model, 'video_instalacao')->textInput(['placeholder' => 'https://vimeo.com/...']) ?>
+        </div>
+
+        <div id="video-upload-field">
+            <?= $form->field($model, 'videoFile')->fileInput() ?>
+        </div>
+
+        <div class="text-center">
+            <?= Html::submitButton('Salvar', ['class' => 'btn btn-salvar']) ?>
         </div>
 
         <?php ActiveForm::end(); ?>
 
     </div>
 </div>
+
+<?php
+$js = <<<JS
+$('input[name="Variacaoproduto[video_tipo]"]').on('change', function() {
+    if ($(this).val() === 'vimeo') {
+        $('#vimeo-link-field').show();
+        $('#video-upload-field').hide();
+    } else {
+        $('#vimeo-link-field').hide();
+        $('#video-upload-field').show();
+    }
+}).trigger('change');
+JS;
+$this->registerJs($js);
+?>
 
 <style>
 .btn-salvar {
@@ -82,20 +78,17 @@ use yii\helpers\ArrayHelper;
     transition: background-color 0.3s ease;
     font-size: 14px;
 }
-
 .btn-salvar:hover {
     background-color: #c82333;
     color: white;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
-
 input.form-control {
     border-radius: 8px;
     padding: 10px;
     border: 1px solid #ced4da;
     font-size: 16px;
 }
-
 input.form-control:focus {
     border-color: #dc3545;
     box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);

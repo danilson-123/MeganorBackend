@@ -28,21 +28,21 @@ $coresDisponiveis = ArrayHelper::getColumn(
 <div class="variacaoproduto-view container mt-4">
     <div class="card shadow p-4 rounded">
         <div class="row">
-<div class="col-md-4 mb-3">
-    <?php if ($model->produto && $model->produto->imagem): ?>
-        <?= Html::img(Yii::getAlias('@web') . '/' . $model->produto->imagem, [
-            'class' => 'img-fluid rounded border',
-            'alt' => $model->produto->nome,
-            'style' => 'max-height: 300px',
-            'loading' => 'lazy'
-        ]) ?>
-    <?php else: ?>
-        <div class="alert alert-secondary text-center">
-            <i class="bi bi-image"></i> Sem imagem disponível
-        </div>
-    <?php endif; ?>
-</div>
 
+            <div class="col-md-4 mb-3">
+                <?php if ($model->produto && $model->produto->imagem): ?>
+                    <?= Html::img(Yii::getAlias('@web') . '/' . $model->produto->imagem, [
+                        'class' => 'img-fluid rounded border',
+                        'alt' => $model->produto->nome,
+                        'style' => 'max-height: 300px',
+                        'loading' => 'lazy'
+                    ]) ?>
+                <?php else: ?>
+                    <div class="alert alert-secondary text-center">
+                        <i class="bi bi-image"></i> Sem imagem disponível
+                    </div>
+                <?php endif; ?>
+            </div>
 
             <div class="col-md-8">
                 <h2><?= Html::encode($this->title) ?></h2>
@@ -55,25 +55,39 @@ $coresDisponiveis = ArrayHelper::getColumn(
                         <th>Cores disponíveis:</th>
                         <td><?= implode(', ', array_map([Html::class, 'encode'], $coresDisponiveis)) ?></td>
                     </tr>
-                
                 </table>
 
                 <?php if ($model->manual_instrucao || $model->video_instalacao): ?>
-    <div class="mt-4">
-        <?php if ($model->manual_instrucao): ?>
-            <p><strong><i class="bi bi-file-earmark-pdf"></i>Manual:</strong>
-                <?= Html::a('Manual de Instalação', ['/' . $model->manual_instrucao], ['target' => '_blank', 'class' => 'link-primary']) ?>
-            </p>
-        <?php endif; ?>
+                    <div class="mt-4">
+                        <?php if ($model->manual_instrucao): ?>
+                            <p><strong><i class="bi bi-file-earmark-pdf"></i> Manual:</strong>
+                                <?= Html::a(
+                                    'Abrir Manual de Instalação',
+                                    Yii::getAlias('@web') . '/' . ltrim($model->manual_instrucao, '/'),
+                                    ['target' => '_blank', 'class' => 'link-primary']
+                                ) ?>
+                            </p>
+                        <?php endif; ?>
 
-        <?php if ($model->video_instalacao): ?>
-            <p><strong><i class="bi bi-camera-video"></i> Vídeo:</strong>
-                <?= Html::a('Assistir Vídeo de Instalação', $model->video_instalacao, ['target' => '_blank', 'class' => 'link-primary']) ?>
-            </p>
-        <?php endif; ?>
-    </div>
-<?php endif; ?>
-
+                        <?php if ($model->video_instalacao): ?>
+                            <p><strong><i class="bi bi-camera-video"></i> Vídeo:</strong>
+                                <?php if ($model->video_tipo === 'vimeo'): ?>
+                                    <?= Html::a(
+                                        'Assistir no Vimeo',
+                                        $model->video_instalacao,
+                                        ['target' => '_blank', 'class' => 'link-primary']
+                                    ) ?>
+                                <?php else: ?>
+                                    <?= Html::a(
+                                        'Assistir Vídeo',
+                                        Yii::getAlias('@web') . '/' . ltrim($model->video_instalacao, '/'),
+                                        ['target' => '_blank', 'class' => 'link-primary']
+                                    ) ?>
+                                <?php endif; ?>
+                            </p>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
 
                 <div class="mt-3 d-flex gap-2">
                     <?php if (in_array($perfil, ['gerente', 'secretario'])): ?>

@@ -68,35 +68,44 @@ class VariacaoprodutoController extends Controller
         ]);
     }
 
-    public function actionCreate()
+public function actionCreate()
 {
-    if (!in_array(Yii::$app->user->identity->perfil, ['gerente', 'secretario'])) {
-        throw new ForbiddenHttpException('Apenas gerentes ou secretários podem criar variações.');
-    }
-
     $model = new Variacaoproduto();
 
-    if ($this->request->isPost && $model->load($this->request->post())) {
-
+    if ($model->load(Yii::$app->request->post())) {
         // PDF
-        $upload = UploadedFile::getInstance($model, 'manual_instrucao');
-        if ($upload) {
-            $fileName = 'manual_' . time() . '.' . $upload->extension;
-            $filePath = Yii::getAlias('@webroot/uploads/manuals/') . $fileName;
-
-            if ($upload->saveAs($filePath)) {
-                $model->manual_instrucao = 'uploads/manuals/' . $fileName;
+        $pdfUpload = \yii\web\UploadedFile::getInstance($model, 'manual_instrucao');
+        if ($pdfUpload) {
+            $dir = Yii::getAlias('@webroot/uploads/manuals');
+            if (!is_dir($dir)) {
+                mkdir($dir, 0777, true);
+            }
+            $pdfName = 'manual_' . uniqid() . '.' . $pdfUpload->extension;
+            if ($pdfUpload->saveAs($dir . '/' . $pdfName)) {
+                $model->manual_instrucao = 'uploads/manuals/' . $pdfName;
             }
         }
 
-        if ($model->save()) {
-            Auditoria::registrar('Criação de variação de produto', 'ID: ' . $model->id_variacao);
-            return $this->redirect(['view', 'id' => $model->id_variacao]);
-        }
-    }
+        // PEGA o vídeo mas não salva ainda!
+        $model->videoFile = \yii\web\UploadedFile::getInstance($model, 'videoFile');
 
-    if (Yii::$app->request->isPjax) {
-        return $this->renderPartial('_form', ['model' => $model]);
+        // VALIDA tudo
+        if ($model->validate()) {
+            // Salva o vídeo se for upload manual
+            if ($model->video_tipo === 'upload') {
+                if (!$model->saveUploadedVideo()) {
+                    Yii::$app->session->setFlash('error', 'Falha ao salvar o vídeo.');
+                    return $this->render('create', ['model' => $model]);
+                }
+            }
+
+            if ($model->save(false)) {
+                Yii::$app->session->setFlash('success', 'Variação criada com sucesso!');
+                return $this->redirect(['view', 'id' => $model->id_variacao]);
+            }
+        } else {
+            Yii::$app->session->setFlash('error', 'Erros de validação: verifique abaixo.');
+        }
     }
 
     return $this->render('create', ['model' => $model]);

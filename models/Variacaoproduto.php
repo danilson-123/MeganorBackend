@@ -4,64 +4,71 @@ namespace app\models;
 
 use Yii;
 
-/**
- * This is the model class for table "variacaoproduto".
- *
- * @property int $id_variacao
- * @property int|null $id_produto
- * @property string|null $cor
- * @property string|null $tamanho
- * @property string|null $marca
- *
- * @property Avaliacao[] $avaliacaos
- * @property Itemcarrinho[] $itemcarrinhos
- * @property Itempedido[] $itempedidos
- * @property Produto $produto
- */
 class Variacaoproduto extends \yii\db\ActiveRecord
 {
+    public $video_tipo;    
+    public $videoFile;    
 
-    /**
-     * {@inheritdoc}
-     */
     public static function tableName()
     {
         return 'variacaoproduto';
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function rules()
-{
-    return [
-        [['id_produto'], 'integer'],
-        [['ativo'], 'boolean'], 
-        [['cor'], 'string', 'max' => 50],
-        [['manual_instrucao', 'video_instalacao'], 'string', 'max' => 255],
-        [['video_instalacao'], 'url'],
-        [['manual_instrucao'], 'file', 'extensions' => 'pdf', 'maxSize' => 1024 * 1024 * 5, 'skipOnEmpty' => true], // 5MB máx.
-        [['id_produto', 'cor'], 'unique', 'targetAttribute' => ['id_produto', 'cor'], 'message' => 'Essa variação já existe para esse produto.'],
-    ];
-}
+    {
+        return [
+            [['id_produto'], 'integer'],
+            [['ativo'], 'boolean'],
+            [['cor'], 'string', 'max' => 50],
+            [['manual_instrucao', 'video_instalacao'], 'string', 'max' => 255],
+
+            [['video_tipo'], 'in', 'range' => ['vimeo', 'upload']],
+            [['video_tipo'], 'required'],
+
+            [['video_instalacao'], 'url',
+                'when' => fn($model) => $model->video_tipo === 'vimeo',
+                'whenClient' => "function(attr, value) {
+                    return $('input[name=\"Variacaoproduto[video_tipo]\"]:checked').val() === 'vimeo';
+                }"
+            ],
+
+            [['videoFile'], 'file', 
+                'extensions' => 'mp4,avi,mov,mkv',
+                'maxSize' => 1024 * 1024 * 50,  // 50MB
+                'skipOnEmpty' => true,
+                'when' => fn($model) => $model->video_tipo === 'upload',
+                'whenClient' => "function(attr, value) {
+                    return $('input[name=\"Variacaoproduto[video_tipo]\"]:checked').val() === 'upload';
+                }"
+            ],
+
+            [['manual_instrucao'], 'file', 
+                'extensions' => 'pdf',
+                'maxSize' => 1024 * 1024 * 500,
+                'skipOnEmpty' => true
+            ],
+
+            [['id_produto', 'cor'], 'unique', 
+                'targetAttribute' => ['id_produto', 'cor'], 
+                'message' => 'Essa variação já existe para esse produto.'
+            ],
+        ];
+    }
+
     public function beforeDelete()
     {
         if (!parent::beforeDelete()) {
             return false;
         }
-    
-        // Checa se está em carrinhos ativos
+
         if ($this->getItemcarrinhos()->exists()) {
             $this->addError('id_variacao', 'Esta variação está em carrinhos de clientes e não pode ser excluída.');
             return false;
         }
-    
+
         return true;
     }
-    
-    /**
-     * {@inheritdoc}
-     */
+
     public function attributeLabels()
     {
         return [
@@ -69,70 +76,66 @@ class Variacaoproduto extends \yii\db\ActiveRecord
             'id_produto' => 'Id Produto',
             'cor' => 'Cor',
             'manual_instrucao' => 'Manual de Instrução (PDF)',
-            'video_instalacao' => 'Vídeo de Instalação (Vimeo)',
+            'video_instalacao' => 'Link do Vimeo',
+            'video_tipo' => 'Tipo de Vídeo',
+            'videoFile' => 'Arquivo de Vídeo (MP4)',
             'ativo' => 'Ativo',
         ];
     }
 
     public static function findAtivos()
-{
-    return self::find()->where(['ativo' => true]);
-}
+    {
+        return self::find()->where(['ativo' => true]);
+    }
 
+    public function getAvaliacaos()
+    {
+        return $this->hasMany(Avaliacao::class, ['id_variacao' => 'id_variacao'])
+            ->andWhere(['id_cliente' => Yii::$app->user->identity->getRealId()]);
+    }
 
-    /**
-     * Gets query for [[Avaliacaos]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-public function getAvaliacaos()
-{
-    return $this->hasMany(Avaliacao::class, ['id_variacao' => 'id_variacao'])
-        ->andWhere(['id_cliente' => Yii::$app->user->identity->getRealId()]);
-}
-
-
-    /**
-     * Gets query for [[Itemcarrinhos]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
     public function getItemcarrinhos()
     {
         return $this->hasMany(Itemcarrinho::class, ['id_variacao' => 'id_variacao']);
     }
 
-    /**
-     * Gets query for [[Itempedidos]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
     public function getItempedidos()
     {
         return $this->hasMany(Itempedido::class, ['id_variacao' => 'id_variacao']);
     }
 
-    /**
-     * Gets query for [[Produto]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
     public function getProduto()
     {
         return $this->hasOne(Produto::class, ['id_produto' => 'id_produto']);
     }
 
+    public function getCategoria()
+    {
+        return $this->hasOne(Categoria::class, ['id_categoria' => 'id_categoria'])
+            ->via('produto');
+    }
+
     /**
- * Retorna a categoria a que o produto pertence.
- * 
- * @return \yii\db\ActiveQuery|\app\models\Categoria
- */
-public function getCategoria()
+     * Função auxiliar para salvar vídeo upload manual.
+     */
+    public function saveUploadedVideo()
 {
-    return $this->hasOne(Categoria::class, ['id_categoria' => 'id_categoria'])
-        ->via('produto');
-} 
+    if ($this->video_tipo === 'upload' && $this->videoFile instanceof \yii\web\UploadedFile) {
+        $dir = Yii::getAlias('@webroot/uploads/variacao');
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
 
+        $fileName = 'variacao_' . uniqid() . '.' . $this->videoFile->extension;
+        $filePath = $dir . '/' . $fileName;
 
+        if ($this->videoFile->saveAs($filePath)) {
+            $this->video_instalacao = 'uploads/variacao/' . $fileName;
+            return true;
+        }
+        return false;
+    }
+    return true;
+}
 
 }
